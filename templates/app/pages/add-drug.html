@@ -1,0 +1,103 @@
+
+        <div id="page_content_inner" data-ng-controller="add_item">
+            <form method="post" class="add-drug" id="form" data-ng-submit="submit()">
+                <div class="md-card user_content">
+                    <h4 class="heading_c uk-margin-bottom ">Add new drug</h4>
+                    <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
+                        <div class="uk-width-large-1-2 parsley-row">
+                            <div class="uk-grid "  data-uk-grid-margin>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Drug name</label>
+                                    <input class="md-input item-name-field" type="text" name="name" required >
+                                </div>
+
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <div class="uk-input-group strength-chooser" data-uk-tooltip="" title="Strengths">
+                                        <select name="strengths[]" multiple>
+                                            <option value="">Select strength</option>
+                                        </select>
+                                        <span class="uk-input-group-addon">
+                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <div class="uk-input-group type-chooser" data-uk-tooltip="" title="Drug type">
+                                        <select name="drug_types[]" multiple>
+                                            <option value="">Select type</option>
+                                        </select>
+                                        <span class="uk-input-group-addon">
+                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <div class="uk-input-group genetic-name-chooser" data-uk-tooltip="" title="Genetic name">
+                                        <select name="genetic_name">
+                                            <option value="">Genetic name</option>
+                                        </select>
+                                        <span class="uk-input-group-addon">
+                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <div class="uk-input-group company-chooser" data-uk-tooltip="" title="Company name">
+                                        <select name="company">
+                                            <option value="">Company</option>
+                                        </select>
+                                        <span class="uk-input-group-addon">
+                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="uk-width-large-1-2 uk-margin-top">
+                            <div class="uk-grid"  data-uk-grid-margin>
+                                <div class="uk-width-medium-4-10">
+                                    <h3 class="heading_a uk-margin-small-bottom">Image</h3>
+
+                                    <div class="item-image image-by-size" data-image-type="square">
+                                        <input type="file" accept="image/*" multiple class="dropify" name="image">
+                                    </div>
+                                    <div class="image-messages ">
+                                        <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Width <span class="width"></span> & </p>
+                                        <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                                    </div>
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                                        <label for="user_edit_active" class="inline-label">Active</label>
+                                    </div>
+                                    
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" checked data-switchery id="global_status" name="global" value="1">
+                                        <label for="global_status" class="inline-label">Global</label>
+                                    </div>
+
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="uk-grid">
+                        <div class="uk-width-large-1-2">
+                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>

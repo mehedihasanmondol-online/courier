@@ -1,0 +1,81 @@
+
+        <div id="page_content_inner" data-ng-controller="product_section_block">
+            <div class="add-store" id="form" >
+                <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+                    <div class="uk-width-large-1-11">
+                        <div class="md-card user_content">
+                            <h4 class="heading_c uk-margin-bottom ">Product section block <a href="edit-product-section-block/((item.id))" class="uk-float-right" data-uk-tooltip="" title="Edit"><i class="material-icons md-icon">create</i> </a></h4>
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-1-2 parsley-row">
+                                    <div class="uk-grid "  data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <ul class="md-list">
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Name</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Block type</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.block_type_name))</span>
+                                                    </div>
+                                                </li>
+
+                                                <li ng-if="item.block_type == 'item'">
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Doctor</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.item_name))</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.member_id))</span>
+                                                    </div>
+                                                </li>
+
+                                                <li ng-if="item.block_type == 'image'">
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Description</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.description))</span>
+                                                    </div>
+                                                </li>
+
+
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Link </span>
+                                                        <span class="uk-text-small uk-text-muted">((item.link))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Priority </span>
+                                                        <span class="uk-text-small uk-text-muted">((item.priority))</span>
+                                                    </div>
+                                                </li>
+
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-1-2 parsley-row">
+                                    <div ng-if="item.block_type == 'item'">
+                                        <img src="((item.item_image))" alt="((item.item_name))">
+
+                                    </div>
+                                    <div ng-if="item.block_type == 'image' || item.block_type == 'flash_sale'">
+                                        <img src="((item.image))">
+                                    </div>
+
+                                </div>
+
+                                
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+

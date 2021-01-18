@@ -1,0 +1,78 @@
+<div id="page_content_inner" ng-controller="db_settings">
+    <h3 class="heading_a"> Database settings </h3>
+    <div class="uk-grid uk-grid-width-medium-1-2" ng-if="database" data-uk-grid="{gutter: 20}" data-show-delay="280" >
+        <!--- Database settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay db-setting-overlay">
+                <div class="md-card-content truncate-text">
+                    <p>Database host: ((database.db_host))</p>
+                    <p>Database name: ((database.db_name))</p>
+                    <p>Database user name: ((database.db_user_name))</p>
+                    <p>Database engine: ((database.db_engine))</p>
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Edit database info
+                        </h3>
+                    </div>
+                    <p class="truncate-text">
+                        <form class="database-info">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label>Database host</label>
+                                    <input class="md-input" type="text" name="db_host" required value="((database.db_host))">
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label>Database name</label>
+                                    <input class="md-input" type="text" name="db_name" required value="((database.db_name))">
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label>Database user name</label>
+                                    <input class="md-input" type="text" name="db_user_name" required value="((database.db_user_name))">
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label>Database password</label>
+                                    <input class="md-input" type="text" name="db_password" required value="((database.db_password))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!--- currency settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software currency
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software currency
+                        </h3>
+                    </div>
+                    <p class="truncate-text">
+                        <form class="software-title" data-type="software_currency">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Currency</label>
+                                    <input class="md-input" type="text" name="currency" required value="((software.currency))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+</div>

@@ -1,0 +1,180 @@
+
+        <div id="page_content_inner" data-ng-controller="add_item">
+            <form method="post" class="add-item" id="form" data-ng-submit="submit()">
+                <div class="md-card user_content">
+                    <h4 class="heading_c uk-margin-bottom ">Add new item</h4>
+                    <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
+                        <div class="uk-width-large-1-2 parsley-row">
+                            <div class="uk-grid "  data-uk-grid-margin>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Item name</label>
+                                    <input class="md-input item-name-field" type="text" name="item_name" required  value="" max="100">
+                                    <span class="uk-text-small uk-text-muted">Max character length 100</span>
+                                </div>
+
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <div class="uk-input-group brand-chooser" data-uk-tooltip="" title="Brand name">
+                                        <select name="brand">
+                                            <option value="">Select brand name</option>
+                                        </select>
+                                        <span class="uk-input-group-addon">
+                                            <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                            <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Model number</label>
+                                    <input class="md-input" type="text" name="model_number" value="">
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <div class="uk-grid" data-uk-grid-margin="">
+                                        <div class="uk-width-medium-1-2">
+                                            <label>Unit</label>
+                                            <input class="md-input" type="text" name="item_unit" required value="Pcs">
+                                        </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <label>Weight per unit (KG)</label>
+                                            <input class="md-input" type="text" name="weight_per_unit" required value="0">
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Selling price</label>
+                                    <input class="md-input item-price-field" type="tel" name="selling_price" value="0" >
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Cash back (%)</label>
+                                    <input class="md-input item-price-field" type="tel" name="cash_back" value="0" >
+                                </div>
+
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <label>Purchase price</label>
+                                    <input class="md-input item-price-field" type="tel" name="purchase_price" value="0">
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label>Short description</label>
+                                    <textarea class="md-input autosized" type="text" name="short_description" value="" maxlength="300"></textarea>
+                                    <span class="uk-text-small uk-text-muted">Max character length 300</span>
+                                </div>
+                                <div class="uk-width-medium-1-1 parsley-row">
+                                    <label class="uk-margin-bottom uk-display-block uk-text-muted uk-text-small">Description</label>
+                                    <textarea id="description"  name="description" ></textarea>
+                                </div>
+
+
+                                <div class="uk-width-medium-1-1">
+                                    <input type="hidden" value="0" name="notification_amount">
+                                    <input type="hidden" value="1" name="for_sale">
+                                    <input type="hidden" value="1" name="for_purchase">
+                                    <input type="hidden" value="1" name="first_in_first_out">
+                                    <input type="hidden" value="30" name="average_price_day">
+                                    <input type="hidden" value="0" name="offer_price">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="uk-width-large-1-2 uk-margin-top">
+                            <div class="uk-grid"  data-uk-grid-margin>
+                                <div class="uk-width-medium-4-10">
+                                    <h3 class="heading_a uk-margin-small-bottom">Image</h3>
+
+                                    <div class="item-image image-by-size" data-image-type="square">
+                                        <input type="file" accept="image/*" multiple class="dropify" name="image">
+                                    </div>
+                                    <div class="image-messages ">
+                                        <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Width <span class="width"></span> & </p>
+                                        <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-6-10">
+                                    <h3 class="heading_a uk-margin-small-bottom">Video</h3>
+                                    <iframe class="uk-responsive-width item-video md-bg-grey-900" src="" frameborder="0" allowfullscreen></iframe>
+                                    <div class="uk-form-row uk-margin-top uk-margin-bottom">
+                                        <label>Youtube video id</label>
+                                        <input class="md-input item-video-field" type="text" name="video" value="((youtube_video_url))">
+
+                                    </div>
+                                </div>
+
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <h3 class="heading_a uk-margin-small-bottom">Other image</h3>
+                                    <div class="more-item-image ">
+                                        <input type="file" class="multiple-file-uploader" name="images[]" placeholder="Add image" accept="image/*" multiple>
+                                        <div class="image-messages ">
+                                            <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Width <span class="width"></span> & </p>
+                                            <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <h3 class="uk-accordion-title">Enrolment</h3>
+                                    <div class="access-permission-branches">
+                                        <ul style="">
+                                            <li class="folder" id="all">
+                                                All
+                                                <ul>
+                                                    <li ng-repeat="menu in permission_branches" id="((menu.branch_id))"> ((menu.name))</li>
+                                                </ul>
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+                                    <h3 class="uk-accordion-title">Categories</h3>
+                                    <div class="uk-grid">
+                                        <div class="uk-width-medium-1-1">
+                                            <div class="tree-radio fancytree-radio category-tree">
+
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-1 category-add-section">
+                                            <div class="uk-input-group">
+                                                        <span class="uk-input-group-addon">
+                                                            <i class="material-icons md-icon add-category" data-ng-click="add_category()" data-uk-tooltip="" title="Add category">add_circle_outline</i>
+                                                            <i class="material-icons md-icon close uk-hidden" data-ng-click="category_form_dismiss()" data-uk-tooltip="" title="Close">close</i>
+                                                        </span>
+                                                <div class="category-add-form uk-hidden">
+                                                    <div class="uk-input-group">
+                                                        <label>Category name</label>
+                                                        <input class="md-input" name="name">
+                                                        <span class="uk-input-group-addon">
+                                                                    <i class="material-icons md-icon save" data-uk-tooltip="" title="Save" data-ng-click="save_category()">save</i>
+                                                                </span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                                <div class="uk-width-large-1-1 parsley-row">
+
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                                        <label for="user_edit_active" class="inline-label">Active</label>
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="uk-grid">
+                        <div class="uk-width-large-1-2">
+                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>

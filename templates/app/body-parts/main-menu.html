@@ -1,0 +1,22 @@
+<ul>
+    <li ng-repeat="menu in menus" class="">
+        <a href="((menu.link))">
+            <span class="menu_icon" ng-bind-html="menu.icon"></span>
+            <span class="menu_title">((menu.menu_name))</span>
+        </a>
+        <!-- directive: sub-menus -->
+    </li>
+
+</ul>
+
+<ul class="category-menu">
+    <li ng-repeat="menu in product_categories" class="">
+        <a href="products/((layout_type))/((menu.id))">
+            <span class="menu_icon" ng-bind-html="menu.icon"></span>
+            <span class="menu_title">((menu.name))</span>
+        </a>
+        <!-- directive: sub-product-categories -->
+    </li>
+
+</ul>
+

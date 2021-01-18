@@ -1,0 +1,65 @@
+<div id="page_content_inner" ng-controller="add_transport">
+    <h4>Add New Transport</h4>
+    <form class="add-transport" id="form" data-ng-submit="submit()">
+        <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+            <div class="uk-width-medium-7-10">
+                <div class="md-card user_content">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Vehicle title</label>
+                            <input class="md-input item-name-input" type="text" name="name" required>
+                        </div>
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Number</label>
+                            <input class="md-input " type="text"  name="number" required>
+                        </div>
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Model</label>
+                            <input class="md-input item-name-input" type="text" name="model" required>
+                        </div>
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Driver</label>
+                            <input class="md-input " type="text"  name="driver" >
+                        </div>
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Description</label>
+                            <textarea class="md-input " name="description"></textarea>
+                        </div>
+                    </div>
+                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                            <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
+                        <div class="uk-form-row">
+                            <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                            <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+
+                        <h5 class="uk-margin-top">Image</h5>
+                        <div class="transport-image">
+                            <input type="file" class="dropify" name="image" accept="image/*">
+                        </div>
+
+                        <div class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+

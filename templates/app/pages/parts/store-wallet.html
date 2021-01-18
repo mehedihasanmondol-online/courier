@@ -1,0 +1,40 @@
+<div class="uk-grid recharge-block uk-grid-width-medium-1-1" style="margin-top:0px" ng-controller="store_wallet_logs" data-uk-grid="{gutter: 20}" data-show-delay="280" >
+    <!--- Balance info -->
+    <div>
+        <div class="md-card md-card-hover md-card-overlay recharge-overlay">
+            <div class="md-card-content truncate-text uk-text-center">
+                <h2 class="uk-text-success uk-margin-top uk-margin-bottom-remove">((account.balance)) ((currency))</h2>
+                <span class="uk-text-muted uk-text-small uk-margin-bottom">Balance</span>
+
+            </div>
+            <div class="md-card-overlay-content">
+                <div class="uk-clearfix md-card-overlay-header">
+                    <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                    <h3>
+                        Withdrawal
+                    </h3>
+                </div>
+                <div class="truncate-text">
+                    <form class="recharge-form" data-ng-submit="submit()" ng-if="account.bank_reconciliation == 0">
+                        <div class="uk-grid" data-uk-grid-margin="">
+                            <div class="uk-width-medium-1-1">
+                                <label>Withdrawal Amount</label>
+                                <input class="md-input" name="amount" type="text" value="" >
+                            </div>
+                            <div class="uk-width-medium-1-1">
+                                <label>Description</label>
+                                <textarea class="md-input" name="description"></textarea>
+                            </div>
+
+                            <div class="uk-width-medium-1-1 ">
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Send request</button>
+                            </div>
+                        </div>
+                    </form>
+                    <span ng-if="account.bank_reconciliation == 1" class='uk-badge uk-badge-warning'>Reconciliation pending...</span>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

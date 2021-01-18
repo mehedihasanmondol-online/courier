@@ -1,0 +1,98 @@
+<div id="page_content_inner" ng-controller="edit_show_room">
+    <h4>((page_title))</h4>
+    <form class="edit-branch" data-ng-submit="submit()" id="form">
+        <div class="uk-grid print-area"  data-uk-grid-margin>
+            <div class="uk-width-medium-10-10">
+                <!--<button ng-click="submit()" type="button">click</button>-->
+                <div class="md-card">
+                    <div class="user_heading company-heading" data-uk-sticky="{ top: 48, media: 960 }">
+                        <!-- company banner -->
+                        <div class="company-banner">
+                            <input class="dropify" type="file" data-height="130" name="banner" data-default-file="((branch.banner))">
+                        </div>
+
+                        <div class="user_heading_avatar fileinput fileinput-new">
+                            <div class="fileinput-new thumbnail">
+                                <input class="profile-dropify" type="file" name="logo" data-default-file="((branch.logo))">
+                            </div>
+                        </div>
+                        <div class="user_heading_content">
+
+                        </div>
+                        <div class="md-fab-wrapper">
+                            <div class="md-fab md-fab-toolbar md-fab-small md-fab-accent">
+                                <i class="material-icons">&#xE8BE;</i>
+                                <div class="md-fab-toolbar-actions">
+                                    <button type="reset" data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Clear">
+                                        <i class="material-icons md-color-white">clear</i>
+                                    </button>
+                                    <button type="submit"
+                                            data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Save"><i
+                                            class="material-icons md-color-white">&#xE161;</i>
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user_content">
+                        <ul id="user_edit_tabs" class="uk-tab" data-uk-tab="{connect:'#user_edit_tabs_content'}">
+                            <li class="uk-active"></li>
+                        </ul>
+                        <ul id="user_edit_tabs_content" class="uk-switcher uk-margin">
+                            <li>
+                                <div class="uk-margin-top">
+                                    <h3 class="full_width_in_card heading_c">
+                                        General info
+                                    </h3>
+
+                                    <div class="uk-grid" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="user_name">Showroom name</label>
+                                            <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
+                                        </div>
+                                        <div class="uk-width-medium-1-2 ">
+                                            <label for="address">Address</label>
+                                            <input class="md-input" type="text" id="address" name="address" value="((branch.address))"/>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Sales persons">
+                                            <select class="sales-person-selectize" name="sales_person[]" multiple>
+                                                <option value="">Select sales persons</option>
+                                            </select>
+                                        </div>
+
+
+
+                                        <div class="uk-width-medium-1-2 ">
+                                            <input ng-if="branch.active" type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                                            <input ng-if="!branch.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
+                                            <label for="user_edit_active" class="inline-label">Active</label>
+                                        </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <input type="hidden" name="contact_number" value="((branch.contact_number))">
+                                            <input type="hidden" value="((branch.email))" name="email"/>
+                                            <input type="hidden" name="web_address" value="((branch.web_address))">
+                                            <input type="hidden" name="country" value="((branch.country))">
+                                            <input type="hidden" value="((branch.post_code))" name="post_code"/>
+                                            <input type="hidden" name="since" value="((branch.since))">
+                                            <input type="hidden" name="number_of_employee" value="((branch.number_of_employee))">
+                                        </div>
+
+                                    </div>
+
+                                    <div class="uk-grid" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                                            <button type="button" data-ng-click="previous_page()" class="md-btn md-btn-flat">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>

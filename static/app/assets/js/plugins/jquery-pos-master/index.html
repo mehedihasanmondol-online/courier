@@ -1,0 +1,37 @@
+<h1>
+	Hellow
+</h1>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="jquery.pos.js"></script>
+<script>
+	$(function(){
+	$(document).pos();
+	$(document).on('scan.pos.barcode', function(event){
+		console.log(event);
+		//access `event.code` - barcode data
+	});
+	$(document).on('swipe.pos.card', function(event){
+		//access following:
+		// `event.card_number` - card number only
+		// `event.card_holder_first_name` - card holder first name only
+		// `event.card_holder_last_name` - card holder last name only
+		// `event.card_exp_date_month` - card expiration month - 2 digits
+		// `event.card_exp_date_year_2` - card expiration year - 2 digits
+		// `event.card_exp_date_year_4` - card expiration year - 4 digits
+		// `event.swipe_data` - original swipe data from raw processing or sending to a 3rd party service
+	});
+});
+</script>
+
+<script language="JavaScript">
+var WshNetwork = new ActiveXObject("WScript.Network");
+var oPrinters  = WshNetwork.EnumPrinterConnections();
+
+for (var i=0; i<oPrinters.Count(); i+=2) {
+
+      var printer_port = oPrinters.Item(i);
+      var printer_name = oPrinters.Item(i+1);
+      alert("Printer " + printer_name + " attached to Port " + printer_port );
+
+}
+</script>

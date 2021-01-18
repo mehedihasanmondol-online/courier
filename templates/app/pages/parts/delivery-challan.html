@@ -1,0 +1,605 @@
+<!-----------------------------------------------View part---------------------------------------------->
+<script id="document_template" type="document-type-template">
+    <div class="md-card-toolbar hidden-print">
+        <div class="md-card-toolbar-actions hidden-print">
+            <i class="md-icon material-icons" id="document_print">&#xE8ad;</i>
+
+            {{#if total_drop_down_list}}
+            <div class="md-card-dropdown" data-uk-dropdown="{pos:'bottom-right',mode:'click'}">
+                <i class="md-icon material-icons">&#xE5D4;</i>
+                <div class="uk-dropdown uk-dropdown-small">
+                    <ul class="uk-nav">
+                        {{#if delete}}
+                            <li><a href="#" class="uk-text-danger document-delete" data-id={{document_id}}><i class="material-icons">delete_forever</i> Delete</a></li>
+                        {{/if}}
+
+                        {{#if customization}}
+                            {{#if change}}
+                            <li><a href="#" class="uk-text-warning document-edit not-allow-offline" data-id={{document_id}}><i class="material-icons">create</i> Change</a></li>
+                            {{/if}}
+
+                            {{#if return}}
+                            <li><a href="#" class="uk-text-danger document-return not-allow-offline" data-id={{document_id}}><i class="material-icons">fast_rewind</i> Return</a></li>
+                            {{/if}}
+                        {{/if}}
+
+                    </ul>
+                </div>
+            </div>
+            {{/if}}
+        </div>
+        <h3 class="md-card-toolbar-heading-text large" id="document_name">
+            {{type_option_name}} {{member_id}}
+        </h3>
+    </div>
+    <div class="md-card-content invoice_content print_bg">
+        {{#if header_image}}
+        <div class="document_banner_header md-bg-blue-grey-500">
+            <img src="{{header_image}}" alt="" />
+        </div>
+        {{/if}}
+        <div class="uk-grid" data-uk-grid-margin>
+            <div class="uk-width-small-2-5">
+                <div class="uk-margin-medium-bottom">
+                    <div>
+                        <span class="uk-text-muted uk-text-bold"></span><span class="uk-text-bold">{{receiver_bangla_company_name}}</span>
+                    </div>
+                    <div>
+                        <span class="uk-text-muted uk-text-bold"></span> {{receiver_name}}
+                    </div>
+
+                    <div>
+                        <span class="uk-text-muted uk-text-bold"></span> {{receiver_address_line_1}} <br> {{receiver_address_line_2}}
+                    </div>
+                    <div>
+                        <span class="uk-text-muted uk-text-bold"></span><span class="uk-text-bold">{{receiver_mobile}}</span>
+                    </div>
+
+                </div>
+            </div>
+            <div class="uk-width-small-1-5 uk-padding-remove">
+                <h3 class="document-type-heading uk-text-center uk-margin-remove">
+                    <span class="">
+                        {{type_option_name}}
+                    </span>
+
+                </h3>
+            </div>
+            <div class="uk-width-small-2-5">
+                <div class="uk-hidden visible-print">
+                    <span class="uk-text-muted  uk-text-bold">Print time:</span> {{print_date}}
+                </div>
+                <div>
+                    <span class="uk-text-muted  uk-text-bold">Date:</span> {{delivery_date}}
+                </div>
+                <div>
+                    <span class="uk-text-muted uk-text-bold">Challan:</span> <span class="uk-text-bold">{{member_id}}</span>
+                </div>
+                <div>
+                    <span class="uk-text-muted uk-text-bold">Sales invoice: </span> {{root_document_member_id}}
+                </div>
+
+                {{#ifCond memo_number '!==' ''}}
+                <div>
+                    <span class="uk-text-muted uk-text-bold">Memo number: </span> {{memo_number}}
+                </div>
+                {{/ifCond}}
+
+                <!--<div>-->
+                    <!--<span class="uk-text-muted  uk-text-bold">Sales person: </span> {{sales_person_name}}-->
+
+                <!--</div>-->
+                <!--<div>-->
+                    <!--<span class="uk-text-muted  uk-text-bold">Mobile: </span> {{sales_person_mobile}}-->
+                <!--</div>-->
+                <div>
+                    <span class="uk-text-muted  uk-text-bold">Store: </span> {{branch_name}}
+                </div>
+
+
+
+            </div>
+        </div>
+        <div class="uk-grid uk-margin-large-bottom">
+            <div class="uk-width-medium-1-1">
+                <table class="uk-table">
+                    <thead>
+                        <tr class="uk-text-upper">
+                            <th>Sl</th>
+                            <th>Item name</th>
+                            <th>Brand</th>
+                            <th>QTY+Bonus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {{#each items}}
+                    <tr class="uk-table-middle">
+                        <td>{{sl}}. </td>
+                        <td>
+                            <span class="uk-text-bold">{{bangla_item_name}}</span>
+                        </td>
+                        <td>
+                            {{brand_name}}
+                        </td>
+
+                        <td class="uk-text-bold">{{quantity}} {{#ifCond bonus_quantity '!==' '0'}} + {{bonus_quantity}} {{/ifCond}} {{unit_name}}</td>
+
+                    </tr>
+                    {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="uk-width-medium-1-1 uk-margin-top">
+
+                {{#ifCond note '!==' '' }}
+                <p>
+                    <span class="uk-text-muted uk-display-block uk-text-small">Note:</span>
+                    <span>
+                        {{note}}
+                    </span>
+                </p>
+                {{/ifCond}}
+
+                {{#ifCond remarks '!==' '' }}
+                <p>
+                    <span class="uk-text-muted uk-display-block uk-text-small">Remarks:</span>
+                    <span>
+                        {{remarks}}
+                    </span>
+                </p>
+                {{/ifCond}}
+
+            </div>
+
+            <div class="uk-width-medium-1-1 uk-margin-large-top ">
+                <div class="uk-grid signature-line">
+                    <div class="uk-width-medium-1-4 uk-margin-top signature-box">
+                        <!--                        <div class="signature">-->
+                        <!--                            <p class="uk-text-center uk-text-small">Checked by</p>-->
+                        <!--                        </div>-->
+                    </div>
+                    <div class="uk-width-medium-1-4 uk-margin-top signature-box">
+<!--                        <div class="signature">-->
+<!--                            <p class="uk-text-center uk-text-small">Customer's signature</p>-->
+<!--                        </div>-->
+                    </div>
+
+
+                    <div class="uk-width-medium-1-4 uk-margin-top signature-box">
+<!--                        <div class="signature">-->
+<!--                            <div class='signature-text uk-text-center' >-->
+<!--                                <span class="uk-display-block">{{check_user_name}}</span>-->
+<!--                            </div>-->
+<!--                            <p class="uk-text-center uk-text-small">Checked by</p>-->
+<!--                        </div>-->
+                    </div>
+                    <div class="uk-width-medium-1-4 uk-margin-top signature-box">
+                        <div class="signature">
+                            <div class='signature-text' >
+                                {{#ifCond prepare_signature_switch '==' '1'}}
+                                <img src='{{prepare_signature}}'>
+                                {{/ifCond}}
+                                <span class="uk-display-block">{{prepare_user_name}}</span>
+
+                            </div>
+                            <p class="uk-text-center uk-text-small">Prepared by</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</script>
+
+<!---------------------------------------------------------edit form------------------------------------------------>
+<script id="document_edit_form_template" type="document-template">
+    <form action="" class="uk-form-stacked add-document change-form">
+        <div class="md-card-toolbar">
+            <div class="md-card-toolbar-actions">
+                <i class="md-icon material-icons">&#xE161;</i>
+            </div>
+            <h4 class="document-heading">Change delivered ({{member_id}})</h4>
+            <h4 class="document-fixed-total-amount uk-hidden document-heading uk-text-success net_payable_amount">Net payable amount: <span></span> {{currency}}</h4>
+
+        </div>
+        <div class="md-card-content large-padding uk-padding-top-remove" id="invoice-form-content">
+
+
+            <div class="uk-grid uk-hidden uk-grid-divider grid-block" data-uk-grid-margin>
+                <div class="uk-width-medium-4-10"></div>
+                <div class="uk-width-medium-6-10 minimum-content uk-hidden uk-invisible">
+                    <div class="">
+                        <p class="uk-text-small uk-text-muted changed_total uk-margin-top">Changed item value: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted delivered_total uk-margin-top">Delivered item value: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted net_payable_amount uk-margin-top">Net payable amount: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted round_amount">Round amount: <span></span> {{currency}}</p>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="uk-grid view-content uk-margin-bottom" data-uk-grid-margin>
+                <div class="uk-width-1-1 items-view">
+                    <table class="uk-table">
+                        <thead>
+                        <tr class="uk-text-upper">
+                            <th>Sl</th>
+                            <th>Item name</th>
+                            <th>Brand</th>
+                            <th>rate</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {{#each items}}
+                        {{#if line_action}}
+                        <tr class="uk-table-middle decision-row">
+                            <td>
+                                <input type="hidden" name="delivered_item_id[]" value="{{item_id}}">
+                                <p class="uk-margin-remove">
+                                    <input type="checkbox" data-item-id="{{item_id}}" name="delivery_select_{{item_id}}" id="item_{{item_id}}" data-md-icheck />
+                                    <label for="item_{{item_id}}" class="inline-label"></label>
+                                </p>
+                            </td>
+                            <td>
+                                <span class="uk-text-bold">{{name}}</span>
+                            </td>
+
+                            <td>
+                                {{brand_name}}
+                            </td>
+                            <td>
+                                {{rate}}
+                            </td>
+                            <td class="">
+                                {{adjustable_quantity}} {{unit_name}}
+                            </td>
+                            <td class="">{{line_total}} {{../currency}}</td>
+
+                        </tr>
+
+
+                        <tr class="change-row">
+                            <td colspan="6" class="form-area">
+                                <div class="line-form">
+                                    <table class="uk-table uk-margin-top uk-margin-bottom sub-table">
+                                        <tr>
+                                            <td class="">
+                                                <div class="uk-margin-top">
+                                                    <label>Enter quantity</label>
+                                                    <input name="change_quantity[]" type="tel" class="md-input">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="uk-margin-top">
+                                                    <label>Enter remarks</label>
+                                                    <input name="remarks[]" type="text" class="md-input">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="uk-margin-top">
+                                                    <label>Total</label>
+                                                    <input name="total" readonly type="text" class="md-input" >
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                            </td>
+
+                        </tr>
+                        {{/if}}
+
+                        {{/each}}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <div class="change-content uk-hidden">
+                <div class="uk-grid change-content" data-uk-grid-margin>
+                    <div class="uk-width-1-1">
+                        <div id="form_document_services">
+
+                        </div>
+                        <hr class="hr">
+                        <div class="uk-text-center uk-margin-medium-top uk-margin-bottom">
+                            <a href="#" class="md-btn md-btn-flat md-btn-flat-primary" id="document_form_append_service_btn" data-uk-tooltip="" title="Add item"><i class="material-icons md-24">add_circle_outline</i> </a>
+
+                        </div>
+                    </div>
+                </div>
+                <hr class="md-hr">
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-1 uk-margin-large-bottom" data-uk-tooltip="" title="Coordinator">
+                        <select class="sales-person-selectize" name="coordinator[]" multiple>
+                            <option value="">Coordinator</option>
+                        </select>
+                    </div>
+
+                    <div class="uk-width-medium-1-2">
+                        <input type="file" class="multiple-file-uploader" name="image[]" accept="image/*" multiple>
+                    </div>
+                    <div class="uk-width-medium-1-2">
+                        <label>Note</label>
+                        <input name="note" class="md-input">
+                    </div>
+
+
+                </div>
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-1 uk-text-right uk-margin-large-bottom">
+                        <button type="button" class="md-btn md-btn-primary" data-button-name="change" >Save</button>
+                        <button type="button" class="md-btn md-btn-flat delivery-challan-cancel-button" data-cancel-id="{{document_id}}">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </form>
+    {{#if support_image_available}}
+    <div class="uk-margin-top">
+        {{#each support_images}}
+        {{#ifCond @index '==' '0'}}
+        <button class="md-btn md-btn-mini" href="{{image}}" data-uk-lightbox="{group:'gallery'}">Support document preview</button>
+        {{/ifCond}}
+        {{#ifCond @index '>' '0'}}
+        <span class="uk-hidden" href="{{image}}" data-uk-lightbox="{group:'gallery'}"></span>
+        {{/ifCond}}
+        {{/each}}
+
+
+    </div>
+    {{/if}}
+</script>
+<!---------------------------------------------------------Return form------------------------------------------------>
+<script id="document_return_form_template" type="document-template">
+    <form action="" class="uk-form-stacked add-document return-form">
+        <div class="md-card-toolbar">
+            <div class="md-card-toolbar-actions">
+                <i class="md-icon material-icons">&#xE161;</i>
+            </div>
+            <h4 class="document-heading">Return ({{member_id}})</h4>
+            <h4 class="document-fixed-total-amount uk-hidden document-heading uk-text-success net_payable_amount">Net payable amount: <span></span> {{currency}}</h4>
+
+        </div>
+        <div class="md-card-content large-padding uk-padding-top-remove" id="invoice-form-content">
+
+            <div class="uk-grid uk-hidden uk-grid-divider grid-block" data-uk-grid-margin>
+                <div class="uk-width-medium-4-10"></div>
+                <div class="uk-width-medium-6-10 minimum-content uk-hidden uk-invisible">
+                    <div class="">
+                        <p class="uk-text-small uk-text-muted changed_total uk-margin-top">Changed item value: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted delivered_total uk-margin-top">Delivered item value: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted net_payable_amount uk-margin-top">Net payable amount: <span></span> {{currency}}</p>
+                        <p class="uk-text-small uk-text-muted round_amount">Round amount: <span></span> {{currency}}</p>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="uk-grid view-content uk-margin-bottom" data-uk-grid-margin>
+                <div class="uk-width-1-1 items-view">
+                    <table class="uk-table">
+                        <thead>
+                        <tr class="uk-text-upper">
+                            <th>Sl</th>
+                            <th>Item name</th>
+                            <th>Brand</th>
+                            <th>rate</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {{#each items}}
+                        {{#if line_action}}
+                        <tr class="uk-table-middle decision-row">
+                            <td>
+                                <input type="hidden" name="item_id[]" value="{{item_id}}">
+                                <p class="uk-margin-remove">
+                                    <input type="checkbox" data-item-id="{{item_id}}" name="return_select_{{item_id}}" id="item_{{item_id}}" data-md-icheck />
+                                    <label for="item_{{item_id}}" class="inline-label"></label>
+                                </p>
+                            </td>
+                            <td>
+                                <span class="uk-text-bold">{{name}}</span>
+                            </td>
+
+                            <td>
+                                {{brand_name}}
+                            </td>
+                            <td>
+                                {{rate}}
+                            </td>
+                            <td class="">
+                                {{adjustable_quantity}} {{unit_name}}
+                            </td>
+                            <td class="">{{line_total}} {{../currency}}</td>
+
+                        </tr>
+
+
+                        <tr class="change-row">
+                            <td colspan="6" class="form-area">
+                                <div class="line-form">
+                                    <table class="uk-table uk-margin-top uk-margin-bottom sub-table">
+                                        <tr>
+                                            <td class="">
+                                                <div class="uk-margin-top">
+                                                    <label>Enter quantity</label>
+                                                    <input name="quantity[]" type="tel" class="md-input">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="uk-margin-top">
+                                                    <label>Enter remarks</label>
+                                                    <input name="remarks[]" type="text" class="md-input">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="uk-margin-top">
+                                                    <label>Total</label>
+                                                    <input name="total" readonly type="text" class="md-input" >
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                            </td>
+
+                        </tr>
+                        {{/if}}
+
+                        {{/each}}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <div class="change-content uk-hidden">
+
+                <hr class="md-hr">
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-2">
+                        <label>Note</label>
+                        <input name="note" class="md-input">
+                    </div>
+                    <div class="uk-width-medium-1-2 ">
+                        <label>Policy reduce (%)</label>
+                        <input name="policy_reduce" class="md-input" value="0">
+                    </div>
+
+                    <div class="uk-width-medium-1-2 uk-margin-top">
+                        <input type="file" class="multiple-file-uploader" name="image[]" accept="image/*" multiple>
+                    </div>
+                    <div class="uk-width-medium-1-2 uk-hidden uk-margin-top uk-margin-large-bottom" data-uk-tooltip="" title="Coordinator">
+                        <select class="sales-person-selectize" name="coordinator[]" multiple>
+                            <option value="">Coordinator</option>
+                        </select>
+                    </div>
+
+
+
+
+                </div>
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-1 uk-text-right uk-margin-large-bottom">
+                        <button type="button" class="md-btn md-btn-primary" data-button-name="return" >Save</button>
+                        <button type="button" class="md-btn md-btn-flat delivery-challan-cancel-button" data-cancel-id="{{document_id}}">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </form>
+    {{#if support_image_available}}
+    <div class="uk-margin-top">
+        {{#each support_images}}
+        {{#ifCond @index '==' '0'}}
+        <button class="md-btn md-btn-mini" href="{{image}}" data-uk-lightbox="{group:'gallery'}">Support document preview</button>
+        {{/ifCond}}
+        {{#ifCond @index '>' '0'}}
+        <span class="uk-hidden" href="{{image}}" data-uk-lightbox="{group:'gallery'}"></span>
+        {{/ifCond}}
+        {{/each}}
+
+
+    </div>
+    {{/if}}
+</script>
+
+<!-----------------------------------------New service---------------------------------------------------------->
+<script id="document_form_template_services" type="document-template">
+    {{#ifCond service_id '!==' 1}}<hr class="md-hr"> {{/ifCond}}
+    <div class="uk-grid service-item" data-uk-grid-margin data-service-number="{{service_id}}">
+        <div class="uk-width-medium-1-10 uk-text-center">
+            <span class="block-delete-button"><i class="material-icons">delete_forever</i></span>
+            <p class="uk-text-large">{{service_id}}.</p>
+        </div>
+        <div class="uk-width-medium-9-10">
+            <div class="uk-grid uk-grid-small" data-uk-grid-margin>
+                <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Item name">
+                    <select type="text" class="document-service-name" name="item_id[]" >
+                        <option value="">Select item</option>
+
+                    </select>
+                </div>
+                <div class="uk-width-medium-2-10">
+                    <label>Quantity</label>
+                    <input type="tel" class="md-input" name="quantity[]" />
+                </div>
+                <div class="uk-width-medium-2-10">
+                    <label>Rate</label>
+                    <input type="tel" class="md-input" name="rate[]" >
+                </div>
+
+                <div class="uk-width-medium-1-10" data-uk-tooltip="" title="Item unit">
+                    <select type="text" class="document-service-unit" name="item_unit[]" >
+                        <option value="">Unit</option>
+                    </select>
+                </div>
+                <div class="uk-width-medium-2-10">
+                    <label>Total</label>
+                    <input type="text" class="md-input" name="total[]" readonly/>
+                </div>
+
+                {{#ifCond software_info.invoice_bill_options.vat '==' 1}}
+                <div class="uk-width-medium-2-10">
+                    <label>Vat</label>
+                    <input type="text" class="md-input" name="vat[]" readonly>
+                </div>
+                {{/ifCond}}
+
+                {{#ifCond software_info.invoice_bill_options.vat '==' 0}}
+                <input type="hidden" name="vat[]" readonly>
+                {{/ifCond}}
+
+                {{#ifCond software_info.invoice_bill_options.commission '==' 1}}
+                <div class="uk-width-medium-3-10">
+                    <label>Commission</label>
+                    <input type="text" class="md-input" name="commission[]">
+                </div>
+                {{/ifCond}}
+                {{#ifCond software_info.invoice_bill_options.commission '==' 0}}
+                <input type="hidden" name="commission[]">
+                {{/ifCond}}
+
+                {{#ifCond software_info.invoice_bill_options.vat '==' 1}}
+                <div class="uk-width-medium-2-10">
+                    <label>Total vat</label>
+                    <input type="text" class="md-input" name="total_vat[]" readonly/>
+                </div>
+                {{/ifCond}}
+                {{#ifCond software_info.invoice_bill_options.vat '==' 0}}
+                <input type="hidden" name="total_vat[]" readonly/>
+                {{/ifCond}}
+
+                {{#ifCond software_info.invoice_bill_options.commission '==' 1}}
+                <div class="uk-width-medium-3-10">
+                    <label>Total commission</label>
+                    <input type="text" class="md-input" name="total_commission[]" readonly/>
+                </div>
+                {{/ifCond}}
+                {{#ifCond software_info.invoice_bill_options.commission '==' 0}}
+                <input type="hidden"  name="total_commission[]" readonly/>
+                {{/ifCond}}
+
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+</script>

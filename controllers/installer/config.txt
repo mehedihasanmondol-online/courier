@@ -1,0 +1,2 @@
+DBNAME = "tims"
+DBUSERNAME = "root"

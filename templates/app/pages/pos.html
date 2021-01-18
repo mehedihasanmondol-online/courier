@@ -1,0 +1,246 @@
+<div id="page_content_inner" ng-controller="pos" class="uk-padding-horizontal-remove-small">
+    <div ng-if="!layout_found">
+        <div ng-include="'templates/app/body-parts/main-slider.html'" onload="slider_init()">
+
+
+        </div>
+        <div ng-if="!slider_loaded" class="slider_loading">
+            Loading...
+        </div>
+
+        <!--Sections-->
+        <div class="uk-margin-large-top product-sections" ng-include="'templates/app/body-parts/product-sections.html'" onload="sections_init()">
+
+
+        </div>
+        <div ng-if="!sections_loaded" class="sections_loading">
+            Loading...
+        </div>
+    </div>
+
+
+    <div class="">
+
+        <div class="products-container">
+            <div class="uk-gird" data-uk-grid-margin="">
+                <div class="uk-width-medium-9-10 uk-container-center">
+                    <div class="display-table" ng-if="layout_found">
+                        <div class="display-table-row">
+                            <ul id="breadcrumbs" class="display-table-cell display-table-cell-full">
+                            </ul>
+                            <div class="display-table-cell display-table-cell-nowrap">
+                                <span class="view-text"></span>
+                                <!--for pos-->
+                                <a class="allow-offline" href="pos/grid" ng-if="layout_type == 'list' && !products_page " data-uk-tooltip="" title="Layout style"><i class="md-icon material-icons">grid_on</i> </a>
+                                <a class="allow-offline" href="pos/list" ng-if="layout_type == 'grid' && !products_page" data-uk-tooltip="" title="Layout style"><i class="md-icon material-icons">reorder</i> </a>
+                                <!--for customer purchase -->
+                                <a class="allow-offline" href="products/grid((selected_category | if : '/'+selected_category ))" ng-if="layout_type == 'list' && products_page " data-uk-tooltip="" title="Layout style"><i class="md-icon material-icons">grid_on</i> </a>
+                                <a class="allow-offline" href="products/list((selected_category | if : '/'+selected_category ))" ng-if="layout_type == 'grid' && products_page" data-uk-tooltip="" title="Layout style"><i class="md-icon material-icons">reorder</i> </a>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-margin-top uk-margin-bottom" ng-if="!layout_found">
+                        <h3 class="heading_a products-page-heading">Popular products</h3>
+                    </div>
+                    <div class="uk-grid" data-uk-grid-margin ng-if="layout_type == 'grid'" >
+                        <div class="uk-width-medium-1-1 uk-container-center" ng-if="items_load_switch">
+                            <div class="products uk-grid-width-small-1-2 uk-grid-width-medium-1-4 " data-uk-grid="{gutter: 20, controls: '#products_sort'}">
+
+                                <div ng-repeat="item in rows" data-product-name="((item.name))" class="row_id_((item.id)) products-item" data-id="((item.id))" data-item-id="((item.branch_item_id))" data-object="">
+                                    <a href="item-details/((item.code))">
+                                        <div class="md-card md-card-hover-img">
+                                            <div class="md-card-head uk-text-center uk-position-relative image-by-size" data-image-type="square">
+                                                <img class="md-card-head-img" ng-src="((item.image))" alt="((item.name))"/>
+                                            </div>
+                                            <div class="md-card-content pos-item-info">
+                                                <div class="uk-margin-bottom">
+                                                    <div class="ellipsis">
+                                                        <h3 class="">((item.name))</h3>
+                                                    </div>
+
+                                                    <div class="sub-heading" ng-if="item.offer_price > 0">
+                                                        Price: ((item.offer_price)) ((currency))
+                                                        <span class="uk-display-block uk-text-muted uk-text-small">
+                                                            Regular price: ((item.selling_price)) ((currency))
+                                                        </span>
+                                                    </div>
+                                                    <div class="sub-heading" ng-if="item.offer_price <= 0">Price:
+                                                        ((item.selling_price)) ((currency))
+                                                    </div>
+                                                    <div class="" ng-if="item.bonus_amount > 0">
+                                                        <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity > 0">Buy 1 get ((item.bonus_quantity)) free</span>
+                                                        <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity == 0">Buy 1 save ((item.bonus_amount)) ((currency))</span>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+
+                            </div>
+                            <div class="empty-block" ng-if="!rows.length && first_load">
+                                <h5 class="">Empty</h5>
+                            </div>
+                        </div>
+                        <div class="" ng-if="!items_load_switch">
+                            <h5 class="">Searching...</h5>
+                        </div>
+                    </div>
+
+                    <div class="list-pos" ng-if="layout_type == 'list'">
+                        <div ng-if="items_load_switch">
+                            <div class="md-card uk-margin-remove lite-border-bottom" ng-repeat="item in rows">
+                                <div class="md-card-content">
+                                    <div class="uk-grid"  data-uk-grid-margin="" data-product-name="((item.name))" class="row_id_((item.id)) products-item ((item.branch_item_id | object_exist : cart :'branch_item_id' : 'item-in-cart' : ''))" data-id="((item.id))" data-item-id="((item.branch_item_id))" data-object="">
+                                        <div class="uk-width-medium-2-10 uk-width-small-1-2 uk-width-xsmall-1-2">
+                                            <div class="md-card-list-item-avatar-wrapper image-by-size" data-image-type="square">
+                                                <a href="item-details/((item.code))" class="">
+                                                    <img ng-src="((item.image))" alt="((item.name))" class="md-card-list-item-avatar" />
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-4-10 uk-width-small-1-2 uk-width-xsmall-1-2">
+                                            <div class="ellipsis">
+                                                <a href="item-details/((item.code))" class="">((item.name))</a>
+                                            </div>
+
+                                            <div class="uk-margin-top">
+                                                <span class="uk-text-small  uk-badge uk-badge-success" ng-if="item.model != ''">((item.model_number)) </span>
+                                                <span class="uk-text-small  uk-badge uk-badge-danger" ng-if="item.brand_name">((item.brand_name)) </span>
+                                            </div>
+                                            <span class="uk-margin-top uk-text-muted uk-text-small uk-display-block" ng-if="item.total_sale_quantity > 0">Orders: ((item.total_sale_quantity)) ((item.default_unit_name))</span>
+
+                                        </div>
+                                        <div class="uk-width-medium-4-10">
+                                            <span ng-if="item.offer_price > 0" class="uk-display-block ">
+                                                <span>Price: ((item.offer_price)) ((currency))</span>
+                                                <span class="uk-text-small uk-text-muted uk-display-block">Regular price: ((item.selling_price)) ((currency))</span>
+                                            </span>
+                                            <span ng-if="item.offer_price <= 0" class="uk-display-block">
+                                                Price: ((item.selling_price)) ((currency))
+                                            </span>
+                                            <div class="" ng-if="item.bonus_amount > 0">
+                                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity > 0">Buy 1 get ((item.bonus_quantity)) free</span>
+                                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity == 0">Buy 1 save ((item.bonus_amount)) ((currency))</span>
+                                            </div>
+                                            <div class="uk-margin-top">
+                                                <!-- add more -->
+                                                <div class="((item.branch_item_id | object_exist : cart :'branch_item_id' : '' : 'uk-hidden'))" data-ng-click="add_to_cart( ((branch_item_id)) )">
+                                                    <button href="#" class="transparent-button">
+                                                        <i class="material-icons item-minus md-icon" data-ng-click="left_to_cart( ((item.branch_item_id)) ,$event)">remove</i>
+                                                    </button>
+                                                    <span class="item-quantity">((item.branch_item_id | line_quantity : cart: 'branch_item_id'))</span>
+                                                    <button class="transparent-button">
+                                                        <i class="material-icons item-plus md-icon" data-ng-click="add_to_cart( ((item.branch_item_id)) ,$event)">add</i>
+                                                    </button>
+                                                </div>
+                                                <!-- add to cart -->
+                                                <div class="((item.branch_item_id | object_exist : cart :'branch_item_id' : 'uk-hidden' : '')) uk-display-inline-block" data-ng-click="add_to_cart( ((item.branch_item_id)) ,$event)">
+                                                    <button class="md-btn md-btn-success" data-uk-tooltip="" title="Add to cart"><i class="material-icons md-24">add_shopping_cart</i> </button>
+                                                </div>
+                                            </div>
+
+                                            <span class="uk-text-small uk-text-muted uk-display-block uk-margin-top uk-margin-bottom">Stock available: ((item.stock)) ((item.default_unit_name))</span>
+
+                                            <div class="((item.branch_item_id | object_exist : cart :'branch_item_id' : '' : 'uk-hidden'))">
+                                                <button class="md-btn md-btn-primary uk-margin-top " data-ng-click="bag_open()">Checkout</button>
+                                                <button class="md-btn md-btn-flat-primary uk-margin-top margin-left-remove-xsmall" data-ng-click="previous_page()">Continue shoping</button>
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+<script type="sale-info-template" class="sale-info-template">
+    <div class="md-card">
+        <div class="md-card-head">
+            <div class="uk-grid">
+                <div class="uk-width-1-2">
+                    <div class="uk-text-center">
+                        <img class="md-card-head-avatar" ng-src="{{receiver_image}}" alt=""/>
+                    </div>
+                </div>
+                <div class="uk-width-1-2 uk-padding-remove">
+                    <h3 class="md-card-head-text uk-text-center">
+                        {{receiver_name}}
+                    </h3>
+                </div>
+                <div class="uk-width-1-1">
+                    <div class="uk-margin-left uk-margin-right">
+                        <span class="uk-display-block">Email: {{receiver_email}}</span>
+                        <span class="uk-display-block">Mobile: {{receiver_mobile}}</span>
+                        <span class="uk-display-block">Address: {{receiver_address_line_1}} <br> {{receiver_address_line_2}}</span>
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>
+        <div class="md-card-content">
+            <table class="uk-table">
+                <thead>
+                <tr class="uk-text-upper uk-text-bold">
+                    <th>Sl</th>
+                    <th>Name</th>
+                    <th class="">Quantity</th>
+                </tr>
+                </thead>
+                <tbody>
+                {{#each items}}
+                <tr class="uk-table-middle">
+                    <td>{{sl}}. </td>
+                    <td>
+                        <span class="uk-text-bold">{{name}}</span>
+                    </td>
+                    <td>{{quantity}} {{unit_name}}</td>
+                </tr>
+                {{/each}}
+                </tbody>
+            </table>
+            <hr class="hr">
+            Net payable amount: <span class="uk-float-right">{{net_payable_amount}} {{currency}}</span>
+
+        </div>
+    </div>
+
+
+</script>
+<script type="user-template" class="user-template">
+    <div class="uk-margin-large-top">
+        <!--<p class="uk-text-small">Email: {{email}}</p>-->
+        <p class="uk-text-small">Mobile: {{mobile}}</p>
+        <p class="uk-text-small">{{address_line_1}}</p>
+        <p class="uk-text-small">{{address_line_2}}</p>
+    </div>
+</script>
+<script type="route-template" class="route-template">
+    {{#each this}}
+    <li>
+        {{#if click_able}}
+        <a href="{{link}}">{{name}}</a>
+        {{else}}
+        <span>{{name}}</span>
+        {{/if}}
+    </li>
+    {{/each}}
+</script>

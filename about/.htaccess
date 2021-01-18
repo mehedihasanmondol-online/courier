@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+RewriteRule ^registration/(.+)$ registration.php?token=$1 [NC,L]
+RewriteRule ^registration-success$ registration-success.php [L]
+RewriteRule ^referrer/([a-z]+) index.php?referrer=$1 [NC,L]
+RewriteRule ^request ../controllers/request.php [L]
+RewriteRule ^static/app/assets/img/spinners/spinner.gif ../static/app/assets/img/spinners/spinner.gif [L]
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^page/(.+)$ dynamic-page.php?page_label=$1 [NC,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . index.php [L]
+
+</IfModule>

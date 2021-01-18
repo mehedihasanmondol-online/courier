@@ -1,0 +1,101 @@
+
+<div class="md-card" ng-if="section.blocks.length" ng-repeat="section in sections">
+    <div class="md-card-content product-sections" >
+        <h3 class="heading_a uk-margin-bottom">((section.name))</h3>
+        <div class="" ng-if="section.layout_type == 'slider'">
+            <div class="uk-slidenav-position section-slider" id="slider_((section.id))" >
+                <div class="uk-slider-container">
+                    <ul class="uk-slider uk-grid uk-grid-small uk-grid-width-medium-1-((section.block_per_line)) uk-grid-width-small-1-((section.block_per_line_sm)) ">
+
+                        <li ng-repeat="block in section.blocks">
+
+                            <div ng-if="block.block_type == 'image'">
+                                <a href="((block.link))">
+                                    <div class="image-by-size" data-image-type="((section.block_per_line | image_type_by_block))">
+                                        <img ng-src="((block.image))"/>
+                                    </div>
+                                    <div class="content">
+                                        <p>((block.description))</p>
+                                    </div>
+                                </a>
+
+                            </div>
+                            <div ng-if="block.block_type == 'flash_sale'">
+                                <a href="((block.link))">
+                                    <div class="image-by-size" data-image-type="((section.block_per_line | image_type_by_block))">
+                                        <img ng-src="((block.image))"/>
+                                    </div>
+                                    <div class="content">
+                                        <p>((block.description))</p>
+                                    </div>
+                                </a>
+
+                            </div>
+
+                            <div ng-if="block.block_type == 'item'">
+                                <a href="doctor/((block.member_id))">
+                                    <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
+                                        <img ng-src="((block.item_image))"/>
+                                    </div>
+                                    <div class="content">
+                                        <p>((block.item_name))</p>
+                                    </div>
+                                </a>
+
+                            </div>
+                            <div ng-if="$last" ng-init="section_slider_uikit( ((section.id)) )"></div>
+
+
+                        </li>
+
+                    </ul>
+                </div>
+
+                <a href="#" class="uk-slidenav uk-slidenav-contrast uk-slidenav-previous" data-uk-slider-item="previous"></a>
+                <a href="#" class="uk-slidenav uk-slidenav-contrast uk-slidenav-next" data-uk-slider-item="next"></a>
+
+            </div>
+        </div>
+        <div class="" ng-if="section.layout_type == 'block'">
+            <div class="uk-grid " data-uk-grid-margin="">
+                <div class="uk-width-medium-1-((section.block_per_line)) uk-width-small-1-((section.block_per_line_sm)) " ng-repeat="block in section.blocks">
+                    <div class="" ng-if="block.block_type == 'image'">
+                        <a href="((block.link))">
+                            <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
+                                <img ng-src="((block.image))"/>
+                            </div>
+                            <div class="content">
+                                <p>((block.description))</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="" ng-if="block.block_type == 'flash_sale'">
+                        <a href="((block.link))">
+                            <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
+                                <img ng-src="((block.image))"/>
+                            </div>
+                            <div class="content">
+                                <p>((block.description))</p>
+                            </div>
+                        </a>
+                    </div>
+
+
+                    <div class="uk-display-block uk-position-relative"  ng-if="block.block_type == 'item'">
+                        <a href="doctor/((block.member_id))">
+                            <div class="image-by-size"  data-image-type="((section.block_per_line | image_type_by_block))">
+                                <img ng-src="((block.item_image))"/>
+                            </div>
+                            <div class="content">
+                                <p>((block.item_name))</p>
+                            </div>
+                        </a>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

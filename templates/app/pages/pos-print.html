@@ -1,0 +1,100 @@
+<div id="page_content_inner" ng-controller="pos_print">
+    <div class="pos-print" style="((pos_width))">
+        <div class="md-card ">
+            <div class="md-card-content">
+
+                <p class="uk-text-center">
+                    <img src="((software_info.logo))">
+
+                    <span class="uk-block" ng-bind-html="((software_info.sub_domain_company_address))"></span>
+
+                </p>
+                <p class="uk-text-center pos-border-heading">
+                    <span>((software_info.company_name))</span>
+                </p>
+                <table>
+                    <tr>
+                        <th>Bill no</th>
+                        <th>:</th>
+                        <th>((document.member_id))</th>
+                    </tr>
+                    <tr>
+                        <td>Date</td>
+                        <td>:</td>
+                        <td>
+                            ((document.issue_date))
+                        </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td>Customer id</td>
+                        <td>:</td>
+                        <td>((document.receiver_member_id))</td>
+                    </tr>
+                    <tr>
+                        <td>Customer name</td>
+                        <td>:</td>
+                        <td>((document.receiver_name))</td>
+                    </tr>
+
+                </table>
+                <table  width="100%">
+                    <tr class="uk-text-left">
+                        <th>Sl</th>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th ng-if="software_info.invoice_bill_options.vat == 1">Vat</th>
+                        <th>Total</th>
+                    </tr>
+                    <tr ng-repeat="item in document.items">
+                        <td>
+                            (($index+1)).
+                        </td>
+                        <td>
+                                <span>
+                                    ((item.name))
+                                </span>
+
+                        </td>
+                        <td>((item.rate)) ((currency))</td>
+                        <td>
+                            ((item.quantity))
+                        </td>
+                        <td ng-if="software_info.invoice_bill_options.vat == 1">((item.vat)) ((currency))</td>
+                        <td>((item.line_total)) ((currency))</td>
+
+                    </tr>
+                </table>
+                <p class="uk-text-center pos-border-heading">
+                    <span>Summary</span>
+                </p>
+                <table width="100%">
+                    <tr>
+                        <th>Total</th>
+                        <th>:</th>
+                        <th class="uk-text-left">((document.actual_total_price)) ((currency))</th>
+                    </tr>
+                    <tr ng-if="software_info.invoice_bill_options.vat == 1">
+                        <th >Vat</th>
+                        <th>:</th>
+                        <th class="uk-text-left">((document.total_vat)) ((currency))</th>
+                    </tr>
+                    <tr>
+                        <th>Discount</th>
+                        <th>:</th>
+                        <th class="uk-text-left">((document.flat_discount)) ((currency))</th>
+                    </tr>
+                    <tr>
+                        <th>Net payable amount</th>
+                        <th>:</th>
+                        <th class="uk-text-left">((document.net_payable_amount)) ((currency))</th>
+                    </tr>
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

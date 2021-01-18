@@ -1,0 +1,285 @@
+<div id="page_content_inner" data-ng-controller="item">
+    <div class="uk-grid uk-grid-medium" data-uk-grid-margin>
+        <div class="uk-width-xLarge-4-10 uk-width-large-4-10">
+            <div class="md-card">
+                <div class="md-card-content image-content">
+                    <div class="uk-margin-bottom uk-text-center">
+                        <div class="image-by-size" data-image-type="square">
+                            <iframe class="uk-responsive-width video-preview md-bg-grey-900 uk-hidden" src="" frameborder="0" allowfullscreen width="100%" height="100%"></iframe>
+                            <img ng-src="((item.image))" xoriginal="((item.image))" alt="" class="xzoom" />
+                        </div>
+
+                    </div>
+                    <div class="xzoom-thumbs uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-2-10 uk-width-small-1-3 uk-width-xsmall-1-3" ng-if="item.video != ''">
+                            <div data-video-link="https://www.youtube.com/embed/((item.video))" class="image-by-size prevent-default video-thumbnail" data-image-type="square" >
+                                <div>
+                                    <i class="material-icons">play_arrow</i>
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="uk-width-medium-2-10 uk-width-small-1-3 uk-width-xsmall-1-3 ">
+                            <a ng-if="item.images.length" href="((item.image))" class="image-by-size prevent-default" data-image-type="square" >
+                                <img ng-src="((item.image))" alt="" class="img_small xzoom-gallery"/>
+                            </a>
+
+                        </div>
+
+
+                        <div class="uk-width-medium-2-10 uk-width-small-1-3 uk-width-xsmall-1-3" ng-repeat="image_info in item.images" ng-if="item.images.length">
+                            <a href="((image_info.image))" class="image-by-size prevent-default" data-image-type="square" >
+                                <img ng-src="((image_info.image))" alt="" class="img_small xzoom-gallery"/>
+                            </a>
+
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="uk-width-xLarge-6-10  uk-width-large-6-10">
+            <div class="md-card">
+                <div class="md-card-content item-content">
+                    <div class="uk-grid uk-grid-divider uk-grid-medium">
+                        <div class="uk-width-large-1-1">
+                            <!--Name-->
+                            <h4 class="heading_c">((item.category_name))/((item.name))</h4>
+                            <div class="uk-margin-top">
+                                <span class="uk-text-small  uk-badge uk-badge-success" ng-if="item.model != ''">((item.model_number)) </span>
+                                <span class="uk-text-small  uk-badge uk-badge-danger" ng-if="item.brand_name">((item.brand_name)) </span>
+                            </div>
+                            <div class="uk-margin-top">
+                                <div id="rating" value="((item.rating_info.average))"></div>
+                                <div class="uk-display-inline-block uk-button-dropdown" data-uk-dropdown="{mode:'hover',pos:'bottom-left'}">
+                                    <span class="uk-text-muted cursor-pointer">((item.rating_info.average)) <i class="material-icons">keyboard_arrow_down</i></span>
+                                    <div class="uk-dropdown">
+                                        <div class="display-table">
+                                            <div class="display-table-row" ng-repeat="(key,data) in item.rating_info.ratings">
+                                                <span class="display-table-cell display-table-cell-nowrap">((data.star_number)) stars</span>
+                                                <div class="display-table-cell display-table-cell-full">
+                                                    <div class="uk-progress uk-progress-mini uk-progress-warning uk-margin-remove md-bg-teal-100">
+                                                        <div class="uk-progress-bar" style="width: ((data.percent))%;"></div>
+                                                    </div>
+                                                </div>
+                                                <span class="display-table-cell">((data.percent))%</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class=" uk-text-muted uk-text-small uk-display-inline-block">Orders: ((item.total_sale_quantity)) ((item.default_unit_name))</span>
+
+                            </div>
+                            <hr class="md-hr uk-grid-divider">
+                            <p>((item.short_description))</p>
+                            <!--Item price-->
+                            <div ng-if="item.offer_price > 0">
+                                <span class="uk-text-success uk-text-bold"  style="font-size:30px">((currency)) ((item.offer_price))</span>
+                                <span class="uk-display-block uk-text-muted uk-text-small">Regular: ((currency)) ((item.selling_price))</span>
+                            </div>
+                            <div ng-if="item.offer_price == 0">
+                                <span class="uk-text-success uk-text-bold"  style="font-size:30px">((currency)) ((item.selling_price))</span>
+
+                            </div>
+                            <span ng-if="item.cash_back > 0" class="uk-badge uk-badge-warning uk-display-inline-block uk-margin-top uk-margin-bottom"> Cash back ((item.cash_back))%</span>
+                            <div class="" ng-if="item.bonus_amount > 0">
+                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity > 0">Buy 1 get ((item.bonus_quantity)) free</span>
+                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity == 0">Buy 1 save ((item.bonus_amount)) ((currency))</span>
+                                <div class="uk-display-inline-block">Time remaining <span id="countDown" class="uk-display-inline-block uk-margin-left"></span></div>
+                            </div>
+
+                            <div class="uk-margin-top"></div>
+                            <!--Add to cart-->
+                            <!-- add more -->
+                            <div class="md-card-list-item-date ((item.branch_item_id | object_exist : cart :'branch_item_id' : '' : 'uk-hidden'))">
+                                <button href="#" class="transparent-button">
+                                    <i class="material-icons item-minus md-icon" data-ng-click="left_to_cart( ((item.branch_item_id)) ,$event)">remove</i>
+                                </button>
+                                <span class="item-quantity">((item.branch_item_id | line_quantity : cart: 'branch_item_id'))</span>
+                                <button class="transparent-button cart-item-add" data-item-id="((item.branch_item_id))">
+                                    <i class="material-icons item-plus md-icon" data-ng-click="add_to_cart( ((item.branch_item_id)) ,$event,true)">add</i>
+                                </button>
+                            </div>
+                            <!-- add to cart -->
+                            <div class="new-cart-button-area md-card-list-item-date  ((item.branch_item_id | object_exist : cart :'branch_item_id' : 'uk-hidden' : ''))" >
+                                <button class="md-btn md-btn-success" data-uk-tooltip="" title="Add to cart" data-ng-click="add_to_cart( ((item.branch_item_id)) ,$event,true)" ><i class="material-icons md-24">add_shopping_cart</i> Add to cart </button>
+                            </div>
+                            <span class="uk-text-small uk-text-muted uk-display-block uk-margin-top uk-margin-bottom">Stock available: ((item.stock)) ((item.default_unit_name))</span>
+
+                            <div class="((item.branch_item_id | object_exist : cart :'branch_item_id' : '' : 'uk-hidden'))">
+                                <button class="md-btn md-btn-primary" data-ng-click="bag_open()">Checkout</button>
+                                <button class="md-btn md-btn-flat-primary" data-ng-click="previous_page()">Continue shoping</button>
+
+                            </div>
+                            <div class="uk-grid uk-margin-top" data-uk-grid-margin="">
+                                <div ng-if="item.promotion_status == 1" class="uk-width-medium-1-2">
+                                    <table class="uk-table">
+                                        <thead>
+                                        <tr>
+                                            <th>Bonus base on </th>
+                                            <th><span class="uk-badge uk-badge-success">((item.promotion_category))</span></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody ng-if="item.promotion_category == 'ratio'">
+                                            <tr ng-repeat="rule in item.promotion_rules">
+                                                <td colspan="2">Buy ((rule.sale_quantity)) get
+                                                    <span ng-if="rule.bonus_type == 'quantity'">((rule.amount))</span>
+                                                    <span ng-if="rule.bonus_type != 'quantity'">((rule.amount)) ((currency))</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+
+                                        <tbody ng-if="item.promotion_category != 'ratio'">
+                                            <tr ng-repeat="rule in item.promotion_rules">
+                                                <td colspan="2">Buy minimum ((rule.sale_quantity)) get
+                                                    <span ng-if="rule.bonus_type == 'quantity'">((rule.amount))</span>
+                                                    <span ng-if="rule.bonus_type != 'quantity'">((rule.amount)) ((currency))</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+
+                                    </table>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="uk-width-xLarge-10-10  uk-width-large-10-10">
+            <div class="md-card">
+                <div class="md-card-content">
+                    <ul class="uk-tab" data-uk-tab="{connect:'#tabs_1_content'}" id="tabs_1">
+                        <li class="uk-active"><a href="#">Description</a></li>
+                        <li><a href="#">Review</a></li>
+                    </ul>
+                    <ul id="tabs_1_content" class="uk-switcher uk-margin">
+                        <li ng-bind-html="((item.description))"></li>
+                        <li>
+                            <h2 class="">Customer review (<span class="total-review"></span>)</h2>
+                            <div class="uk-grid uk-grid-divider" data-uk-grid-margin="">
+                                <div class="uk-width-medium-1-2">
+                                    <div class="display-table">
+                                        <div class="display-table-row" ng-repeat="(key,data) in item.rating_info.ratings">
+                                            <span class="display-table-cell display-table-cell-nowrap">((data.star_number)) stars</span>
+                                            <div class="display-table-cell display-table-cell-full">
+                                                <div class="uk-progress uk-progress-mini uk-progress-warning uk-margin-remove md-bg-teal-100">
+                                                    <div class="uk-progress-bar" style="width: ((data.percent))%;"></div>
+                                                </div>
+                                            </div>
+                                            <span class="display-table-cell">((data.percent))%</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-1-2">
+                                    <h4 class="uk-display-inline-block">((item.rating_info.average))/<span class="uk-text-muted uk-text-small">5</span></h4>
+                                    <div id="rating2" value="((item.rating_info.average))"></div>
+                                </div>
+                            </div>
+
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="documents-flow-table uk-hidden">
+                <ng-include src="'templates/app/pages/data-table.html'" ng-if="page_permission"></ng-include>
+            </div>
+
+        </div>
+        <div class="uk-width-xLarge-10-10  uk-width-large-10-10">
+            <div class="md-card">
+
+                <div class="md-card-content large-padding">
+                    <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
+                        <div class="uk-width-medium-10-10">
+
+                            <div class="user_heading company-profile store-info">
+                                <div class="company-banner">
+                                    <div class="banner image-by-size" data-image-type="over_long">
+                                        <img data-ng-src="((store.banner))" alt="((store.name))">
+                                    </div>
+
+                                </div>
+                                <div class="user_heading_avatar fileinput fileinput-new display-table" data-provides="fileinput" style="width:100%">
+                                    <div class="display-table-row">
+                                        <div class="fileinput-new thumbnail display-table-cell uk-vertical-align-top image-by-size" data-image-type="square">
+                                            <img src="((store.logo))" alt="user avatar"/>
+                                        </div>
+                                        <div class="thumbnail-info display-table-cell uk-vertical-align-top display-table-cell-full">
+                                            <h3 class="uk-text-bold uk-display-inline-block uk-margin-left uk-text-left">((store.name))</h3>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                            <hr class="md-hr uk-grid-divider">
+
+                        </div>
+                        <div class="uk-width-medium-10-10">
+                            <div class="uk-grid" data-uk-grid-margin >
+                                <div class="uk-width-medium-1-1" ng-if="items_load_switch">
+                                    <div class="products uk-grid-width-small-1-2 uk-grid-width-medium-1-4 uk-grid-width-large-1-4 " data-uk-grid="{gutter: 20,animation:false, controls: '#products_sort'}">
+
+                                        <div ng-repeat="item in rows" data-product-name="((item.name))" class="row_id_((item.id)) products-item" data-id="((item.id))" data-item-id="((item.branch_item_id))" data-object="">
+                                            <a href="item-details/((item.code))">
+                                                <div class="md-card md-card-hover-img">
+                                                    <div class="md-card-head uk-text-center uk-position-relative image-by-size" data-image-type="square">
+                                                        <img class="md-card-head-img" ng-src="((item.image))" alt="((item.name))"/>
+                                                    </div>
+                                                    <div class="md-card-content pos-item-info">
+                                                        <div class="uk-margin-bottom">
+                                                            <div class="ellipsis">
+                                                                <h3 class="">((item.name))</h3>
+                                                            </div>
+
+                                                            <div class="sub-heading" ng-if="item.offer_price > 0">
+                                                                Price: ((item.offer_price)) ((currency))
+                                                                <span class="uk-display-block uk-text-muted uk-text-small">
+                                                            Regular price: ((item.selling_price)) ((currency))
+                                                        </span>
+                                                            </div>
+                                                            <div class="sub-heading" ng-if="item.offer_price <= 0">Price:
+                                                                ((item.selling_price)) ((currency))
+                                                            </div>
+                                                            <div class="" ng-if="item.bonus_amount > 0">
+                                                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity > 0">Buy 1 get ((item.bonus_quantity)) free</span>
+                                                                <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity == 0">Buy 1 save ((item.bonus_amount)) ((currency))</span>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+
+                                        </div>
+
+                                    </div>
+                                    <div class="uk-text-center" ng-if="!rows.length && first_load">
+                                        <h5 class="">No more products available of this store</h5>
+                                    </div>
+                                </div>
+                                <div class="" ng-if="!items_load_switch">
+                                    <h5 class="">Searching...</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

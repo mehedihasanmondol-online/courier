@@ -1,0 +1,100 @@
+<div class="" ng-controller="crons">
+    <div id="page_heading">
+        <div class="heading_actions uk-visible-large">
+            <p>
+                <label for="switch" class="inline-label">Switch</label>
+                <input type="checkbox" name="switch" id="switch" data-md-icheck />
+
+            </p>
+        </div>
+<!--        <div class="heading_actions uk-hidden-large">-->
+<!--            <div data-uk-dropdown>-->
+<!--                <a href="#"><i class="md-icon material-icons">&#xE5D4;</i></a>-->
+<!--                <div class="uk-dropdown uk-dropdown-small">-->
+<!--                    <ul class="uk-nav">-->
+<!--                        <li><a href="#">Print</a></li>-->
+<!--                        <li><a href="#">Archive</a></li>-->
+<!--                        <li><a href="#">Spam</a></li>-->
+<!--                        <li><a href="#">Delete</a></li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--            <div data-uk-dropdown>-->
+<!--                <a href="#"><i class="md-icon material-icons">&#xE2C7;</i></a>-->
+<!--                <div class="uk-dropdown uk-dropdown-small">-->
+<!--                    <ul class="uk-nav">-->
+<!--                        <li><a href="#">Action</a></li>-->
+<!--                        <li><a href="#">Other Action</a></li>-->
+<!--                        <li><a href="#">Other Action</a></li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+        <h1>((title))</h1>
+        <span class="uk-text-muted uk-text-upper uk-text-small">((error)) errors</span>
+    </div>
+
+    <div class="uk-clearfix uk-position-relative">
+        <aside id="page_aside" class="page_aside md-bg-grey-200">
+            <div class="page_aside_inner">
+                <ul class="uk-nav uk-nav-side uk-nav-parent-icon" data-uk-nav="{multiple:true}">
+                    <li ng-repeat="cron in cron_types" data-type="((cron.label))"><a href="((url_start))/((cron.label))"><span ng-bind-html="((cron.icon))"></span>((cron.name))</a></li>
+                </ul>
+            </div>
+            <div class="page_aside_toggle"></div>
+        </aside>
+        <div id="page_overflow">
+            <div class="uk-overflow-container">
+                <div class="md-card-list-wrapper" id="mailbox">
+                    <div class="md-card-list">
+                    <ul class="">
+                        <li ng-repeat="report in rows" data-id="((report.id))">
+                            <div class="md-card-list-item-menu">
+
+                            </div>
+                            <span class="md-card-list-item-date">((report.time_string))</span>
+                            <div class="md-card-list-item-select">
+<!--                                <input name="mark" type="checkbox" data-md-icheck />-->
+                            </div>
+                            <div class="md-card-list-item-avatar-wrapper">
+                                <img src="((report.receiver_image))" class="md-card-list-item-avatar" alt="" />
+                            </div>
+                            <div class="md-card-list-item-sender">
+                                <span>((report.receiver_name))</span>
+                            </div>
+                            <div class="md-card-list-item-subject">
+                                <div class="md-card-list-item-sender-small">
+                                    <span>((report.receiver_name))</span>
+                                </div>
+                                <span ng-if="report.fail_case == 0">((report.short_message)) </span>
+                                <span ng-if="report.fail_case == 1">((report.short_message)) and solved</span>
+                            </div>
+                            <div class="md-card-list-item-content-wrapper">
+                                <div class="md-card-list-item-content">
+                                    <div class="" ng-if="report.report.errors.length">
+                                        <h3>Errors</h3>
+                                        <p ng-repeat="item in report.report.errors">((item))</p>
+                                    </div>
+                                    <div class="" ng-if="report.report.messages.length">
+                                        <h3>Messages</h3>
+                                        <p ng-repeat="item in report.report.messages">((item))</p>
+                                    </div>
+                                    <div class="solver" ng-if="report.status == 0">
+                                        <button class="md-btn md-btn-mini md-btn-primary" data-ng-click="solve($event, ((report.id)) )"><i class="material-icons">check</i> Solved</button>
+                                    </div>
+                                    <div class="solved uk-text-bold" ng-if="report.fail_case == 1">
+                                        Solution by ((report.solutioner))
+                                    </div>
+
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <h3 ng-if="!rows.length" class="heading_b uk-text-center grid_no_results">Empty</h3>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

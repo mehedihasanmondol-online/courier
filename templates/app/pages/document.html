@@ -1,0 +1,264 @@
+<div id="page_content_inner" ng-controller="document">
+    <div class="uk-width-medium-10-10 uk-container-center document reset-print">
+        <div class="uk-grid uk-grid-collapse" data-uk-grid-margin>
+            <div class="uk-width-large-7-10">
+                <div class="md-card md-card-single main-print uk-margin-bottom" id="document">
+                    <div id="document_preview"></div>
+                    <div id="document_form"></div>
+                    <div id="document_edit_form"></div>
+                </div>
+            </div>
+            <div class="uk-width-large-3-10 hidden-print uk-visible-large">
+                <div class="md-list-outside-wrapper"  id="documents_list">
+                    <div class="md-list-outside-search">
+                        <input type="text" class="md-input inverted-colors invoice-filtering" placeholder="Search..." id="invoice-filtering" data-ng-keyup="search()" ng-model="keyword">
+                        <div class="uk-button-dropdown search-label-helper" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+                            <i class="material-icons md-icon " data-uk-tooltip="" title="Search key">more_vert</i>
+                            <div class="uk-dropdown">
+                                <label>Search key</label>
+                                <input class="search-label" multiple>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="">
+                        <ul class="md-list md-list-outside">
+                            <li data-uk-tooltip="" title="Document type">
+                                <select class="document-sub-types">
+                                    <option value="">Select document type</option>
+                                </select>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="md-list-outside-inner">
+                        <ul class="md-list md-list-outside documents_list">
+                            <li ng-repeat="document in rows">
+                                <a href="#" class="md-list-content" data-document-id="((document.document_id))" data-document-row-id="((document.id))">
+
+                                    <span class="md-list-heading uk-text-truncate">((document.member_id))
+                                        <span class="uk-text-small uk-text-muted">( ((document.doc_time)) )
+                                        </span>
+                                        <div class="uk-display-inline" ng-if="autorization_flag">
+                                            <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
+                                            <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
+                                        </div>
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription'">
+                                            <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
+                                            <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
+                                            <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>
+                                        </div>
+                                    </span>
+
+                                    <span class="uk-text-small uk-text-muted uk-display-inline" ng-if="document.receiver_name">((document.receiver_name)) , ((document.flag))</span>
+<!--                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_bill' && software_info.required_documents.distribution_bill == 1">-->
+<!--                                        <span ng-if="document.distribution_status==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Distributional</span>-->
+<!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
+<!--                                    </div>-->
+
+                                    <div class="uk-display-inline" ng-if="document.type_option == 'cash_sale' || document.type_option == 'payment'  || document.type_option == 'collection' ">
+                                        <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
+                                        <span ng-if="document.payment_status == 'paid'" class="uk-badge uk-badge-success payment-status">Paid</span>
+                                        <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
+                                    </div>
+
+                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_sale' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
+                                        <span ng-if="document.delivery_status == 'undelivered'" class="uk-badge uk-badge-danger delivery-status">Undelivered</span>
+                                        <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
+                                        <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
+                                        <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
+                                    </div>
+                                    <div class="uk-display-inline" ng-if="document.type_option === 'sale_recognition' || document.type_option === 'stock_recognition'">
+                                        <span ng-if="document.recognition_status == 'pending'" class="uk-badge uk-badge-danger payment-status">Pending</span>
+                                        <span ng-if="document.recognition_status == 'done'" class="uk-badge uk-badge-success payment-status">Done</span>
+                                        <span ng-if="document.recognition_status == 'canceled'" class="uk-badge uk-badge-warning payment-status">canceled</span>
+                                    </div>
+
+
+
+
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="" ng-if="document_add_permission">
+        <div class="md-fab-wrapper">
+            <a data-uk-tooltip="" title="Ctrl+Alt+N" class="md-fab md-fab-accent md-fab-wave-light" href="#" id="document_add">
+                <i class="material-icons">&#xE145;</i>
+            </a>
+
+        </div>
+    </div>
+
+
+    <div id="sidebar_secondary">
+        <div class="sidebar_secondary_wrapper uk-margin-remove">
+            <div class="md-list-outside-wrapper"  id="documents_list">
+                <div class="md-list-outside-search">
+                    <input type="text" class="md-input inverted-colors invoice-filtering" placeholder="Search..." id="invoice-filtering" data-ng-keyup="search()" ng-model="keyword">
+                    <div class="uk-button-dropdown search-label-helper" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+                        <i class="material-icons md-icon " data-uk-tooltip="" title="Search key">more_vert</i>
+                        <div class="uk-dropdown">
+                            <label>Search key</label>
+                            <input class="search-label" multiple>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <ul class="md-list md-list-outside">
+                        <li data-uk-tooltip="" title="Document type">
+                            <select class="document-sub-types">
+                                <option value="">Select document type</option>
+                            </select>
+                        </li>
+                    </ul>
+                </div>
+                <div class="md-list-outside-inner">
+                    <ul class="md-list md-list-outside documents_list">
+                        <li ng-repeat="document in rows">
+                            <a href="#" class="md-list-content" data-document-id="((document.document_id))" data-document-row-id="((document.id))">
+
+                                    <span class="md-list-heading uk-text-truncate">((document.member_id))
+                                        <span class="uk-text-small uk-text-muted">( ((document.doc_time)) )
+                                        </span>
+                                        <div class="uk-display-inline" ng-if="autorization_flag">
+                                            <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
+                                            <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
+                                        </div>
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription'">
+                                            <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
+                                            <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
+                                            <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>
+                                        </div>
+                                    </span>
+
+                                <span class="uk-text-small uk-text-muted uk-display-inline" ng-if="document.receiver_name">((document.receiver_name)) , ((document.flag))</span>
+                                <!--                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_bill' && software_info.required_documents.distribution_bill == 1">-->
+                                <!--                                        <span ng-if="document.distribution_status==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Distributional</span>-->
+                                <!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
+                                <!--                                    </div>-->
+
+                                <div class="uk-display-inline" ng-if="document.type_option == 'cash_sale' || document.type_option == 'payment'  || document.type_option == 'collection' ">
+                                    <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
+                                    <span ng-if="document.payment_status == 'paid'" class="uk-badge uk-badge-success payment-status">Paid</span>
+                                    <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
+                                </div>
+
+                                <div class="uk-display-inline" ng-if="document.type_option === 'cash_sale' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
+                                    <span ng-if="document.delivery_status == 'undelivered'" class="uk-badge uk-badge-danger delivery-status">Undelivered</span>
+                                    <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
+                                    <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
+                                    <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
+                                </div>
+                                <div class="uk-display-inline" ng-if="document.type_option === 'sale_recognition' || document.type_option === 'stock_recognition'">
+                                    <span ng-if="document.recognition_status == 'pending'" class="uk-badge uk-badge-danger payment-status">Pending</span>
+                                    <span ng-if="document.recognition_status == 'done'" class="uk-badge uk-badge-success payment-status">Done</span>
+                                    <span ng-if="document.recognition_status == 'canceled'" class="uk-badge uk-badge-warning payment-status">canceled</span>
+                                </div>
+
+
+
+
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <ng-include src="'templates/app/pages/parts/sale-bill.html'" onload="templates_init()" ng-if="document_manager.cash_sale || document_manager.cash_bill"></ng-include>
+        <ng-include src="'templates/app/pages/parts/gdn.html'" onload="templates_init()" ng-if="document_manager.gdn"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.return_cash_memo || document_manager.return_bill_memo || document_manager.receipt_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.distributed_bill_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.transferred_bill_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.cash_memo || document_manager.bill_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.service_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.sms_memo"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sale-bill-return.html'" onload="templates_init()" ng-if="document_manager.sale_return || document_manager.bill_return"></ng-include>
+        <ng-include src="'templates/app/pages/parts/distribution-bill.html'" onload="templates_init()" ng-if="document_manager.distribution_bill"></ng-include>
+        <ng-include src="'templates/app/pages/parts/distributed-bill.html'" onload="templates_init()" ng-if="document_manager.distributed_bill"></ng-include>
+        <ng-include src="'templates/app/pages/parts/transfer-bill.html'" onload="templates_init()" ng-if="document_manager.transfer_bill"></ng-include>
+        <ng-include src="'templates/app/pages/parts/transferred-bill.html'" onload="templates_init()" ng-if="document_manager.transferred_bill"></ng-include>
+        <ng-include src="'templates/app/pages/parts/receipt.html'" onload="templates_init()" ng-if="document_manager.collection"></ng-include>
+        <ng-include src="'templates/app/pages/parts/receipt.html'" onload="templates_init()" ng-if="document_manager.payment"></ng-include>
+        <ng-include src="'templates/app/pages/parts/receipt.html'" onload="templates_init()" ng-if="document_manager.tax_payment"></ng-include>
+        <ng-include src="'templates/app/pages/parts/service.html'" onload="templates_init()" ng-if="document_manager.one_time_service"></ng-include>
+        <ng-include src="'templates/app/pages/parts/service.html'" onload="templates_init()" ng-if="document_manager.recurring_service"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sms.html'" onload="templates_init()" ng-if="document_manager.sms_recharge"></ng-include>
+        <ng-include src="'templates/app/pages/parts/manufacture.html'" onload="templates_init()" ng-if="document_manager.materials_and_finished_goods"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sale-recognition.html'" onload="templates_init()" ng-if="document_manager.sale_recognition"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sale-recognition.html'" onload="templates_init()" ng-if="document_manager.stock_recognition"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sale-recognition.html'" onload="templates_init()" ng-if="document_manager.stock_out_recognition"></ng-include>
+        <ng-include src="'templates/app/pages/parts/delivery-challan.html'" onload="templates_init()" ng-if="document_manager.delivery_challan"></ng-include>
+        <ng-include src="'templates/app/pages/parts/undelivery-challan.html'" onload="templates_init()" ng-if="document_manager.undelivered_cash_sale"></ng-include>
+        <ng-include src="'templates/app/pages/parts/damage-out.html'" onload="templates_init()" ng-if="document_manager.damage_out"></ng-include>
+        <ng-include src="'templates/app/pages/parts/delivery-change.html'" onload="templates_init()" ng-if="document_manager.delivery_change"></ng-include>
+        <ng-include src="'templates/app/pages/parts/undelivered-cancel.html'" onload="templates_init()" ng-if="document_manager.undelivered_cancel"></ng-include>
+        <ng-include src="'templates/app/pages/parts/order.html'" onload="templates_init()" ng-if="document_manager.customer_order"></ng-include>
+        <ng-include src="'templates/app/pages/parts/prescription.html'" onload="templates_init()" ng-if="document_manager.prescription"></ng-include>
+
+    </div>
+</div>
+<!---------------------------------------------------------Empty form------------------------------------------------>
+<script id="empty_document" type="document-template">
+    <div class="md-card-toolbar">
+        <div class="md-card-toolbar-actions">
+
+        </div>
+        <h4 class="document-heading">{{document_type_option_name}}</h4>
+    </div>
+    <div class="md-card-content large-padding">
+        <h2 class="uk-text-center">{{message}}</h2>
+    </div>
+</script>
+
+<script id="check_template" type="check-template">
+    <form class="document-check-form">
+        <h3>Document check</h3>
+        <div class="check-radios">
+            <span class="icheck-inline">
+                <input type="radio" checked name="status_type" id="check_type_1" data-md-icheck value="verified" />
+                <label for="check_type_1" class="inline-label">Verified</label>
+            </span>
+            <span class="icheck-inline">
+                <input type="radio" name="status_type" id="check_type_3" value="other" data-md-icheck />
+                <label for="check_type_3" class="inline-label">Doubtful</label>
+            </span>
+
+        </div>
+        <p class="uk-hidden other-status-field">
+            <label>Reason</label>
+            <input type="text" class="md-input" value="" name="other_status">
+        </p>
+    </form>
+
+</script>
+
+<script id="check_status_template" type="check-status-template">
+    {{#ifCond check_status '==' 0}}
+    <div class="uk-text-center uk-display-inline-block">
+        <span class="uk-badge uk-badge-danger check-status uk-margin-top">Audit pending</span>
+
+    </div>
+    {{/ifCond}}
+
+    {{#ifCond check_status '==' 1}}
+    <div class="uk-text-center uk-display-inline-block">
+        <span class="uk-badge uk-badge-info check-status uk-margin-top">Verified</span>
+
+    </div>
+    {{/ifCond}}
+
+    {{#ifCond check_status '==' 3}}
+    <div class="uk-text-center uk-display-inline-block">
+        <span class="uk-badge uk-badge-warning check-status uk-margin-top" data-uk-tooltip="" title="{{check_status_text}}">Doubtful</span>
+
+    </div>
+    {{/ifCond}}
+
+</script>

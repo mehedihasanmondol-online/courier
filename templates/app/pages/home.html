@@ -1,0 +1,76 @@
+<div class="dashboard" id="page_content_inner" ng-controller="home">
+    <div class="" ng-if="dashboard">
+        <h3 class="uk-text-center" ng-if="loading && !load_status">Dashboard loading...</h3>
+        <div ng-if="!loading && load_status">
+            <h3>Dashboard</h3>
+            <div class="" ng-if="page_permission">
+                <div class="uk-grid uk-grid-width-large-1-4 uk-grid-width-medium-1-4 uk-grid-medium uk-sortable sortable-handler hierarchical_show hidden-print top-cards">
+                </div>
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-1-1 documents-flow-table">
+                        <ng-include src="'templates/app/pages/data-table.html'"></ng-include>
+                    </div>
+
+                </div>
+            </div>
+            <div class="" ng-if="!page_permission">
+                <p class="uk-text-center">You are not permitted for this page!</p>
+            </div>
+
+        </div>
+        <h3 class="uk-text-center" ng-if="!loading && load_status == 2">Dashboard loading failed!</h3>
+    </div>
+
+    <div ng-if="!dashboard">
+        <div ng-if="dashboard_switch">
+            <div ng-include="'templates/app/body-parts/main-slider.html'" onload="slider_init()">
+
+
+            </div>
+            <div ng-if="!slider_loaded" class="slider_loading">
+                Loading...
+            </div>
+
+            <!--Sections-->
+            <div class="uk-margin-large-top product-sections" ng-include="'templates/app/body-parts/product-sections.html'" onload="sections_init()">
+
+
+            </div>
+            <div ng-if="!sections_loaded" class="sections_loading">
+                Loading...
+            </div>
+
+            <div ng-include="'templates/app/pages/doctors.html'"></div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script type="info-card" class="info-card">
+    {{#each this}}
+    <div class="uk-margin-bottom">
+        <a href="{{link}}">
+        <div class="md-card">
+            <div class="md-card-content">
+                {{#ifCond this.card_type '==' 'peity_orders'}}
+                <div class="uk-float-right uk-margin-top uk-margin-small-right"><span class="peity_orders peity_data">{{current}}/{{total}}</span></div>
+                <span class="uk-text-muted uk-text-small">{{name}} (out of <span class="total-teacher">{{total}}</span>)</span>
+                <h2 class="uk-margin-remove"><span class="countUpMe">0<noscript>{{current}}</noscript></span></h2>
+                {{/ifCond}}
+
+                {{#ifCond this.card_type '==' 'peity_visitors'}}
+                <div class="uk-float-right uk-margin-top uk-margin-small-right"><span class="peity_visitors peity_data">{{data}}</span></div>
+                <span class="uk-text-muted uk-text-large">{{name}}</span>
+                <h2 class="uk-margin-remove"><span class="countUpMe">0<noscript>{{total}}</noscript></span></h2>
+                {{/ifCond}}
+
+            </div>
+        </div>
+
+        </a>
+    </div>
+    {{/each}}
+
+</script>

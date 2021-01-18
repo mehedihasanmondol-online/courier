@@ -1,0 +1,311 @@
+<div id="page_content_inner" ng-controller="edit-profile">
+    <h4>((page_title))</h4>
+    <form class="edit-profile" data-ng-submit="submit()" id="form">
+        <div class="uk-grid" data-uk-grid-margin>
+            <div class="uk-width-medium-7-10">
+                <!--<button ng-click="submit()" type="button">click</button>-->
+                <div class="md-card">
+                    <div class="user_heading" data-uk-sticky="{ top: 48, media: 960 }">
+                        <div class="user_heading_avatar fileinput fileinput-new">
+                            <div class="fileinput-new thumbnail">
+                                <input class="profile-dropify" type="file" name="image" data-default-file="((user.image))">
+                            </div>
+                        </div>
+                        <div class="user_heading_content">
+                            <h2 class="heading_b">
+                                <span class="uk-text-truncate">((name))</span>
+                                <span class="sub-heading">((member_id))</span>
+                            </h2>
+                        </div>
+                        <div class="md-fab-wrapper">
+                            <div class="md-fab md-fab-toolbar md-fab-small md-fab-accent">
+                                <i class="material-icons">&#xE8BE;</i>
+                                <div class="md-fab-toolbar-actions">
+                                    <button type="button" data-ng-click="previous_page()" data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Clear">
+                                        <i class="material-icons md-color-white">clear</i>
+                                    </button>
+                                    <button type="submit"
+                                            data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Save"><i
+                                            class="material-icons md-color-white">&#xE161;</i>
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user_content">
+                        <ul id="user_edit_tabs" class="uk-tab" data-uk-tab="{connect:'#user_edit_tabs_content'}">
+                            <li class="uk-active"></li>
+                        </ul>
+                        <ul id="user_edit_tabs_content" class="uk-switcher uk-margin">
+                            <li>
+                                <div class="uk-margin-top">
+                                    <h3 class="full_width_in_card heading_c">
+                                        General info
+                                    </h3>
+                                    <div class="uk-grid" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="user_name">Name</label>
+                                            <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
+                                        </div>
+
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+                                            <label for="member_id">Member id</label>
+                                            <input class="md-input" type="text" id="member_id" required name="member_id" ng-model="member_id">
+                                        </div>
+
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="mobile">Mobile</label>
+                                            <input class="md-input" type="tel" name="mobile" required id="mobile" value="((user.mobile))">
+                                        </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="email">Email</label>
+                                            <input class="md-input" type="text" id="email" name="email" value="((user.email))"/>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <label for="expert">Expert</label>
+                                            <input class="md-input" type="text" id="expert" required name="expert" value="((user.expert))">
+                                        </div>
+                                        <!--time per patient only minute/hour-->
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <div class="uk-input-group time-per-patient-chooser" data-uk-tooltip="" title="Time per patient">
+                                                <select name="time_per_patient">
+                                                    <option value="">Time per patient</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="uk-width-medium-1-2 parsley-row" ng-if="user_type == 'seller'">
+                                            <div class="uk-input-group speciality-chooser" data-uk-tooltip="" title="Speciality">
+                                                <select name="speciality[]" multiple>
+                                                    <option value="">Select speciality</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+                                            <label for="second_contact">Second contact</label>
+                                            <input class="md-input" type="tel" name="second_contact" id="second_contact" value="((user.second_contact))">
+                                        </div>
+
+                                        <div class="uk-width-medium-1-2 password-relative">
+                                            <div >
+                                                <input type="text" style="display:none;">
+                                            </div>
+                                            <label for="password">Password</label>
+                                            <input class="md-input" type="password"  id="password" name="password" autocomplete="new-password">
+                                            <span class="password-show-button"><i class="material-icons md-icon">remove_red_eye</i> </span>
+                                        </div>
+                                        <div class="uk-width-medium-1-2 parsley-row"  ng-if="controller_type != 'seller'">
+                                            <div class="uk-input-group tag-chooser" data-uk-tooltip="" title="Designation">
+                                                <select name="designation" required>
+                                                    <option value="">Select Designation</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+                                            <label for="joining_date">Joining date</label>
+                                            <input class="md-input" type="text" id="joining_date" name="joining_date" value="((user.joining_date))" data-uk-datepicker="{format:'YYYY-MM-DD'}">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+                                            <label for="basic_salary">Basic salary</label>
+                                            <input class="md-input" type="text" name="basic_salary" id="basic_salary" value="((user.basic_salary))">
+                                        </div>
+                                        <div class="uk-width-medium-1-2 parsley-row" ng-if="controller_type != 'seller'">
+                                            <div class="uk-input-group blood-tag-chooser" data-uk-tooltip="" title="Blood group">
+                                                <select name="blood_group" >
+                                                    <option value="">Select blood group</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-2 parsley-row" ng-if="controller_type=='worker'">
+                                            <div class="uk-input-group department-tag-chooser">
+                                                <select name="department" required>
+                                                    <option value="">Select department</option>
+                                                </select>
+                                                <span class="uk-input-group-addon">
+                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="address">Address</label>
+                                            <input class="md-input"  type="text" id="address" name="address" value="((user.address))">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="basic_info.logged_user_id !== user.user_id">
+                                            <div class="uk-form-row login-schedule">
+                                                <input ng-if="user.login_schedule_switch == '1'" type="checkbox" checked data-switchery value="1">
+                                                <input ng-if="user.login_schedule_switch !== '1'" type="checkbox" data-switchery value="1">
+                                                <label class="inline-label">Office time</label>
+
+                                                <div class="schedule-container uk-hidden">
+                                                    <div class="scheduler">
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <input type="hidden" name="second_contact" value="((user.second_contact))">
+                                            <input type="hidden" name="designation" value="store keeper">
+                                            <input type="hidden" name="joining_date" value="((user.joining_date))">
+                                            <input type="hidden" name="blood_group" value="((user.blood_group))">
+                                            <input type="hidden" name="member_id" value="((user.member_id))">
+                                            <input type="hidden" name="basic_salary" value="((user.basic_salary))">
+                                        </div>
+                                        <div class="uk-width-medium-1-1" ng-if="controller_type == 'seller'">
+                                            <label for="expert">Biography</label>
+                                            <textarea id="description" ng-bind-html="((user.biography))" name="biography" ></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                                            <button type="button" data-ng-click="previous_page()" class="md-btn md-btn-flat">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
+                        <div class="" ng-if="basic_info.logged_user_id !== user.user_id">
+                            <div class="uk-form-row">
+                                <input ng-if="user.active" type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                                <input ng-if="!user.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
+                                <label for="user_edit_active" class="inline-label">Active</label>
+                            </div>
+                            <div class="" ng-if="mpo_switch" ng-init="mpo_switch_on()">
+                                <hr class="md-hr">
+                                <h5>Territory</h5>
+                                <div class="uk-input-group territory-chooser" data-uk-tooltip="" title="Territory">
+                                    <select name="territory[]" required multiple>
+                                        <option value="">Select territory</option>
+                                    </select>
+                                    <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                </span>
+                                </div>
+                            </div>
+
+                            <div class="uk-input-group uk-margin-top" ng-if="device_permission">
+                                <label>Permission to device number</label>
+                                <input type="tel" name="maximum_device_allow" class="md-input" value="((user.maximum_device_allow))">
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon " data-ng-click="device_reset( ((user.user_id)) )" data-uk-tooltip="" title="Reset devices information">settings_backup_restore</i>
+                                </span>
+                            </div>
+
+                            <div class="permission-branches" ng-if="permission_branches_switch">
+                                <h5 class="uk-margin-top">Permission to delivery center</h5>
+                                <div class="access-permission-branches">
+                                    <ul style="">
+                                        <li class="folder" id="all">
+                                            All
+                                            <ul>
+                                                <li ng-repeat="menu in permission_branches" id="((menu.branch_id))"> ((menu.name))</li>
+                                            </ul>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="access-menus" ng-if="access_menus_switch">
+                                <h5 class="uk-margin-top">Permission to menu</h5>
+                                <div class="tree-checkbox">
+                                    <ul style="">
+                                        <li class="folder" id="all">
+                                            All
+                                            <ul>
+                                                <li ng-repeat="item in estimate_access_menus" id="((item.id))">
+                                                    ((item.menu_name))
+                                                    <!-- directive: sub-tree -->
+                                                </li>
+
+                                            </ul>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                            </div>
+
+
+
+                            <div class="permission-parts" ng-if="permission_parts_switch">
+                                <h5 class="uk-margin-top">Permission to use</h5>
+                                <div class="access-permission-parts">
+                                    <ul style="">
+                                        <li class="folder" id="all">
+                                            All
+                                            <ul>
+                                                <li ng-repeat="item in permission_parts" id="((item.id))">
+                                                    ((item.name))
+                                                    <!-- directive: sub-parts-tree -->
+                                                </li>
+
+                                            </ul>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <hr class="md-hr">
+                        </div>
+
+
+                        <h5 class="uk-margin-top" ng-if="controller_type == 'seller'">Achievement (image)</h5>
+                        <h5 class="uk-margin-top" ng-if="controller_type != 'seller'">Nid (image)</h5>
+                        <div class="nid-image">
+                            <input type="file" data-default-file="((user.nid))" class="dropify" name="nid" accept="image/*">
+                        </div>
+                        <h5 class="uk-margin-top">Signature (image)
+                            <input ng-if="user.signature_switch == '1'" type="checkbox" checked data-switchery  name="signature_switch" value="1">
+                            <input ng-if="user.signature_switch !== '1' " type="checkbox" data-switchery name="signature_switch" value="1">
+
+                        </h5>
+                        <div class="signature-image">
+                            <input type="file" data-min-width="119" data-max-width="121" data-min-height="49" data-max-height="51" data-default-file="((user.signature))" class="signature-dropify" name="signature" accept="image/*">
+                        </div>
+
+
+
+
+                        <div class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                                <button type="button" data-ng-click="previous_page()" class="md-btn md-btn-flat">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

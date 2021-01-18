@@ -1,0 +1,19 @@
+<div class="uk-slidenav-position main-slider" ng-if="main_slider.images.length">
+    <ul class="uk-slideshow">
+        <li ng-repeat="item in main_slider.images">
+            <a href="((item.link))">
+                <div class="image-by-size" data-image-type="long">
+                    <img ng-src="((item.image))" alt="((item.caption))">
+                </div>
+
+            </a>
+            <div ng-if="$last" ng-init="main_slider_uikit()"></div>
+
+        </li>
+    </ul>
+    <a href="" class="uk-slidenav uk-slidenav-contrast uk-slidenav-previous" data-uk-slideshow-item="previous"></a>
+    <a href="" class="uk-slidenav uk-slidenav-contrast uk-slidenav-next" data-uk-slideshow-item="next"></a>
+    <ul class="uk-dotnav uk-dotnav-contrast uk-position-bottom uk-flex-center">
+        <li ng-repeat="item in main_slider.images" data-uk-slideshow-item="(($index))"><a href=""></a></li>
+    </ul>
+</div>

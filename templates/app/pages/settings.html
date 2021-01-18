@@ -1,0 +1,967 @@
+<div id="page_content_inner" ng-controller="settings">
+    <h3 class="heading_a"> Settings </h3>
+    <div class="uk-grid uk-grid-width-medium-1-3" data-uk-grid="{gutter: 20}" data-show-delay="280" >
+        <!--- Title settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software title
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software title
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-title" data-type="title">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Title</label>
+                                    <input class="md-input" type="text" name="title" required value="((software.title))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Business category settings -->
+<!--        <div ng-if="is_main_domain">-->
+        <div ng-if="logged_user_type === 'system_designer'">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software accounts map
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software accounts map
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-title" data-type="accounts_map">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <select class="accounts_map" name="accounts_map" required="">
+                                        <option value="">Accounts map</option>
+                                    </select>
+                                </div>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- currency settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software currency
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software currency
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-title" data-type="currency">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Currency</label>
+                                    <input class="md-input" type="text" name="currency" required value="((software.currency))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- timezone settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software time zone
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software time zone
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-title" data-type="time_zone">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Time zone</label>
+                                    <input class="md-input" type="text" name="time_zone" required value="((software.time_zone))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--- time format settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software time format
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Time format
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-title" data-type="time_format">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Time format</label>
+                                    <input class="md-input" type="text" name="time_format" required value="((software.time_format))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!--- logo settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software logo
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software logo
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-logo" data-type="logo">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <input type="file" class="dropify-logo" name="image" accept="image/*" data-default-file="((software.logo))">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--- Login banner -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Login banner
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Login banner
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-logo" data-type="login_banner">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <input type="file" class="login-banner" name="image" accept="image/*" data-default-file="((software.login_banner))">
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="image-messages login-banner-message uk-text-center">
+
+                                    <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Banner: Width <span class="width"></span> & </p>
+                                    <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                                </div>
+
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- favicon -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software favicon
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software favicon
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-favicon" data-type="favicon">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <input type="file" class="dropify-favicon" name="image" accept="image/png" data-default-file="((software.favicon))" data-max-width="33" data-max-height="33">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Construction mode settings -->
+        <div ng-if="software.is_main_domain">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software construction mode manager
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Construction mode
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-construction-mode" data-type="construction_mode">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.construction_mode.active" checked data-switchery id="user_edit_active" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.construction_mode.active" data-switchery id="user_edit_active" name="active" value="1">
+                                    <label for="user_edit_active" class="inline-label">Active</label>
+                                </div>
+                            </div>
+                            <div class="uk-width-medium-5-10 parsley-row">
+                                <label>Date</label>
+                                <input class="md-input" type="text" name="date" data-uk-datepicker="{format:'YYYY-MM-DD'}" required value="((software.construction_mode.date))">
+                            </div>
+                            <div class="uk-width-medium-5-10 parsley-row">
+                                <label>Time</label>
+                                <input class="md-input" type="text" name="time" data-uk-timepicker required value="((software.construction_mode.time))">
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+
+
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- email settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software email for user notification
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software email
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-email" data-type="email">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>Email</label>
+                                <input class="md-input" type="text" name="email" required value="((software.email))">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- company name settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Software company name
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Software company name
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="company_name">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>Company name</label>
+                                <input class="md-input" type="text" name="company_name" required value="((software.company_name))">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- https check and force -->
+        <div ng-if="software.is_main_domain">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Check http and force to go
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            HTTPS required
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="https">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.https" checked data-switchery id="user_edit_active" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.https" data-switchery id="user_edit_active" name="active" value="1">
+                                    <label for="user_edit_active" class="inline-label">Active</label>
+                                </div>
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Customer / company database prefix -->
+        <div ng-if="software.is_main_domain">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Company database prefix
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Set prefix
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="company_db_prefix">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>Enter prefix</label>
+                                <input class="md-input" type="text" name="company_db_prefix" required value="((software.company_db_prefix))">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--- recurring service switch -->
+        <div ng-if="logged_user_type == 'system_designer'">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Recurring service
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Recurring service
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="recurring-service" data-type="recurring_service">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.recurring_service" checked data-switchery id="recurring_service" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.recurring_service" data-switchery id="recurring_service" name="active" value="1">
+                                    <label for="recurring_service" class="inline-label">Active</label>
+                                </div>
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- service notification -->
+        <div ng-if="logged_user_type == 'system_designer'">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Service notification
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Service notification
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="recurring-service" data-type="service_notification">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.service_notification" checked data-switchery id="service_notification" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.service_notification" data-switchery id="service_notification" name="active" value="1">
+                                    <label for="service_notification" class="inline-label">Active</label>
+                                </div>
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- due notification switch -->
+        <div ng-if="logged_user_type == 'system_designer'">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Due notification
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Due notification
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="recurring-service" data-type="due_notification">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.due_notification" checked data-switchery id="due_notification" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.due_notification" data-switchery id="due_notification" name="active" value="1">
+                                    <label for="due_notification" class="inline-label">Active</label>
+                                </div>
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Customer / company referral bonus values -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Referral bonus values
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Referral bonus
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="referral_bonus">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>1 Referral bonus amount</label>
+                                <input class="md-input" type="text" name="1_referral_bonus" required value="((software.referral_bonus['1_referral_bonus']))">
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>2 Referral bonus amount</label>
+                                <input class="md-input" type="text" name="2_referral_bonus" required value="((software.referral_bonus['2_referral_bonus']))">
+                            </div>
+
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>3 Referral bonus amount</label>
+                                <input class="md-input" type="text" name="3_referral_bonus" required value="((software.referral_bonus['3_referral_bonus']))">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Customer / company sms settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Sms settings
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Sms settings
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="sms">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-5-10 parsley-row">
+                                <input type="checkbox" ng-if="software.sms.handler == 1" checked data-switchery id="handler" name="handler" value="1">
+                                <input type="checkbox" ng-if="software.sms.handler == 0" data-switchery id="handler" name="handler" value="1">
+                                <label for="handler" class="inline-label">Switch</label>
+                            </div>
+                            <div class="uk-width-medium-5-10 parsley-row">
+                                <label>Rate</label>
+                                <input class="md-input" type="text" name="rate" required value="((software.sms.rate))">
+                            </div>
+
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <input type="checkbox" ng-if="software.sms.invoice == 1" checked data-switchery id="invoice" name="invoice" value="1">
+                                <input type="checkbox" ng-if="software.sms.invoice == 0" data-switchery id="invoice" name="invoice" value="1">
+                                <label for="invoice" class="inline-label">Invoice</label>
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>Invoice minimum amount</label>
+                                <input class="md-input" type="text" name="invoice_minimum_amount" required value="((software.sms.invoice_minimum_amount))">
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <input type="checkbox" ng-if="software.sms.service == 1" checked data-switchery id="service" name="service" value="1">
+                                <input type="checkbox" ng-if="software.sms.service == 0" data-switchery id="service" name="service" value="1">
+                                <label for="service" class="inline-label">Service</label>
+                            </div>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <label>Service minimum amount</label>
+                                <input class="md-input" type="text" name="service_minimum_amount" required value="((software.sms.service_minimum_amount))">
+                            </div>
+
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- multiple branch -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    If you want to multiple branch facility. On the switch.
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Multiple branch
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="multiple_branch">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.multiple_branch" checked data-switchery id="multiple_branch" name="active" value="1">
+                                        <input type="checkbox" ng-if="!software.multiple_branch" data-switchery id="multiple_branch" name="active" value="1">
+                                        <label for="multiple_branch" class="inline-label">Switch</label>
+                                    </div>
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- pos -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    POS
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            POS switch
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="pos">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.pos" checked data-switchery id="pos" name="active" value="1">
+                                        <input type="checkbox" ng-if="!software.pos" data-switchery id="pos" name="active" value="1">
+                                        <label for="pos" class="inline-label">Switch</label>
+                                    </div>
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!---  Host manager -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Which hosting manager provide control you project
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Host manager
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="host_manager">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <span class="icheck-inline">
+                                        <input type="radio" value="vesta" checked ng-if="software.host_manager == 'vesta'" name="host_manager" id="vesta" data-md-icheck />
+                                        <input type="radio" value="vesta" ng-if="software.host_manager != 'vesta'" name="host_manager" id="vesta" data-md-icheck />
+                                        <label for="vesta" class="inline-label">Vesta</label>
+                                    </span>
+                                    <span class="icheck-inline">
+                                        <input type="radio" value="cpanel" checked ng-if="software.host_manager == 'cpanel'" name="host_manager" id="cpanel" data-md-icheck />
+                                        <input type="radio" value="cpanel" ng-if="software.host_manager != 'cpanel'" name="host_manager" id="cpanel" data-md-icheck />
+                                        <label for="cpanel" class="inline-label">Cpanel</label>
+                                    </span>
+
+                                </div>
+
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- Pos print logo -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Pos print logo
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Pos print logo
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="pos_print_logo">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.pos_print_logo.logo_switch == 1" checked data-switchery id="pos_print_logo" name="active" value="1">
+                                        <input type="checkbox" ng-if="software.pos_print_logo.logo_switch == 0" data-switchery id="pos_print_logo" name="active" value="1">
+                                        <label for="pos_print_logo" class="inline-label">Switch</label>
+                                    </div>
+                                    <div class="uk-form-row uk-margin-top">
+                                        <input type="file" class="dropify-logo" name="image" accept="image/*" data-default-file="((software.pos_print_logo.image))">
+                                    </div>
+
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!--- Pos print footer notes settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Pos print footer notes
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            POS print notes
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="pos_print_notes">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-1-1">
+                                    <div class="uk-grid form_section" id="d_form_row"  ng-repeat="info in software.pos_print_notes">
+                                        <div class="uk-width-1-1">
+                                            <div class="uk-input-group">
+                                                <div class="uk-grid" data-uk-grid-margin="">
+                                                    <div class="uk-width-medium-1-1">
+                                                        <label>Enter note</label>
+                                                        <input class="md-input" type="text" name="notes[]" value="((info))" >
+                                                    </div>
+                                                </div>
+                                                <span class="uk-input-group-addon">
+                                                    <span class="uk-input-group-addon">
+                                                        <a ng-if="$last" href="#" class="btnSectionClone" data-section-clone="#d_form_row"><i class="material-icons md-24">&#xE146;</i></a>
+                                                        <a ng-if="!$last" href="#" class="btnSectionRemove"><i class="material-icons md-24">&#xE872;</i></a>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="uk-grid form_section" id="d_form_row"  ng-if="!software.pos_print_notes.length">
+                                        <div class="uk-width-1-1">
+                                            <div class="uk-input-group">
+                                                <div class="uk-grid" data-uk-grid-margin="">
+                                                    <div class="uk-width-medium-1-1">
+                                                        <label>Enter note</label>
+                                                        <input class="md-input" type="text" name="notes[]" value="" >
+                                                    </div>
+                                                </div>
+                                                <span class="uk-input-group-addon">
+                                                    <span class="uk-input-group-addon">
+                                                        <a href="#" class="btnSectionClone" data-section-clone="#d_form_row"><i class="material-icons md-24">&#xE146;</i></a>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--- Invoice settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Invoice / bill parameters
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Invoice bill options
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="invoice_bill_options">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.vat == 1" checked data-switchery id="vat" name="vat" value="1">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.vat == 0" data-switchery id="vat" name="vat" value="1">
+                                        <label for="vat" class="inline-label">VAT</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.commission == 1" checked data-switchery id="commission" name="commission" value="1">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.commission == 0" data-switchery id="commission" name="commission" value="1">
+                                        <label for="commission" class="inline-label">Commission</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.labor_cost == 1" checked data-switchery id="labor_cost" name="labor_cost" value="1">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.labor_cost == 0" data-switchery id="labor_cost" name="labor_cost" value="1">
+                                        <label for="labor_cost" class="inline-label">Labor cost</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.special_item == 1" checked data-switchery id="special_item" name="special_item" value="1">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.special_item == 0" data-switchery id="special_item" name="special_item" value="1">
+                                        <label for="special_item" class="inline-label">Special item</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.transport == 1" checked data-switchery id="transport" name="transport" value="1">
+                                        <input type="checkbox" ng-if="software.invoice_bill_options.transport == 0" data-switchery id="transport" name="transport" value="1">
+                                        <label for="transport" class="inline-label">Transport</label>
+                                    </div>
+
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- required documents -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Required documents
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Required documents
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="required_documents">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.cash_sale == 1" checked data-switchery id="cash_sale" name="cash_sale" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.cash_sale == 0" data-switchery id="cash_sale" name="cash_sale" value="1">
+                                        <label for="cash_sale" class="inline-label">Invoice</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.sale_return == 1" checked data-switchery id="sale_return" name="sale_return" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.sale_return == 0" data-switchery id="sale_return" name="sale_return" value="1">
+                                        <label for="sale_return" class="inline-label">Sale return</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.cash_bill == 1" checked data-switchery id="cash_bill" name="cash_bill" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.cash_bill == 0" data-switchery id="cash_bill" name="cash_bill" value="1">
+                                        <label for="cash_bill" class="inline-label">Bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.bill_return == 1" checked data-switchery id="bill_return" name="bill_return" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.bill_return == 0" data-switchery id="bill_return" name="bill_return" value="1">
+                                        <label for="bill_return" class="inline-label">Bill return</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.distribution_bill == 1" checked data-switchery id="distribution_bill" name="distribution_bill" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.distribution_bill == 0" data-switchery id="distribution_bill" name="distribution_bill" value="1">
+                                        <label for="distribution_bill" class="inline-label">Distribution bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.transfer_bill == 1" checked data-switchery id="transfer_bill" name="transfer_bill" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.transfer_bill == 0" data-switchery id="transfer_bill" name="transfer_bill" value="1">
+                                        <label for="transfer_bill" class="inline-label">Transfer bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.receipt == 1" checked data-switchery id="receipt" name="receipt" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.receipt == 0" data-switchery id="receipt" name="receipt" value="1">
+                                        <label for="receipt" class="inline-label">Receipt</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.required_documents.service == 1" checked data-switchery id="service" name="service" value="1">
+                                        <input type="checkbox" ng-if="software.required_documents.service == 0" data-switchery id="service" name="service" value="1">
+                                        <label for="service" class="inline-label">Service</label>
+                                    </div>
+
+
+
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--- document authorization -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Document authorization for payment
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Authorizations
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="software-company-name" data-type="document_authorization">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.cash_sale == 1" checked data-switchery id="cash_sale" name="cash_sale" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.cash_sale == 0" data-switchery id="cash_sale" name="cash_sale" value="1">
+                                        <label for="cash_sale" class="inline-label">Invoice</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.sale_return == 1" checked data-switchery id="sale_return" name="sale_return" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.sale_return == 0" data-switchery id="sale_return" name="sale_return" value="1">
+                                        <label for="sale_return" class="inline-label">Sale return</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.cash_bill == 1" checked data-switchery id="cash_bill" name="cash_bill" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.cash_bill == 0" data-switchery id="cash_bill" name="cash_bill" value="1">
+                                        <label for="cash_bill" class="inline-label">Bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.bill_return == 1" checked data-switchery id="bill_return" name="bill_return" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.bill_return == 0" data-switchery id="bill_return" name="bill_return" value="1">
+                                        <label for="bill_return" class="inline-label">Bill return</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.distribution_bill == 1" checked data-switchery id="distribution_bill" name="distribution_bill" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.distribution_bill == 0" data-switchery id="distribution_bill" name="distribution_bill" value="1">
+                                        <label for="distribution_bill" class="inline-label">Distribution bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.transfer_bill == 1" checked data-switchery id="transfer_bill" name="transfer_bill" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.transfer_bill == 0" data-switchery id="transfer_bill" name="transfer_bill" value="1">
+                                        <label for="transfer_bill" class="inline-label">Transfer bill</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.collction == 1" checked data-switchery id="collection" name="collection" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.collection == 0" data-switchery id="collection" name="collection" value="1">
+                                        <label for="collection" class="inline-label">Receipt collection</label>
+                                    </div>
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.payment == 1" checked data-switchery id="payment" name="payment" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.payment == 0" data-switchery id="payment" name="payment" value="1">
+                                        <label for="payment" class="inline-label">Receipt payment</label>
+                                    </div>
+
+                                    <div class="uk-form-row">
+                                        <input type="checkbox" ng-if="software.document_authorization.service == 1" checked data-switchery id="service" name="service" value="1">
+                                        <input type="checkbox" ng-if="software.document_authorization.service == 0" data-switchery id="service" name="service" value="1">
+                                        <label for="service" class="inline-label">Service</label>
+                                    </div>
+
+
+
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,133 @@
+
+        <div id="page_content_inner" data-ng-controller="item">
+            <form method="post" class="add-store" id="form" >
+                <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+                    <div class="uk-width-large-1-11">
+                        <div class="md-card user_content">
+                            <h4 class="heading_c uk-margin-bottom ">Item information <a ng-if="logged_user_type != 'customer_controller' && basic_info.logged_user_id" href="edit-item/((item.item_id))" class="uk-float-right" data-uk-tooltip="" title="Edit"><i class="material-icons md-icon">create</i> </a></h4>
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-large-1-2 parsley-row">
+                                    <div class="uk-grid "  data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <ul class="md-list">
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Name</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.name))</span>
+                                                    </div>
+                                                </li>
+
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Category</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.category_name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Brand</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.brand_name)) </span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Model number</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.model_number)) </span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Unit</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.default_unit_name)) </span>
+                                                    </div>
+                                                </li>
+
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Selling price</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.selling_price)) </span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Cash back</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.cash_back))% </span>
+                                                    </div>
+                                                </li>
+
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Purchase price</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.purchase_price))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Short description</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.short_description))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Description</span>
+                                                        <div class="uk-text-small uk-text-muted" ng-bind-html="((item.description))">
+
+                                                        </div>
+                                                    </div>
+                                                </li>
+
+
+
+
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="uk-width-large-1-2 uk-margin-top">
+                                    <h3 class="heading_a uk-margin-bottom">Image</h3>
+                                    <div>
+                                        <img ng-src="((item.image))" alt="((item.item_name))" style="height: 200px;">
+                                    </div>
+                                    <div class="uk-grid" data-uk-grid-margin="">
+                                        <div class="uk-width-medium-1-4 support-document-item uk-width-small-1-2 " ng-repeat="image_info in item.images">
+                                            <div class="md-card">
+                                                <div class="md-card-content">
+                                                    <div href="((image_info.image))" data-uk-lightbox="{group:'gallery'}">
+                                                        <img ng-src="((image_info.image))" alt="">
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="uk-form-row uk-margin-top" ng-if="logged_user_type != 'customer_controller' && basic_info.logged_user_id">
+                                        <input disabled type="checkbox" ng-if="item.active" checked data-switchery id="user_edit_active" name="active" value="1">
+                                        <input disabled type="checkbox" ng-if="!item.active" data-switchery id="user_edit_active" name="active" value="1">
+                                        <label for="user_edit_active" class="inline-label">Active</label>
+                                    </div>
+
+
+                                    <div ng-if="item.barcode !== ''">
+                                        <h3 class="heading_a uk-margin-bottom">Barcode</h3>
+                                        <img class="barcode-img" ng-src="data:image/png;base64,((item.barcode_blob))" alt="((item.name)) barcode">
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+

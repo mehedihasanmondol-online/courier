@@ -1,0 +1,75 @@
+<div id="page_content_inner" ng-controller="add_courier">
+    <h4>Add new courier</h4>
+    <form class="add-courier" id="form" data-ng-submit="submit()">
+        <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+            <div class="uk-width-medium-7-10">
+                <div class="md-card user_content">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="parsley-row uk-width-medium-1-1">
+                            <label>Name</label>
+                            <input class="md-input item-name-input" type="text" name="name" required>
+                        </div>
+                        <div class="uk-width-medium-1-1">
+                            <div class="uk-grid form_section" id="d_form_row">
+                                <div class="uk-width-medium-1-1">
+                                    <div class="uk-input-group">
+                                        <div class="uk-grid" data-uk-grid-margin="">
+                                            <div class="uk-width-medium-1-2">
+                                                <div class="uk-input-group area-chooser" data-uk-tooltip="" title="Area">
+                                                    <select name="area[]">
+                                                        <option value="">Courier area</option>
+                                                    </select>
+                                                    <span class="uk-input-group-addon">
+                                                        <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                        <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Pricing rule">
+                                                <select class="courier-rule-selectize" name="rule[]">
+                                                    <option value="">Pricing rule</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <span class="uk-input-group-addon">
+                                                <a href="#" class="btnSectionClone" data-section-clone="#d_form_row"><i class="material-icons md-24">&#xE146;</i></a>
+                                            </span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                            <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
+                        <div class="uk-form-row">
+                            <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                            <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+
+                        <div class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+

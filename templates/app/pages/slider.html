@@ -1,0 +1,75 @@
+
+        <div id="page_content_inner" data-ng-controller="slider">
+            <div class="add-store" id="form" >
+                <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+                    <div class="uk-width-large-1-11">
+                        <div class="md-card user_content">
+                            <h4 class="heading_c uk-margin-bottom ">Slider <a href="edit-slider/((item.id))" class="uk-float-right" data-uk-tooltip="" title="Edit"><i class="material-icons md-icon">create</i> </a></h4>
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-3-10 parsley-row">
+                                    <div class="uk-grid "  data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <ul class="md-list">
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Name</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Location</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.location_name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Status</span>
+                                                        <span class="uk-text-small uk-text-muted" ng-if="item.active">Active</span>
+                                                        <span class="uk-text-small uk-text-muted" ng-if="!item.active">Inactive</span>
+                                                    </div>
+                                                </li>
+
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="uk-width-medium-7-10 parsley-row">
+                                    <div class="uk-grid "  data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <ul class="md-list">
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading uk-margin-bottom">Images</span>
+                                                        <span class="uk-text-small uk-text-muted" ng-repeat="row in item.images">
+                                                            <hr class="md-hr" ng-if="$index">
+                                                            <img ng-src="((row.image))">
+                                                            <div class="uk-input-group">
+                                                                <p><span class="uk-text-bold">Caption:</span> ((row.caption))</p>
+                                                                <p><span class="uk-text-bold">Link:</span> ((row.link))</p>
+                                                            </div>
+
+
+                                                        </span>
+                                                    </div>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+                                
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+

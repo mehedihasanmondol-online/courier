@@ -1,0 +1,42 @@
+
+        <div id="page_content_inner" data-ng-controller="section_sorting">
+            <h4 class="heading_c uk-margin-bottom ">Section sorting</h4>
+            <form data-ng-submit="submit()">
+                <div data-uk-sortable class="uk-grid uk-grid-width-large-1-4 uk-grid-width-medium-1-2 uk-grid-medium uk-sortable sortable-handler">
+                    <div class="item" ng-repeat="item in items" data-id="((item.id))">
+                        <div class="md-card uk-margin-bottom">
+                            <div class="md-card-content">
+                                <ul class="md-list">
+                                    <li>
+                                        <div class="md-list-content">
+                                            <span class="md-list-heading">Name</span>
+                                            <span class="uk-text-small uk-text-muted">((item.name))</span>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="md-list-content">
+                                            <span class="md-list-heading">Layout type</span>
+                                            <span class="uk-text-small uk-text-muted">((item.layout_type))</span>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="md-list-content">
+                                            <span class="md-list-heading">Block per line </span>
+                                            <span class="uk-text-small uk-text-muted">((item.block_per_line))</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="md-fab-wrapper">
+                    <button class="md-fab md-fab-primary md-fab-wave-light">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+            </form>
+
+
+        </div>
+

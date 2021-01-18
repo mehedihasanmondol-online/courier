@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^install$ controllers/installer/install.php [L]
+RewriteRule ^install$ static/app/assets/js/plugins/JsStore-master/dist/jsstore.worker.min.js [L]
+RewriteRule ^unregister-domain$ unregister-domain.php [L]
+RewriteRule ^suspend-domain$ suspend-domain.php [L]
+RewriteRule ^deleted-domain$ deleted-domain.php [L]
+RewriteRule ^request controllers/request.php [L]
+RewriteRule ^pos-print controllers/pos-print.php [L]
+RewriteRule ^login-progress login-progress.php [L]
+RewriteRule ^favicon.png static/app/assets/img/favicon.png [L]
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . index.php [L]
+</IfModule>

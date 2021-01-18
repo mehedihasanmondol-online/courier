@@ -1,0 +1,225 @@
+<div id="page_content_inner" ng-controller="store_wallet_flow">
+    <h3 class="uk-margin-bottom"> Transactions report
+        <!--<div class="uk-button-dropdown uk-float-right" data-uk-dropdown="{mode:'click',pos:'left-top'}">-->
+            <!--<button class="md-btn"><i class="material-icons">get_app</i></button>-->
+            <!--<div class="uk-dropdown uk-dropdown-small">-->
+                <!--<ul class="uk-nav uk-nav-dropdown">-->
+                    <!--<li>CSV</li>-->
+                <!--</ul>-->
+            <!--</div>-->
+        <!--</div>-->
+    </h3>
+
+    <div class="md-card">
+        <div class="md-card-content">
+            <div class="customize-section">
+                <form class="report-form" data-ng-submit="update_report()">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-8-10 uk-hidden">
+                            <div class="uk-grid" data-uk-grid-margin="">
+                                <div class="uk-width-medium-3-10 uk-hidden" data-uk-tooltip="" title="Accounts type">
+                                    <label>Accounts type</label>
+                                    <select class="accounts-type-selectize" name="accounts_type" multiple>
+                                        <option value="">Select accounts type</option>
+                                    </select>
+                                </div>
+                                <div class="uk-width-medium-3-10 uk-hidden" data-uk-tooltip="" title="Report type">
+                                    <label>Report type</label>
+                                    <select class="report-type-selectize" name="report_type">
+                                        <option value="">Select report type</option>
+                                    </select>
+                                </div>
+                                <div class="uk-width-medium-4-10 uk-hidden" data-uk-tooltip="" title="User">
+                                    <label>Contact</label>
+                                    <select class="user-selectize" name="user_id">
+                                        <option value="">Select user</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Shortcut range">
+
+                            <select class="date-shortcut-selectize">
+                                <option value="">Select shortcut</option>
+                            </select>
+                        </div>
+
+                        <div class="uk-width-medium-3-10">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>From</label>
+                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
+                                <span class="uk-input-group-addon">
+                                        <i class="material-icons md-24">date_range</i>
+                                    </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-3-10">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>To</label>
+                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
+                                <span class="uk-input-group-addon">
+                                        <i class="material-icons md-24">date_range</i>
+                                    </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-4-10 uk-hidden" data-uk-tooltip="" title="Branch">
+                            <select class="report-branch-selectize" name="branch_id">
+                                <option value="">Select branch</option>
+                            </select>
+                        </div>
+
+
+                        <div class="uk-width-medium-2-10 uk-text-right">
+                            <button class="md-btn md-btn-primary">Update report</button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+
+
+
+            <!--            <div class="" ng-if="report_switch">-->
+            <div class="uk-margin-large-top">
+                <div class="details report-view-table">
+                    <table class="uk-table uk-table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Debit</th>
+                                <th>Credit</th>
+                                <th class="uk-text-right">Balance
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+            <div ng-if="!report_switch">
+                <h3 class="uk-text-center">Loading...</h3>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script type="report-template" class="report-template">
+
+
+    {{#if this.items.length}}
+    {{#each this.items}}
+    <tr class="report-heading-row">
+        <td>
+            <span class="uk-display-block uk-text-bold">{{this.account_name}}</span>
+            <span>{{this.path}}</span>
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr class="report-heading-row report-sub-heading-row">
+        <td>
+            <span class="uk-display-block uk-text-bold">Starting balance</span>
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>
+            {{#if stock_account}}
+            <span class="uk-display-block uk-text-bold uk-text-right">{{unit_name}} {{starting_balance}}</span>
+            {{else}}
+            <span class="uk-display-block uk-text-bold uk-text-right">{{../currency}} {{starting_balance}}</span>
+            {{/if}}
+        </td>
+    </tr>
+    {{#each rows}}
+    <tr>
+        <td>{{time}}</td>
+        <td>
+            {{#ifCond event_comment '==' ''}}
+            <a href="{{document_type}}/{{document_type_option}}/{{document_id}}" target="_blank"><span class="uk-text-bold">{{transaction_name}}</span> <i class="material-icons">call_made</i> </a>
+            {{/ifCond}}
+            {{#ifCond event_comment '!==' ''}}
+            <a href="{{document_type}}/{{document_type_option}}/{{document_id}}" target="_blank"><span class="uk-text-bold">{{event_comment}}</span> <i class="material-icons">call_made</i> </a>
+            {{/ifCond}}
+        </td>
+        {{#if ../stock_account}}
+        <td class="debit-amount">{{#ifCond transaction_type '===' 'debit'}}{{../unit_name}} {{amount}}  {{/ifCond}}</td>
+        <td class="credit-amount">{{#ifCond transaction_type '===' 'credit'}}{{../unit_name}} {{amount}}  {{/ifCond}}</td>
+        <td class="uk-text-right line-amount">{{../unit_name}} {{line_balance}}</td>
+        {{else}}
+        <td class="debit-amount">{{#ifCond transaction_type '===' 'debit'}}{{../../currency}} {{amount}}  {{/ifCond}}</td>
+        <td class="credit-amount">{{#ifCond transaction_type '===' 'credit'}}{{../../currency}} {{amount}}  {{/ifCond}}</td>
+        <td class="uk-text-right line-amount">{{../../currency}} {{line_balance}}</td>
+        {{/if}}
+
+    </tr>
+    {{/each}}
+
+    <tr class="report-heading-row report-sub-heading-row">
+        <td>
+            <span class="uk-display-block uk-text-bold">Totals and Ending Balance</span>
+        </td>
+        <td></td>
+        {{#if stock_account}}
+        <td class="debit">{{unit_name}} {{total_debit}}</td>
+        <td class="credit">{{unit_name}} {{total_credit}}</td>
+        <td>
+            <span class="uk-display-block uk-text-bold uk-text-right">{{unit_name}} {{ending_balance}}</span>
+        </td>
+        {{else}}
+        <td class="debit">{{../currency}} {{total_debit}}</td>
+        <td class="credit">{{../currency}} {{total_credit}}</td>
+        <td>
+            <span class="uk-display-block uk-text-bold uk-text-right">{{../currency}} {{ending_balance}}</span>
+        </td>
+        {{/if}}
+    </tr>
+    <tr class="report-heading-row">
+        <td>
+            <span class="uk-display-block uk-text-bold">Balance Change</span>
+            <span>Difference between starting and ending balances</span>
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>
+            {{#if stock_account}}
+            <span class="uk-display-block uk-text-bold uk-text-right">{{unit_name}} {{account_change}}</span>
+            {{else}}
+            <span class="uk-display-block uk-text-bold uk-text-right">{{../currency}} {{account_change}}</span>
+            {{/if}}
+        </td>
+    </tr>
+    <tr class="empty-row">
+        <td class=""> </td>
+        <td class=""> </td>
+        <td class=""> </td>
+        <td class=""> </td>
+        <td class=""> </td>
+    </tr>
+    {{/each}}
+
+    {{else}}
+
+    <tr class="report-heading-row">
+        <td colspan="5" class="uk-text-center md-24">
+            Data not found.
+        </td>
+
+    </tr>
+    {{/if}}
+
+</script>
+
+
+

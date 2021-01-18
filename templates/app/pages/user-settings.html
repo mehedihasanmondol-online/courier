@@ -1,0 +1,48 @@
+<div id="page_content_inner" ng-controller="user_settings">
+    <h3 class="heading_a"> User settings </h3>
+    <div class="uk-grid uk-grid-width-medium-1-3" data-uk-grid="{gutter: 20}" data-show-delay="280" >
+
+        <!--- Pos print settings -->
+        <div>
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Pos print settings
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            POS print settings
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                        <form class="" data-type="pos_print">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <select class="printer-type-selector" name="printer_type">
+                                        <option value="">Select printer type</option>
+                                    </select>
+                                </div>
+
+                                <div class="uk-width-medium-10-10 parsley-row printer-value uk-hidden">
+                                    <label></label>
+                                    <input class="md-input" type="text" name="printer_value" required>
+                                </div>
+
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <label>Paper size</label>
+                                    <input class="md-input" type="text" name="paper_size" required value="((settings.pos_print.paper_size))">
+                                </div>
+
+                                <div class="uk-width-medium-10-10 parsley-row">
+                                    <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,76 @@
+    <div id="page_content_inner" data-ng-controller="recognition_slip">
+        <h3 class="heading_b uk-margin-bottom">((page_title))</h3>
+        <div class="md-card">
+            <div class="md-card-content">
+                <h4><i class="material-icons recognition-ware-house-icon">home</i> ((slip.ware_house_name))</h4>
+                <img data-ng-src="((slip.sender_image))" class="md-user-image"> ((slip.sender_name))
+
+                <div class="uk-grid uk-margin-large-top" data-uk-grid-margin="">
+                    <div class="uk-width-medium-8-10">
+                        <form class="stock-recognition-form">
+                            <table class="uk-table">
+                                <thead>
+                                    <tr class="heading-row">
+                                        <th>Item name</th>
+                                        <th>Quantity</th>
+                                        <th>Accept quantity</th>
+                                        <th>Accept unit</th>
+                                        <th>Status</th>
+                                        <th style="min-width: 70px">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="row in slip.items">
+                                        <td colspan="6" style="padding: 0px">
+                                            <form class="line-recognition-form">
+                                                <input type="hidden" name="item_id[]" value="((row.item_id))">
+                                                <input type="hidden" name="recognition_id" value="((row.recognition_id))">
+                                                <table class="uk-table sub-table">
+                                                    <tr>
+                                                        <td>((row.name))</td>
+                                                        <td>((row.quantity)) ((row.unit_name))</td>
+                                                        <td><input name="quantity[]" type="text" class="md-input" value="((row.quantity))"> </td>
+                                                        <td>
+                                                            <select name="unit_id[]" class="unit-selectize" data-default-value="((row.unit_id))" data-item-id="((row.item_id))">
+                                                                <option value="">Select unit</option>
+                                                            </select>
+                                                        </td>
+                                                        <td>
+                                                            <span ng-if="row.active == 0">Pending</span>
+                                                            <span ng-if="row.active != 0">Changed</span>
+                                                        </td>
+                                                        <td>
+                                                            <button class="stock-recognition-accept md-btn">Honor</button>
+                                                            <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+                                                                <i class="material-icons md-icon">more_vert</i>
+                                                                <div class="uk-dropdown uk-dropdown-small">
+                                                                    <ul class="uk-nav uk-nav-dropdown">
+                                                                        <li><a href="#" class='stock-recognition-cancel'><i class="material-icons">close</i>Cancel</a></li>
+                                                                    </ul>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                            <div class="">
+                                <button ng-if="((slip.active)) == 0" class="md-btn md-btn-flat">Cancel</button>
+                                <button class="md-btn md-btn-primary">Save</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>

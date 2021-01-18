@@ -1,0 +1,5 @@
+{
+  "status": 0,
+  "errors": [],
+  "messages": ["This request not acceptable for offline mode"]
+}

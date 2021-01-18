@@ -1,0 +1,87 @@
+<div id="page_content_inner" ng-controller="add_slider">
+    <h4>Add new slider</h4>
+    <form class="add-slider" id="form" data-ng-submit="submit()">
+        <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+            <div class="uk-width-medium-7-10">
+                <div class="md-card user_content">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="parsley-row uk-width-medium-1-2">
+                            <label>Name</label>
+                            <input class="md-input item-name-input" type="text" name="name" required>
+                        </div>
+                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Slider location" >
+                            <select class="location-selectize" name="location" required>
+                                <option value="">Slider location</option>
+                            </select>
+                        </div>
+
+                        <div class="uk-width-medium-1-1">
+                            <div data-dynamic-fields="field_template_b"></div>
+                        </div>
+
+
+                    </div>
+                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                            <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
+                        <div class="uk-form-row">
+                            <input type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                            <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+
+                        <div class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script id="field_template_b" type="text/x-handlebars-template">
+    <div class="uk-grid form_section">
+        <div class="uk-width-1-1">
+            <hr class="md-hr">
+            <p class="label">Image {{sl}}</p>
+            <div class="uk-input-group">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-1-1">
+                        <div class="image">
+                            <input type="file" class="dropify" name="image[]" required accept="image/*">
+                        </div>
+                        <div class="image-messages ">
+                            <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Width <span class="width"></span> & </p>
+                            <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                        </div>
+                    </div>
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>Caption</label>
+                        <input class="md-input item-name-input" type="text" name="caption[]">
+                    </div>
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>Link</label>
+                        <input class="md-input item-name-input" type="text" name="link[]" required>
+                    </div>
+                </div>
+                <span class="uk-input-group-addon">
+                    <a href="#" class="btnSectionClone"><i class="material-icons md-24">&#xE146;</i></a>
+                </span>
+            </div>
+        </div>
+    </div>
+</script>

@@ -1,0 +1,88 @@
+<div id="page_content_inner" ng-controller="account_source">
+    <div class="md-card">
+        <div class="md-card-content">
+            <h5 class="heading_c uk-margin-bottom">Account source manager</h5>
+            <div class="uk-width-large-1-1 parsley-row">
+                <h3 class="uk-accordion-title">Sources of ((category_info.name))</h3>
+                <div class="uk-grid">
+                    <div class="uk-width-medium-1-2">
+                        <div class="tree-radio fancytree-radio account-source-tree">
+
+                        </div>
+                    </div>
+                    <div class="uk-width-medium-1-2 account-source-add-section">
+                        <div class="uk-input-group">
+                            <span class="uk-input-group-addon">
+                                <i class="material-icons md-icon add-source" data-ng-click="add_source()" data-uk-tooltip="" title="Add source">add_circle_outline</i>
+                                <i class="material-icons md-icon close uk-hidden" data-ng-click="source_form_dismiss()" data-uk-tooltip="" title="Close">close</i>
+                            </span>
+                            <div class="source-add-form uk-hidden">
+                                <div class="uk-input-group">
+                                    <div >
+                                        <div class="uk-width-medium-1-1">
+                                            <label>Source name</label>
+                                            <input class="md-input" name="name">
+                                        </div>
+                                        <div class="uk-width-medium-1-1 uk-margin-top">
+                                            <label>Description</label>
+                                            <input type="text" class="md-input" name="comment" required>
+                                        </div>
+                                        <!--<div class="uk-width-medium-1-1">-->
+                                            <!--<div class="uk-form-row uk-margin-top">-->
+                                                <!--<input type="checkbox" data-switchery id="negative" name="negative" value="1">-->
+                                                <!--<label for="negative" class="inline-label">Negative</label>-->
+                                            <!--</div>-->
+                                        <!--</div>-->
+                                        <div class="uk-width-medium-1-1 uk-margin-top">
+                                            <label>Icon</label>
+                                            <input class="md-input" name="icon">
+                                        </div>
+                                    </div>
+                                    <span class="uk-input-group-addon">
+                                        <i class="material-icons md-icon save" data-uk-tooltip="" title="Save account source" data-ng-click="save_source()">save</i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-width-medium-1-2 source-edit-section document-source-edit-section uk-hidden">
+                        <div class="uk-input-group">
+                            <span class="uk-input-group-addon">
+                                <i class="material-icons md-icon close" data-ng-click="update_form_dismiss()" data-uk-tooltip="" title="Cancel">close</i>
+                            </span>
+                            <div class="source-edit-form" data-id="">
+                                <div class="uk-input-group">
+                                    <div >
+                                        <div class="uk-width-medium-1-1">
+                                            <label>Source name</label>
+                                            <input class="md-input" name="name">
+                                        </div>
+                                        <div class="uk-width-medium-1-1 uk-margin-top">
+                                            <label>Description</label>
+                                            <input type="text" class="md-input" name="comment" required>
+                                        </div>
+                                        <!--<div class="uk-width-medium-1-1">-->
+                                        <!--<div class="uk-form-row uk-margin-top">-->
+                                        <!--<input type="checkbox" data-switchery id="negative" name="negative" value="1">-->
+                                        <!--<label for="negative" class="inline-label">Negative</label>-->
+                                        <!--</div>-->
+                                        <!--</div>-->
+                                        <div class="uk-width-medium-1-1 uk-margin-top">
+                                            <label>Icon</label>
+                                            <input class="md-input" name="icon">
+                                        </div>
+                                    </div>
+                                    <span class="uk-input-group-addon">
+                                        <i class="material-icons md-icon save" data-uk-tooltip="" title="Update account source" data-ng-click="edit_source()">save</i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

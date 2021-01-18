@@ -1,0 +1,27 @@
+
+        <div id="page_content_inner" data-ng-controller="slider_sorting">
+            <h4 class="heading_c uk-margin-bottom ">Slider sorting of ((item.name))</h4>
+            <form data-ng-submit="submit()">
+                <div data-uk-sortable class="uk-grid uk-grid-width-large-1-4 uk-grid-width-medium-1-2 uk-grid-medium uk-sortable sortable-handler">
+                    <div class="item" ng-repeat="row in item.images" data-id="((row.id))">
+                        <div class="md-card uk-margin-bottom">
+                            <div class="md-card-content">
+                                <img ng-src="((row.image))">
+                                <div class="uk-input-group">
+                                    <p><span class="uk-text-bold">Caption:</span> ((row.caption))</p>
+                                    <p><span class="uk-text-bold">Link:</span> ((row.link))</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="md-fab-wrapper">
+                    <button class="md-fab md-fab-primary md-fab-wave-light">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+            </form>
+
+
+        </div>
+

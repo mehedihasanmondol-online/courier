@@ -1,0 +1,81 @@
+
+        <div id="page_content_inner" data-ng-controller="drug">
+            <form method="post" class="add-store" id="form" >
+                <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+                    <div class="uk-width-large-1-11">
+                        <div class="md-card user_content">
+                            <h4 class="heading_c uk-margin-bottom ">Drug information <a href="edit-drug/((item.drug_id))" class="uk-float-right" data-uk-tooltip="" title="Edit"><i class="material-icons md-icon">create</i> </a></h4>
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-large-1-2 parsley-row">
+                                    <div class="uk-grid "  data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <ul class="md-list">
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Name</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Strength</span>
+                                                        <span class="uk-text-small uk-text-muted uk-display-inline-block" ng-repeat="strength in item.strengths">((strength.strength_name)) <span ng-if="!$last">, </span> </span>
+
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Drug type</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.type_name))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Genetic name</span>
+                                                        <span class="uk-text-small uk-text-muted">((item.genetic_name_string))</span>
+                                                    </div>
+                                                </li>
+                                                <li>
+                                                    <div class="md-list-content">
+                                                        <span class="md-list-heading">Company </span>
+                                                        <span class="uk-text-small uk-text-muted">((item.company_name_string))</span>
+                                                    </div>
+                                                </li>
+                                                
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="uk-width-large-1-2 uk-margin-top">
+                                    <h3 class="heading_a uk-margin-bottom">Image</h3>
+                                    <div>
+                                        <img ng-src="((item.image))" alt="((item.item_name))" style="height: 200px;">
+                                    </div>
+                                    
+
+                                    <div class="uk-form-row uk-margin-top" ng-if="logged_user_type != 'customer_controller' && basic_info.logged_user_id">
+                                        <input disabled type="checkbox" ng-if="item.active" checked data-switchery id="user_edit_active" name="active" value="1">
+                                        <input disabled type="checkbox" ng-if="!item.active" data-switchery id="user_edit_active" name="active" value="1">
+                                        <label for="user_edit_active" class="inline-label">Active</label>
+                                    </div>
+                                    <div class="uk-form-row uk-margin-top">
+                                        <input disabled type="checkbox" ng-if="item.global" checked data-switchery id="global_status" name="global" value="1">
+                                        <input disabled type="checkbox" ng-if="!item.global" data-switchery id="global_status" name="global" value="1">
+                                        <label for="global_status" class="inline-label">Global</label>
+                                    </div>
+                                    
+
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+

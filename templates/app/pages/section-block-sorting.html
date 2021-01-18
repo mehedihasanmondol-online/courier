@@ -1,0 +1,40 @@
+
+        <div id="page_content_inner" data-ng-controller="section_block_sorting">
+            <h4 class="heading_c uk-margin-bottom ">Slider sorting of ((item.name))</h4>
+            <form data-ng-submit="submit()">
+                <div data-uk-sortable class="uk-grid uk-grid-width-large-1-4 uk-grid-width-medium-1-2 uk-grid-medium uk-sortable sortable-handler">
+                    <div class="item" ng-repeat="block in item.blocks" data-id="((block.id))">
+                        <div class="md-card uk-margin-bottom">
+                            <div class="md-card-content">
+
+                                <div class="" ng-if="block.block_type == 'image'">
+                                    <div class="image-by-size">
+                                        <img ng-src="((block.image))"/>
+                                    </div>
+                                    <div class="content">
+                                        <p>((block.description))</p>
+                                    </div>
+                                </div>
+
+                                <div class="uk-display-block uk-position-relative"  ng-if="block.block_type == 'item'">
+                                    <div class="image-by-size">
+                                        <img ng-src="((block.item_image))"/>
+                                    </div>
+                                    <div class="content">
+                                        <p>((block.item_name))</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="md-fab-wrapper">
+                    <button class="md-fab md-fab-primary md-fab-wave-light">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+            </form>
+
+
+        </div>
+

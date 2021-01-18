@@ -1,0 +1,157 @@
+<div id="page_content_inner" ng-controller="delete_report">
+    <h3 class="uk-margin-bottom"> ((page_title))
+        <div class="uk-button-dropdown hidden-print uk-float-right" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+            <button class="md-btn"><i class="material-icons">get_app</i></button>
+            <div class="uk-dropdown uk-dropdown-small">
+                <ul class="uk-nav uk-nav-dropdown">
+                    <li><a href="#" onclick="print()"><i class="material-icons">print</i> Print</a></li>
+                    <li><a href="#" data-ng-click="export_as_excel()"><i class="material-icons">get_app</i>Excel Export</a></li>
+                    <li><a href="#" class="copy-report-content"><i class="material-icons">file_copy</i> Copy</a></li>
+                </ul>
+            </div>
+        </div>
+    </h3>
+
+    <div class="md-card">
+        <div class="md-card-content print-padding-remove">
+            <div class="customize-section hidden-print">
+                <form class="report-form" data-ng-submit="update_report()">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-1-10">
+                            <p class="uk-margin-top">Date range</p>
+                        </div>
+                        <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Shortcut range">
+                            <select class="date-shortcut-selectize">
+                                <option value="">Select shortcut</option>
+                            </select>
+                        </div>
+                        <div class="uk-width-medium-2-10">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>From</label>
+                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
+                                <span class="uk-input-group-addon">
+                                        <i class="material-icons md-24">date_range</i>
+                                    </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-2-10">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>To</label>
+                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-24">date_range</i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Admin">
+                            <select class="sales-person-selectize" name="admin">
+                                <option value="">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="uk-width-medium-8-10">
+                        </div>
+
+                        <div class="uk-width-medium-2-10 uk-text-right">
+                            <button class="md-btn md-btn-primary">Update report</button>
+                        </div>
+
+
+
+                    </div>
+                </form>
+
+            </div>
+
+            <div class="uk-margin-large-top" id="report_content" ng-if="report_switch">
+                <div class="details report-view-table">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-1-2">
+                            <div class="report-info uk-margin-bottom" ng-bind-html="((report_info))">
+
+                            </div>
+                        </div>
+
+                        <div class="uk-width-medium-1-2">
+                            <div class="uk-button-dropdown hidden-print" data-uk-dropdown="{mode:'click',pos:'bottom-left'}">
+                                <button class="md-btn md-btn-small" data-uk-tooltip="" title="Column selector"><i class="material-icons">view_module</i> </button>
+                                <div class="uk-dropdown uk-dropdown-small">
+                                    <div class="md-card-content">
+                                        <ul class="uk-nav uk-nav-dropdown column-selector-parent">
+
+                                        </ul>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-overflow-container">
+                        <table class="uk-table uk-table-hover uk-text-nowrap uk-table-striped">
+                            <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Affected</th>
+                                <th>Reason</th>
+                                <th>Who deleted</th>
+                                <th>Designation</th>
+                                <th>Time</th>
+
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr ng-repeat="row in rows">
+                                <td>((row.name))</td>
+                                <td>((row.affected_name))</td>
+                                <td>((row.reason))</td>
+                                <td>((row.user_name))</td>
+                                <td>((row.designation_name))</td>
+                                <td>((row.time))</td>
+
+                            </tr>
+                            <tr class="footer-row total-row"></tr>
+                            </tbody>
+
+
+                        </table>
+                    </div>
+
+                    <div class="report-footer-info uk-text-right uk-margin-top uk-text-small uk-text-muted ng-binding" ng-bind-html="((print_time))"></div>
+                </div>
+            </div>
+            <div ng-if="!report_switch">
+                <h3 class="uk-text-center">Loading...</h3>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script type="column-selector-template" class="columns-template">
+    {{#each this}}
+    <li style="margin-top: 5px">
+        <input type="checkbox" {{#if status}}checked{{/if}} data-number="{{id}}" id="col_{{id}}" data-md-icheck />
+        <label for="col_{{id}}" class="inline-label">{{name}}</label>
+    </li>
+    {{/each}}
+</script>
+
+
+<script class="row-template" type="row-template">
+    {{#each this}}
+    <tr ng-repeat="row in rows">
+        <td>{{name}}</td>
+        <td>{{affected_name}}</td>
+        <td>{{reason}}</td>
+        <td>{{user_name}}</td>
+        <td>{{designation_name}}</td>
+        <td>{{time}}</td>
+
+    </tr>
+    {{/each}}
+</script>
+
+
+

@@ -1,0 +1,99 @@
+    <div id="page_content_inner" data-ng-controller="branch">
+        <h3 class="heading_b uk-margin-bottom">((page_title))</h3>
+        <div  class="uk-form-stacked ">
+            <div class="uk-grid" data-uk-grid-margin>
+                <div class="uk-width-medium-7-10">
+                    <div class="md-card">
+                        <input type="hidden"  name="user_id" value="">
+                        <div class="user_heading company-profile" data-uk-sticky="{ top: 48, media: 960 }">
+                            <div class="company-banner">
+                                <div class="banner image-by-size" data-image-type="over_long">
+                                    <img data-ng-src="((branch.banner))" alt="((user.name))">
+                                </div>
+
+                            </div>
+                            <div class="user_heading_avatar fileinput fileinput-new" data-provides="fileinput">
+                                <div class="fileinput-new thumbnail image-by-size" data-image-type="square">
+                                    <img src="((branch.logo))" alt="user avatar"/>
+                                </div>
+                                <div class="fileinput-preview fileinput-exists thumbnail"></div>
+                            </div>
+                            <div class="user_heading_content">
+
+                            </div>
+                            <div class="md-fab-wrapper" ng-if="basic_info.logged_user_id">
+                                <div class="md-fab md-fab-toolbar md-fab-small md-fab-accent">
+                                    <a href="((edit_page_name))/((branch.branch_id))">
+                                        <i class="material-icons" style="color:white;line-height:45px;font-size:25px">create</i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user_content">
+                            <div class="uk-grid" data-uk-grid-margin>
+                                <div class="uk-width-medium-10-10">
+                                    <div class="uk-margin-top uk-margin-bottom">
+                                        <h3 class="full_width_in_card heading_c">
+                                            General info
+                                        </h3>
+                                        <div class="uk-grid" data-uk-grid-margin>
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Name</b></label>
+                                                <br>
+                                                ((branch.name))
+                                            </div>
+
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Address</b></label>
+                                                <br>
+                                                ((branch.address))
+                                            </div>
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Contact number</b></label>
+                                                <br>
+                                                ((branch.contact_number))
+                                            </div>
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Email</b></label>
+                                                <br>
+                                                ((branch.email))
+                                            </div>
+                                            <div class="uk-width-medium-1-2">
+                                                <label><b>Status</b></label>
+                                                <br>
+                                                <span ng-if="branch.active">Active</span>
+                                                <span ng-if="!branch.active">Inactive</span>
+
+                                            </div>
+
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="uk-width-medium-3-10">
+                    <div class="md-card">
+                        <div class="md-card-content">
+                            <h3 class="heading_c uk-margin-medium-bottom">Service time</h3>
+                            <div class="uk-grid uk-grid-divider" data-uk-grid-margin="" >
+                                <div class="uk-width-medium-1-1" ng-repeat="row in branch.service_times">
+                                    ((row.start_time)) to ((row.end_time))
+
+                                    <hr class="uk-grid-divider uk-margin-bottom-remove">
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>

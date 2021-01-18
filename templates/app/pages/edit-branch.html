@@ -1,0 +1,173 @@
+<div id="page_content_inner" ng-controller="edit_branch">
+    <h4>((page_title))</h4>
+    <form class="edit-branch" data-ng-submit="submit()" id="form">
+        <div class="uk-grid print-area"  data-uk-grid-margin>
+            <div class="uk-width-medium-7-10">
+                <!--<button ng-click="submit()" type="button">click</button>-->
+                <div class="md-card">
+                    <div class="user_heading company-heading" data-uk-sticky="{ top: 48, media: 960 }">
+                        <!-- company banner -->
+                        <div class="company-banner">
+                            <input class="dropify" type="file" data-height="130" name="banner" data-default-file="((branch.banner))">
+                        </div>
+
+                        <div class="user_heading_avatar fileinput fileinput-new">
+                            <div class="fileinput-new thumbnail">
+                                <input class="profile-dropify" type="file" name="logo" data-default-file="((branch.logo))">
+                            </div>
+                        </div>
+                        <div class="user_heading_content">
+
+                        </div>
+                        <div class="md-fab-wrapper">
+                            <div class="md-fab md-fab-toolbar md-fab-small md-fab-accent">
+                                <i class="material-icons">&#xE8BE;</i>
+                                <div class="md-fab-toolbar-actions">
+                                    <button type="reset" data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Clear">
+                                        <i class="material-icons md-color-white">clear</i>
+                                    </button>
+                                    <button type="submit"
+                                            data-uk-tooltip="{cls:'uk-tooltip-small',pos:'bottom'}" title="Save"><i
+                                            class="material-icons md-color-white">&#xE161;</i>
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-1-2 profile">
+                            <div class="image-messages uk-text-center">
+                                <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Profile: Width <span class="width"></span> & </p>
+                                <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-2 banner">
+                            <div class="image-messages uk-text-center">
+
+                                <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">Banner: Width <span class="width"></span> & </p>
+                                <p class="uk-display-inline-block uk-margin-remove uk-text-muted uk-text-small">height <span class="height"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user_content">
+                        <ul id="user_edit_tabs" class="uk-tab" data-uk-tab="{connect:'#user_edit_tabs_content'}">
+                            <li class="uk-active"></li>
+                        </ul>
+                        <ul id="user_edit_tabs_content" class="uk-switcher uk-margin">
+                            <li>
+                                <div class="uk-margin-top">
+                                    <h3 class="full_width_in_card heading_c">
+                                        General info
+                                    </h3>
+
+                                    <div class="uk-grid" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2">
+                                            <label for="user_name">Name</label>
+                                            <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
+                                        </div>
+                                        <div class="uk-width-medium-1-2 ">
+                                            <label for="address">Address</label>
+                                            <input class="md-input" type="text" id="address" name="address" value="((branch.address))"/>
+                                        </div>
+                                        <div class="uk-width-medium-1-2 ">
+                                            <label for="mobile">Contact number</label>
+                                            <input class="md-input" type="text" id="mobile" name="contact_number" value="((branch.contact_number))"/>
+                                        </div>
+                                        <div class="uk-width-medium-1-2 ">
+                                            <label for="email">Email</label>
+                                            <input class="md-input" type="text" id="email" name="email" value="((branch.email))"/>
+                                        </div>
+                                        
+
+
+
+                                        <div class="uk-width-medium-1-2">
+                                            <input type="hidden" name="web_address" value="((branch.web_address))">
+                                            <input type="hidden" name="country" value="((branch.country))">
+                                            <input type="hidden" value="((branch.post_code))" name="post_code"/>
+                                            <input type="hidden" name="since" value="((branch.since))">
+                                            <input type="hidden" name="number_of_employee" value="((branch.number_of_employee))">
+                                            <input type="hidden" name="incharge_person" value="((branch.incharge_person))">
+                                        </div>
+
+                                    </div>
+
+                                    <div class="uk-grid" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                                            <button type="button" data-ng-click="previous_page()" class="md-btn md-btn-flat">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-content">
+                        <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>
+                        <div class="uk-form-row ">
+                            <input ng-if="branch.active" type="checkbox" checked data-switchery id="user_edit_active" name="active" value="1">
+                            <input ng-if="!branch.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
+                            <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+                        <hr class="md-hr">
+                        <label class="uk-display-block uk-margin-bottom">Service time</label>
+                        <div id="dynamic_area" data-dynamic-fields="field_template_b">
+                            <div class="uk-grid form_section" data-id="((row.id))" ng-repeat="row in branch.service_times">
+                                <div class="uk-width-1-1">
+                                    <hr class="md-hr">
+                                    <div class="uk-input-group">
+                                        <div class="uk-grid" data-uk-grid-margin="">
+                                            <div class="parsley-row uk-width-medium-1-2">
+                                                <label>Start time</label>
+                                                <input class="md-input item-name-input" data-uk-timepicker="{format:'12h'}" type="text" name="start_time[]" value="((row.start_time))" required>
+                                            </div>
+                                            <div class="parsley-row uk-width-medium-1-2">
+                                                <label>End time</label>
+                                                <input class="md-input item-name-input" data-uk-timepicker="{format:'12h'}" type="text" name="end_time[]" value="((row.end_time))" required>
+                                            </div>
+                                        </div>
+                                        <span class="uk-input-group-addon">
+                                            <a ng-if="$last" href="#" class="btnSectionClone" ><i class="material-icons md-24">&#xE146;</i></a>
+                                            <a ng-if="!$last" href="#" class="btnSectionRemove" data-ng-click="deleter()"><i class="material-icons md-24">&#xE872;</i></a>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script id="field_template_b" type="text/x-handlebars-template">
+    <div class="uk-grid form_section">
+        <div class="uk-width-1-1">
+
+            <div class="uk-input-group">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>Start time</label>
+                        <input class="md-input" data-uk-timepicker="{format:'12h'}" type="text" name="start_time[]" required>
+                    </div>
+                    <div class="parsley-row uk-width-medium-1-2">
+                        <label>End time</label>
+                        <input class="md-input" data-uk-timepicker="{format:'12h'}" type="text" name="end_time[]" required>
+                    </div>
+                </div>
+                <span class="uk-input-group-addon">
+                    <a href="#" class="btnSectionClone" ><i class="material-icons md-24">&#xE146;</i></a>
+
+                </span>
+            </div>
+            <hr class="md-hr">
+        </div>
+    </div>
+</script>

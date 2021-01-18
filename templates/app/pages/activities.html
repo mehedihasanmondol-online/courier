@@ -1,0 +1,65 @@
+    <div class="" ng-controller="activities">
+        <div id="top_bar">
+            <form data-ng-submit="search()">
+                <div class="uk-grid activity-by-time" data-uk-grid-margin="">
+
+                    <div class="uk-width-medium-3-10 uk-width-small-3-10 uk-width-large-3-10 uk-width-4-10">
+                        <input class="md-input" name="start_date" data-uk-tooltip="" title="Start date" type="text" placeholder="Date" data-uk-datepicker="{format:'YYYY-MM-DD'}">
+                    </div>
+                    <div class="uk-width-medium-1-10 uk-width-small-1-10 uk-width-large-1-10 uk-width-1-10 uk-text-center">
+                        <label>To</label>
+                    </div>
+                    <div class="uk-width-medium-3-10 uk-width-small-3-10 uk-width-large-3-10 uk-width-3-10">
+                        <input class="md-input" type="text" name="end_date" data-uk-tooltip="" title="End date"  placeholder="Date" data-uk-datepicker="{format:'YYYY-MM-DD'}">
+                    </div>
+                    <div class="uk-width-medium-1-10 uk-width-small-1-10 uk-width-large-1-10 uk-width-1-10 uk-margin-small-bottom">
+                        <button class="md-btn md-btn-small md-btn-flat" style="margin-top:-3px"><i class="material-icons">search</i> </button>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+        <div id="page_content_inner" >
+            <div class="uk-width-large-2-3 uk-container-center">
+                <div class="timeline timeline-center">
+                    <div class="timeline_item" ng-if="activity_switch" ng-repeat="activity in rows">
+                        <div class="timeline_icon timeline_icon_success uk-invisible" data-uk-scrollspy="{cls:'uk-animation-scale-up uk-invisible', delay:300, repeat: true}">
+                            <i class="material-icons">((activity.action | activity_icon))</i>
+                        </div>
+                        <div class="timeline_date uk-invisible " data-uk-scrollspy="{cls:'uk-animation-slide-(($even | if : 'right' : '' : 'left')) uk-invisible', delay:300}">
+                            <span>((activity.time | time))</span>
+                            <div class="">
+                            <span class="uk-input-group-addon">
+                                <a data-uk-tooltip="" title="((activity.controller_name))" href="profile/((activity.controller_member_id))"> <img src="((activity.controller_image))" class="md-user-image"></a>
+                            </span>
+                                <span class="">((activity.controller_name))</span> -
+                                <span>((activity.controller_designation))</span>
+                            </div>
+                        </div>
+                        <div ng-bind-html="((activity | activity_template))" class="timeline_content uk-invisible" data-uk-scrollspy="{cls:'uk-animation-slide-(($even | if : 'left' : '' : 'right')) uk-invisible', delay:300}">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script type="activity-template" class="activity-template">
+            <span class="timeline_content_info">{{action_name}}</span>
+            <div class="timeline_content_addon">
+                {{#ifCond link '==' ''}}
+                <span class="md-list-heading">{{affected_name}}</span>
+                {{/ifCond}}
+
+                {{#ifCond link '!==' ''}}
+                <a class="md-list-heading" href="{{link}}">{{affected_name}}</a>
+                {{/ifCond}}
+
+                <div class="uk-text-muted uk-text-small">{{{description}}}</div>
+            </div>
+        </script>
+    </div>
+
+
+
+

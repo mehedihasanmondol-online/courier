@@ -1,0 +1,64 @@
+<div id="page_content_inner" data-ng-controller="flash_sale">
+    <div class="">
+        <div class="products-container">
+            <div class="uk-gird" data-uk-grid-margin="">
+                <div class="uk-width-9-10 uk-container-center">
+
+                    <div class="uk-margin-top uk-margin-bottom">
+                        <h3 class="heading_a">Flash sale <div class="uk-float-right">Time remaining <span id="countDown"></span></div></h3>
+                    </div>
+                    <div class="uk-grid" data-uk-grid-margin>
+                        <div class="uk-width-medium-1-1 uk-container-center" ng-if="items_load_switch">
+                            <div class="products uk-grid-width-small-1-2 uk-grid-width-medium-1-4 " data-uk-grid="{gutter: 20, controls: '#products_sort'}">
+
+                                <div ng-repeat="item in rows" data-product-name="((item.name))" class="row_id_((item.id)) products-item" data-id="((item.id))" data-item-id="((item.branch_item_id))" data-object="">
+                                    <a href="item-details/((item.code))">
+                                        <div class="md-card md-card-hover-img">
+                                            <div class="md-card-head uk-text-center uk-position-relative image-by-size" data-image-type="square">
+                                                <img class="md-card-head-img" ng-src="((item.image))" alt="((item.name))"/>
+                                            </div>
+                                            <div class="md-card-content pos-item-info">
+                                                <div class="uk-margin-bottom">
+                                                    <div class="ellipsis">
+                                                        <h3 class="">((item.name))</h3>
+                                                    </div>
+
+                                                    <div class="sub-heading" ng-if="item.offer_price > 0">
+                                                        Price: ((item.offer_price)) ((currency))
+                                                        <span class="uk-display-block uk-text-muted uk-text-small">
+                                                            Regular price: ((item.selling_price)) ((currency))
+                                                        </span>
+                                                    </div>
+                                                    <div class="sub-heading" ng-if="item.offer_price <= 0">Price:
+                                                        ((item.selling_price)) ((currency))
+                                                    </div>
+                                                    <div class="" ng-if="item.bonus_amount > 0">
+                                                        <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity > 0">Buy 1 get ((item.bonus_quantity)) free</span>
+                                                        <span class="uk-badge uk-badge-notification" ng-if="item.bonus_quantity == 0">Buy 1 save ((item.bonus_amount)) ((currency))</span>
+                                                    </div>
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+
+                            </div>
+                            <div class="empty-block" ng-if="!rows.length && first_load">
+                                <h5 class="">Empty</h5>
+                            </div>
+                        </div>
+                        <div class="" ng-if="!items_load_switch">
+                            <h5 class="">Searching...</h5>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+

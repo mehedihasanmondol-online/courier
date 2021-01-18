@@ -1,0 +1,73 @@
+
+<div id="page_content_inner" data-ng-controller="edit_video">
+    <h3>Edit video</h3>
+    <form data-ng-submit="submit()" class="video-form video-manager">
+        <div class="uk-grid" data-uk-grid-margin="">
+            <div class="uk-width-medium-7-10">
+                <div class="md-card">
+                    <div class="md-card-toolbar">
+                        <h3 class="md-card-toolbar-heading-text">
+                            Video information
+                        </h3>
+                    </div>
+                    <div class="md-card-content">
+                        <div class="uk-grid" data-uk-grid-margin="">
+                            <div class="uk-width-medium-1-1">
+                                <label>Title</label>
+                                <input class="md-input" type="text" name="title" value="((video_info.title))" required>
+                            </div>
+                            <div class="uk-width-medium-1-1">
+                                <label>Category</label>
+                                <input class="md-input" type="text" name="category" value="((video_info.category))" required>
+                            </div>
+                            <div class="uk-width-medium-1-1">
+                                <div class="uk-input-group tag-chooser">
+                                    <select name="page" required>
+                                        <option value="">Select page</option>
+                                    </select>
+                                    <span class="uk-input-group-addon">
+                                        <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                        <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                    </span>
+                                </div>
+
+                            </div>
+                            <div class="uk-width-medium-1-1">
+                                <label>Source key</label>
+                                <input class="md-input" type="text" name="source_key" value="((video_info.source_key))" required>
+                            </div>
+
+                        </div>
+                        <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="uk-width-medium-3-10">
+                <div class="md-card">
+                    <div class="md-card-toolbar">
+                        <h3 class="md-card-toolbar-heading-text">
+                            Preview
+                        </h3>
+                    </div>
+                    <div class="md-card-content">
+                        <div class="video-box md-bg-grey-900">
+                            <div class="uk-cover uk-position-relative uk-height-1-1 transform-origin-50" id="video_player">
+                                <iframe width="300" height="150" src="about:blank" data-uk-cover frameborder="0" allowfullscreen style="max-height:100%"></iframe>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+
+
+</div>
+

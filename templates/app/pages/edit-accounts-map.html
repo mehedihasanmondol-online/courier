@@ -1,0 +1,31 @@
+<div id="page_content_inner" ng-controller="edit_accounts_map">
+    <div class="md-card">
+        <div class="md-card-content">
+            <h5 class="heading_c uk-margin-bottom">Edit account map</h5>
+            <form class="edit-account-map" id="form" data-ng-submit="submit()">
+                <div class="uk-grid" data-uk-grid-margin>
+                    <div class="uk-width-medium-1-2">
+                        <label>Account map name</label>
+                        <input class="md-input" type="text" name="name" value="((map_info.name))" >
+                    </div>
+                    <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Accounts category">
+                        <select name="accounts_category" class="accounts-categories-selectize">
+                            <option value="">Select accounts category</option>
+                        </select>
+                    </div>
+
+                    <div class="uk-width-medium-1-1 settings">
+
+                    </div>
+
+
+                    <div class="uk-width-medium-1-1 uk-margin-bottom submit-button-action">
+                        <button type="button" data-ng-click="previous_page()" class="md-btn md-btn-info">Cancel</button>
+                        <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,74 @@
+<div id="page_content_inner" class="uk-padding-bottom-remove" ng-controller="edit_courier_pricing_rule">
+    <div class="md-card">
+        <div class="md-card-content">
+            <h5 class="heading_c uk-margin-bottom">Edit courier pricing rule</h5>
+            <form class="edit-special-item" id="form" data-ng-submit="submit()">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-7-10 parsley-row">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-1-1">
+                                <label>Name</label>
+                                <input class="md-input" type="text" name="name" value="((item.name))" >
+                            </div>
+
+                            <div class="uk-width-medium-1-1">
+                                <div class="uk-grid form_section" id="d_form_row" ng-repeat="specification in item.rule_items">
+                                    <div class="uk-width-medium-1-1">
+                                        <div class="uk-input-group">
+                                            <div class="uk-grid" data-uk-grid-margin="">
+                                                <div class="uk-width-medium-1-2">
+                                                    <label>Unit (KG)</label>
+                                                    <input class="md-input" type="text" name="unit[]" value="((specification.unit))" >
+                                                </div>
+                                                <div class="uk-width-medium-1-2">
+                                                    <label>Rate</label>
+                                                    <input class="md-input" type="text" name="rate[]" value="((specification.rate))" >
+                                                </div>
+
+                                            </div>
+                                            <span class="uk-input-group-addon">
+                                                <a ng-if="$last" href="#" class="btnSectionClone" data-section-clone="#d_form_row"><i class="material-icons md-24">&#xE146;</i></a>
+                                                <a ng-if="!$last" href="#" class="btnSectionRemove" ng-click="delete( ((info.id)) )"><i class="material-icons md-24">&#xE872;</i></a>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="uk-grid form_section" id="d_form_row" ng-if="!item.rule_items.length">
+                                    <div class="uk-width-medium-1-1">
+                                        <div class="uk-input-group">
+                                            <div class="uk-grid" data-uk-grid-margin="">
+                                                <div class="uk-width-medium-1-2">
+                                                    <label>Unit (KG)</label>
+                                                    <input class="md-input" type="text" name="unit[]" value="" >
+                                                </div>
+                                                <div class="uk-width-medium-1-2">
+                                                    <label>Rate</label>
+                                                    <input class="md-input" type="text" name="rate[]" value="" >
+                                                </div>
+                                            </div>
+                                            <span class="uk-input-group-addon">
+                                                <a href="#" class="btnSectionClone" data-section-clone="#d_form_row"><i class="material-icons md-24">&#xE146;</i></a>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="uk-width-medium-1-1 uk-margin-bottom submit-button-action">
+                                <button type="reset" class="md-btn md-btn-info">Cancel</button>
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+

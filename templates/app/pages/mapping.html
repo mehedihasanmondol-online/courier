@@ -1,0 +1,36 @@
+<div id="page_content_inner" ng-controller="mapping">
+    <h4>Account mapper</h4>
+    <div class="md-card">
+        <div class="md-card-content">
+            <div class="uk-grid uk-grid-divider">
+                <div class="uk-width-medium-1-2">
+                    <h3 class="heading_c uk-margin-bottom">Document source</h3>
+                    <div class="tree-radio fancytree-radio document-source-tree">
+
+                    </div>
+                </div>
+
+                <div class="uk-width-medium-1-2">
+                    <h3 class="heading_c uk-margin-bottom">Account source</h3>
+                    <div class="tree-radio fancytree-radio account-source-tree">
+
+                    </div>
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+</div>
+<script type="transaction-type-template" class="transaction-method-template">
+    <div class="uk-display-inline-block transaction-method-dropdown" data-uk-dropdown="{mode:'click',pos:'bottom-right'}" data-uk-tooltip="" title="Transaction method">
+        <a href="#"><span class="material-icons">input</span></a>
+        <div class="uk-dropdown uk-dropdown-small">
+            <select class="transaction-method-selectize" multiple data-value="{{transaction_method}}">
+                <option value="">Select method</option>
+            </select>
+        </div>
+    </div>
+</script>

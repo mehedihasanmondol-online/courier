@@ -1,0 +1,25 @@
+<div id="page_content_inner" ng-controller="domain_adjustment">
+    <h3>Domain adjustment</h3>
+    <div class="md-card">
+        <div class="md-card-content">
+            <form class="domain-adjust" data-ng-submit="submit()">
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-1-2">
+                        <select name="sub_domain_id" class="sub-domain-selectize" data-uk-tooltip="" title="Sub domain">
+                            <option value="">Select sub domain</option>
+                        </select>
+                    </div>
+                    <div class="uk-width-medium-1-2">
+                        <label>Enter domain</label>
+                        <input class="md-input" name="domain" >
+                    </div>
+                    <div class="uk-width-medium-1-1 uk-margin-large-top">
+                        <button name="update" class="md-btn md-btn-flat-primary">Update</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<!--    <div class="uk-margin-large-top" ng-include="'templates/app/pages/data-table.html'"></div>-->
+</div>

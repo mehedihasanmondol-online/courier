@@ -1,0 +1,80 @@
+<div class="uk-grid recharge-block uk-grid-width-medium-1-1" style="margin-top:0px" ng-controller="wallet_logs" data-uk-grid="{gutter: 20}" data-show-delay="280" >
+    <!--- Balance info -->
+    <div>
+        <div class="md-card md-card-hover md-card-overlay recharge-overlay">
+            <div class="md-card-content truncate-text uk-text-center">
+                <h2 class="uk-text-success uk-margin-top uk-margin-bottom-remove">((account.balance)) ((currency))</h2>
+                <span class="uk-text-muted uk-text-small uk-margin-bottom">Balance</span>
+
+            </div>
+            <div class="md-card-overlay-content">
+                <div class="uk-clearfix md-card-overlay-header">
+                    <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                    <h3>
+                        Recharge
+                    </h3>
+                </div>
+                <div class="truncate-text">
+                    <form class="recharge-form" data-ng-submit="submit()" ng-if="account.bank_reconciliation == 0">
+                        <div class="uk-grid" data-uk-grid-margin="">
+                            <div class="uk-width-medium-1-1" data-uk-tooltip title="Bank cash">
+                                <select class="customer-payment-method-selectize" name="bank_id">
+                                    <option value="">Select bank/cash</option>
+                                </select>
+                            </div>
+                            <div class="uk-width-medium-1-1 uk-margin-large-top">
+                                <label>Recharge Amount</label>
+                                <input class="md-input" name="amount" type="text" value="" >
+                            </div>
+                            <div class="uk-width-medium-1-1 uk-hidden reconciliation-box">
+                                <div class="bank-details uk-hidden">
+                                    <p>
+                                        <input type="checkbox" name="bank_reconciliation" id="bank_reconciliation" value="1" data-md-icheck />
+                                        <label for="bank_reconciliation" class="inline-label">Bank reconciliation</label>
+                                    </p>
+                                    <div class="uk-hidden uk-grid reconciliation" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2">
+                                            <label>Check date</label>
+                                            <input class="md-input" name="check_date" type="text" value="" data-uk-datepicker="{format:'YYYY-MM-DD'}">
+                                        </div>
+                                        <div class="uk-width-medium-1-2">
+                                            <label>Check number</label>
+                                            <input class="md-input" name="transaction_number" type="text" value="" >
+                                        </div>
+                                        <div class="uk-width-medium-1-1">
+                                            <label>Payment note</label>
+                                            <input class="md-input" name="note" type="text" value="" >
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mobile-bank-details uk-hidden">
+                                    <p>
+                                        <input type="checkbox" name="mobile_bank_reconciliation" id="mobile_bank_reconciliation" value="1" data-md-icheck />
+                                        <label for="mobile_bank_reconciliation" class="inline-label">Mobile bank reconciliation</label>
+                                    </p>
+                                    <div class="uk-grid reconciliation uk-hidden" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-1">
+                                            <label>Transaction number</label>
+                                            <input class="md-input" name="transaction_number" type="text" value="" >
+                                        </div>
+                                        <div class="uk-width-medium-1-1">
+                                            <label>Payment note</label>
+                                            <input class="md-input" name="note" type="text" value="" >
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="uk-width-medium-1-1 ">
+                                <button class="md-btn md-btn-primary" data-button-name="save" >Send request</button>
+                            </div>
+                        </div>
+                    </form>
+                    <span ng-if="account.bank_reconciliation == 1" class='uk-badge uk-badge-warning'>((account.bank_reconciliation_type)) reconciliation pending...</span>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
