@@ -540,7 +540,7 @@ class other{
                     $db_user_name = $db_info['db_user_name'];
                     $db_password = $db_info['db_password'];
                     $dump = new IMysqldump\Mysqldump("$db_engine:host=$db_host;dbname=$db_name", $db_user_name, $db_password);
-                    $backup_url = project_root.'initializer/niramoy.sql';
+                    $backup_url = project_root.'initializer/courier.sql';
                     if (!$common->file_deleter($backup_url)){
                         $return_object['errors'][] = "Before file not deleted";
                     }
