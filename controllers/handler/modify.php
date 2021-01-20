@@ -6738,83 +6738,14 @@
                     ":document_row_id" => $document_row_id
                 ));
                 if ($invoice_bill_info){
-                    $new_transport_cost = $data[':transport_cost'];
-                    $new_labor_cost = $data[':labor_cost'];
-
-                    if ($document_sub_type == "cash_bill"){
-                        $grand_total = ($invoice_bill_info['actual_total_price'] + $new_labor_cost + $new_transport_cost + $invoice_bill_info['total_vat']) - $invoice_bill_info['total_commission'] - $invoice_bill_info['bonus_total'];
-                        $grand_total = $this->common->amount($grand_total);
-                        //// total information
-                        $discount = $invoice_bill_info['discount'];
-                        $discount = $common->amount($discount);
-                        $discount_type = $invoice_bill_info['discount_type'];
-                        if ($discount_type == "percent"){
-                            $discount = ($grand_total*$discount)/100;
-                            $discount = $common->amount($discount);
-                        }
-
-                        $net_payable_amount = $grand_total - $discount;
-                        /// action for round figure of net payable amount
-                        $round_info = $common->round($net_payable_amount);
-                        $round_amount = $round_info['round_amount'];
-                        $net_payable_amount = $round_info['amount'];
-
-                        $data[':net_payable_amount'] = $net_payable_amount;
-                        $data[':grand_total'] = $grand_total;
-                        $data[':round_amount'] = $round_amount;
-                        $data[':flat_discount'] = $discount;
-                    }
-                    else{
-                        unset($data[':labor_cost']);
-                        unset($data[':transport_cost']);
-                    }
 
                     try {
-                        $append_sql = "";
-                        if ($document_sub_type == "cash_bill"){
-                            $append_sql = "net_payable_amount = :net_payable_amount,total_transport_cost = :transport_cost,total_labor_cost = :labor_cost,
-                            grand_total = :grand_total,round_amount = :round_amount,flat_discount=:flat_discount,";
 
-                        }
-                        $sql = "$append_sql
-                        memo_number = :memo_number,note=:note
+                        $sql = "
+                        memo_number = :memo_number,note=:note,coordinator=:coordinator
                         where document_row_id = :document_row_id";
                         $update = $common->modifier("invoice_bills",$sql,$data);
                         if ($update){
-
-                            /// delete before coordinator
-                            try{
-                                $delete_before_coordinator = $common->deleter("document_coordinators","where document_row_id = :document_row_id",array(
-                                    ":document_row_id" => $document_row_id
-                                ));
-                                if (!$delete_before_coordinator){
-                                    $return_object['errors'][] = "Before coordinator not delete";
-                                }
-
-                                if (isset($_REQUEST['coordinator'])){
-
-                                    $time = $common->custom_time();
-                                    $new_coordinators = array();
-                                    foreach ($_REQUEST['coordinator'] as $coordinator){
-                                        $new_coordinators[] =array(
-                                            ":document_row_id" => $document_row_id,
-                                            ":coordinator" => $coordinator,
-                                            ":active" => 1,
-                                            ":time" => $time,
-                                        );
-                                    }
-                                    if ($new_coordinators){
-                                        $c_columns = "document_row_id,coordinator,active,time";
-                                        $c_values = ":document_row_id,:coordinator,:active,:time";
-                                        $save_coordinators = $common->creator("document_coordinators",$c_columns,$c_values,$new_coordinators,true);
-                                        if (!$save_coordinators){
-                                            $return_object['errors'][] = "Coordinator data not saved";
-                                        }
-                                    }
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = $exception->getMessage();
-                            }
 
                             //upload profile image
                             $support_document_files = $common->multiple_image_uploader("image",$_REQUEST['type_option']);
@@ -6844,17 +6775,6 @@
 
                             $return_object['status'] = 1;
 
-                            /// record for activities this task
-                            try{
-                                $activity_name = "edit_".$_REQUEST['type_option'];
-                                $record = $this->common->add_activities($activity_name,$document_row_id);
-                                if (!$record){
-                                    $return_object['errors'][] = "Activity record failed";
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                            }
-
                             $note = $data[':note'];
                             /// save note  for last update by this logged user
                             try{
@@ -6871,7 +6791,7 @@
 
                         }
                         else{
-                            $return_object['errors'][] = "Invoice bill update failed";
+                            $return_object['errors'][] = "Invoice update failed";
                         }
                     }catch (Exception $exception){
                         $return_object['errors'][] = $exception->getMessage();
@@ -6879,7 +6799,7 @@
 
                 }
                 else{
-                    $return_object['errors'][] = "Invoice bill info not found";
+                    $return_object['errors'][] = "Invoice info not found";
                 }
 
 

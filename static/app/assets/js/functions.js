@@ -7988,239 +7988,43 @@ Models.invoice_bill_calculation = function ($scope,pos=false,items=[],full_data=
     let return_object = {};
     return_object.calculation = function (calculate_force=false) {
 
-        if (!calculate_force){
-            let faster_mode_elem = $("#faster_switch");
-            if (faster_mode_elem.length && faster_mode_elem.prop("checked")){
-                return false;
-            }
-        }
-
-
-        let actual_total_price = 0;
-        let total_labor_cost = 0;
-        let total_transport_cost = 0;
-        let total_commission = 0;
-        let total_vat = 0;
-        let discount = 0;
         let grand_total = 0;
         let net_payable_amount = 0;
         let round_amount = 0;
-        let item_wise_discounts = [];
-        let offer_discount = 0;
-        let items_for_offline = [];
-        let discount_amount = 0;
-        let total_bonus_amount = 0;
-        let discount_type = "flat";
-        let total_cash_back = 0;
-        if(pos){
-            for (let item_info of items){
-                if (item_info.item_id !== "demo_item"){
-                    let line_total_calculation = Models.item_line_total_calculation(item_info,$scope,null);
 
-                    if (full_data){
-                        items_for_offline.push(line_total_calculation);
-                    }
+        $(".service-item").each(function () {
+            let service_item = $(this);
+            grand_total += Number(service_item.find("[name='rate[]']").val());
+        });
 
-                    actual_total_price += line_total_calculation.line_total;
-                    total_labor_cost += line_total_calculation.labor_cost;
-                    total_commission += line_total_calculation.commission;
-                    total_vat += line_total_calculation.vat;
-                    total_bonus_amount += line_total_calculation.bonus_amount;
-                    total_cash_back += line_total_calculation.cash_back;
-                    if (line_total_calculation.discount > 0){
-                        offer_discount += line_total_calculation.discount;
-                        item_wise_discounts.push({
-                            name:line_total_calculation.name,
-                            amount:line_total_calculation.discount
-                        });
-                    }
-                }
-
-            }
-        }
-        else{
-            $(".service-item").each(function () {
-                let service_item = $(this);
-                let item_info = service_item.data();
-                if (item_info.item_id !== "demo_item"){
-
-                    let line_total_calculation = Models.item_line_total_calculation(item_info,$scope,service_item);
-                    if (full_data){
-                        items_for_offline.push(line_total_calculation);
-                    }
-                    actual_total_price += line_total_calculation.line_total;
-                    total_labor_cost += line_total_calculation.labor_cost;
-                    total_commission += line_total_calculation.commission;
-                    total_vat += line_total_calculation.vat;
-                    if (line_total_calculation.discount > 0){
-                        offer_discount += line_total_calculation.discount;
-                        item_wise_discounts.push({
-                            name:line_total_calculation.name,
-                            amount:line_total_calculation.discount
-                        });
-                    }
-                }
-
-
-            });
-
-            // total transport cost
-            // let transport_cost_calculation = Models.transport_cost_calculation();
-            // total_transport_cost = Number(transport_cost_calculation.total);
-
-            let labor_cost_calculation = Models.labor_cost_calculation();
-            total_labor_cost = Number(labor_cost_calculation.total);
-
-            /// total special items
-            let special_calculation = Models.invoice_bill_special_items_calculation($scope);
-            actual_total_price += special_calculation.actual_total_price;
-            total_labor_cost += special_calculation.total_labor_cost;
-            total_commission += special_calculation.total_commission;
-            total_vat += special_calculation.total_vat;
-        }
-        /// courier charge calculation
-        let branch_ids = [];
-        for (let item of items_for_offline){
-            branch_ids.push(item.branch_id);
-        }
-        for (let branch_id of branch_ids){
-            let items_of_branch = Models.filter_in_array(items_for_offline,{branch_id:branch_id},true)
-            let courier_instance = Models.get_selectize_instance(".courier-selectize");
-            if (courier_instance){
-                let rules = $(courier_instance.$input).data("rules");
-
-                if (rules !== undefined && rules.length){
-
-                    for (let item of items_of_branch){
-                        let courier_unit = item.weight_per_unit * (item.flat_quantity + Number(item.bonus_quantity));
-                        let rule_found = false;
-
-                        for(let rule_item of rules){
-                            if (courier_unit <= rule_item.unit){
-                                total_transport_cost += Number(rule_item.rate);
-                                rule_found = true;
-                                break;
-                            }
-
-                        }
-                        if(!rule_found){
-                            let last_rule = rules[rules.length - 1];
-                            total_transport_cost += Number(last_rule.rate);
-                        }
-
-
-                    }
-
-
-                }
-            }
-        }
-
-        // grand total
-        grand_total = (actual_total_price + total_labor_cost + total_transport_cost + total_vat) - total_commission - total_bonus_amount;
         grand_total = Models.amount(grand_total);
 
-        // discount
-        if (pos){
-            if ($(".calculation").find("[name='discount']").length){
-                discount = $(".calculation").find("[name='discount']").val();
-                discount = Number(discount);
-                discount_type = $(".discount-type .uk-active").attr("data-type");
-            }
-
-        }
-        else{
-            if ($("#document").find("[name='discount']").length){
-                discount = $("#document").find("[name='discount']").val();
-                discount = Number(discount);
-                discount_type = $(".discount-type .uk-active").attr("data-type");
-            }
-
-        }
-        discount_amount = discount;
-
-        discount = Models.number_conversion(discount,"b2e");
-
-        if (discount_type === "percent"){
-            discount = (grand_total*discount)/100;
-            discount = Models.amount(discount);
-        }
-        net_payable_amount = grand_total - discount;
+        net_payable_amount = grand_total;
         /// action for round figure of net payable amount
         let round_info = Models.round(net_payable_amount);
         round_amount = round_info.round_amount;
         net_payable_amount = round_info.amount;
         let calculate_object = {
             grand_total:grand_total,
-            actual_total_price:actual_total_price,
-            total_labor_cost: total_labor_cost,
-            total_transport_cost: total_transport_cost,
-            total_commission: total_commission,
-            discount:discount,
             net_payable_amount:net_payable_amount,
             round_amount:round_amount,
-            total_vat:total_vat,
-            offer_discount:offer_discount,
-            item_wise_discounts:item_wise_discounts,
-            discount_amount:discount_amount,
-            total_bonus_amount:total_bonus_amount,
-            discount_type:discount_type,
-            due_day:0,
-            total_cash_back:total_cash_back,
-            note:"",
 
         };
-        if (full_data){
-            calculate_object.items_for_offline = items_for_offline;
-            // customer id
-            if(!pos){
-                calculate_object.receiver_id = $("[name='receiver_id']").val() || null;
-                let due_day = $("[name='due_day']").val() || 0;
-                calculate_object.due_day = Models.number_conversion(due_day,"b2e");
-                calculate_object.note = $("[name='note']").val() || null;
-            }
-            else{
-                calculate_object.receiver_id = $("[name='pos_user']").val() || null;
 
-            }
+        $(".net_payable_amount span").html(Models.number_conversion(calculate_object.net_payable_amount,"e2b"));
 
-        }
-        if (!pos){
-            $(".grand_total span").html(Models.number_conversion(calculate_object.grand_total,"e2b"));
-            $(".actual_price span").html(Models.number_conversion(calculate_object.actual_total_price,"e2b"));
-            $(".total_labor_cost span").html(Models.number_conversion(calculate_object.total_labor_cost,"e2b"));
-            $(".total_transport_cost span").html(Models.number_conversion(calculate_object.total_transport_cost,"e2b"));
-            $(".total_commission span").html(Models.number_conversion(calculate_object.total_commission,"e2b"));
-            $(".total_discount span").html(Models.number_conversion(calculate_object.discount,"e2b"));
-            $(".net_payable_amount span").html(Models.number_conversion(calculate_object.net_payable_amount,"e2b"));
-            $(".round_amount span").html(Models.number_conversion(calculate_object.round_amount,"e2b"));
-            $(".total_vat span").html(Models.number_conversion(calculate_object.total_vat,"e2b"));
-
-        }
-        else{
-            $(".total_transport_cost span").html(Models.number_conversion(calculate_object.total_transport_cost,"e2b"));
-
-        }
-        if (!Models.fast_sale_mode()){
-            Models.update_inputs();
-        }
+        Models.update_inputs();
 
         return calculate_object;
     };
 
-    if (!pos){
-        $("#page_content").on("keyup paste","#document_form input",function (e) {
-            let selectize_parent = $(this).closest(".selectize-control");
-            if (!selectize_parent.length){
-                return_object.calculation();
-            }
-
-        });
-
-        $("#page_content").on("click","#document_form .discount-type button",function (e) {
+    $("#page_content").on("keyup paste","#document_form [name='rate']",function (e) {
+        let selectize_parent = $(this).closest(".selectize-control");
+        if (!selectize_parent.length){
             return_object.calculation();
-        });
-    }
+        }
+
+    });
 
     return return_object;
 };
@@ -10336,7 +10140,7 @@ Models.get_previous_element = function(current_input,element_name="input",parent
 };
 
 
-Models.tag_finder = function ($http,$rootScope,options = {}) {
+Models.tag_finder_input_suggest = function ($http,$rootScope,options = {}) {
     let default_options = {
         key_name:null,
         type:"",
@@ -10469,159 +10273,13 @@ Models.tag_finder = function ($http,$rootScope,options = {}) {
 
 };
 
-
-Models.drug_finder = function ($http,$rootScope,options = {}) {
-    let default_options = {
-        key_name:null,
-        parent_ids:[],
-        element:".drug-finder",
-        onChange:function () {
-
-        }
-    };
-    Object.assign(default_options,options);
-    if ($rootScope[default_options.key_name] === undefined){
-        $rootScope[default_options.key_name] = {
-            items:[],
-            skip:[]
-        };
-    }
-
-    function search(that,keyword,call_back=function () {},default_drug_id=null){
-        let skip = 0;
-        let key_data = $rootScope[default_options.key_name];
-        let skip_data = key_data.skip;
-        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
-        if (keyword_index !== -1){
-            skip = skip_data[keyword_index].amount;
-        }
-
-        let other = {
-            data:{}
-        };
-        if (default_drug_id){
-            other.data.drug_ids = default_drug_id;
-        }
-        Models.request_sender($http,"get","estimate_drugs",function (response) {
-            if (response.find_data !== undefined){
-                let key_data = $rootScope[default_options.key_name];
-                let skip_data = key_data.skip;
-                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
-                if (keyword_index !== -1){
-                    skip_data[keyword_index].amount += response.limit;
-                }
-                else{
-                    skip_data.push({keyword:keyword,amount:response.limit});
-                }
-
-                key_data.items = key_data.items.concat(response.find_data);
-
-                for (let item of response.find_data){
-                    item.label = item.name;
-                    item.value = item.drug_id;
-                    that.addOption(item);
-                }
-                call_back();
-
-            }
-        },["'"+keyword+"'",skip],other);
-    }
-
-    Models.custom_selectize(default_options.element,{
-        create: function(input) {
-            let last_update = {};
-            let filed_names = [
-                "strength","drug_type","frequency","serving","serving_type","note"
-            ];
-            for (let key of filed_names){
-                last_update[key] = "";
-            }
-            return {
-                value: 'new',
-                label: input,
-                name: input,
-                drug_type: "",
-                genetic_name: "",
-                strengths:[],
-                drug_id:"",
-                drug_types:[],
-                last_update:last_update,
-
-
-            }
-        },
-        onChange:function(value){
-            default_options.onChange(value,this);
-        },
-        onInitialize:function () {
-            let that = this;
-            let default_value = $(that.$input).attr("data-default-value");
-            let items  = $rootScope[default_options.key_name];
-            if (!items.length){
-                if (default_value !== undefined){
-                    search(that,"",function () {
-                        that.setValue(default_value);
-                    },default_value);
-                }
-                else{
-                    search(that,"");
-                }
-
-            }
-            else{
-                for (let item of items){
-                    item.label = item.name;
-                    item.value = item.drug_id;
-                    that.addOption(item);
-                    if (item.drug_id === default_value){
-                        that.setValue(item.drug_id);
-
-                    }
-                }
-            }
-
-            $(that.$wrapper).on("keyup","input",function (e) {
-                let keyCode = e.keyCode || e.which;
-                if ($(this).val() !== ''){
-                    if (e.altKey && e.ctrlKey && keyCode === 78) {
-                        e.preventDefault();
-                        search(that,$(this).val());
-                        // Ctrl+Alt+n pressed
-                        return false;
-                    }
-                }
-
-            });
-        },
-        onType:function (value) {
-            let that = this;
-            if (!that.currentResults.total){
-                search(that,value);
-            }
-
-        },
-        render: {
-            option: function(data, escape) {
-                return  '<div class="option">' +
-                    '' + escape(data.label) +
-                    '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.genetic_name) + ''+'</span>' +
-                    '</div>';
-            },
-            item: function(data, escape) {
-                return '<div class="item">' +
-                    '' + escape(data.label) +
-                    '<span class="uk-display-block uk-text-small uk-text-muted ">' + escape(data.genetic_name) + ''+'</span>' +
-                    '</div>';
-            }
-        },
-    });
-};
 Models.controller_finder = function ($http,$rootScope,options = {}) {
     let default_options = {
         key_name:null,
         parent_ids:[],
         element:".controller-finder",
         controller_type:null,
+        designation:null,
         onChange:function () {
 
         }
@@ -10649,6 +10307,10 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         if (default_controller_id){
             other.data.controller_ids = default_controller_id;
         }
+        if (default_options.designation){
+            other.data.designation = default_options.designation;
+        }
+
 
         Models.request_sender($http,"get","estimate_controllers",function (response) {
             if (response.find_data !== undefined){
@@ -10691,7 +10353,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         onInitialize:function () {
             let that = this;
             let default_value = $(that.$input).attr("data-default-value");
-            let items  = $rootScope[default_options.key_name];
+            let items  = $rootScope[default_options.key_name].items;
             if (!items.length){
                 if (default_value !== undefined){
                     search(that,"",function () {
@@ -10769,6 +10431,289 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
                 template += '</div>';
                 return template;
             }
+        },
+    });
+};
+
+Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:"document_customer",
+        element:".customer-finder",
+        user_type:"customer",
+        create:false,
+        onChange:function () {
+
+        },
+        onInitialize:function () {
+
+        }
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:[]
+        };
+    }
+
+    function search(that,keyword,call_back=function () {},default_user_id=null){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+        let other = {
+            data:{}
+        };
+        if (default_user_id){
+            other.data.user_ids = default_user_id;
+        }
+
+        Models.request_sender($http,"get","estimate_customer_vendors",function (response) {
+            if (response.find_data !== undefined){
+                let key_data = $rootScope[default_options.key_name];
+                let skip_data = key_data.skip;
+                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                if (keyword_index !== -1){
+                    skip_data[keyword_index].amount += response.find_data.length;
+                }
+                else{
+                    skip_data.push({keyword:keyword,amount:response.find_data.length});
+                }
+
+                key_data.items = key_data.items.concat(response.find_data);
+
+                for (let item of response.find_data){
+                    item.label = item.name;
+                    item.value = item.user_id;
+                    that.addOption(item);
+                }
+                call_back();
+
+            }
+        },["'"+keyword+"'",skip,"'"+default_options.user_type+"'"],other);
+    }
+
+    let create = false;
+    if (default_options.create){
+        create = function(input) {
+            return {
+                value: input,
+                label: input,
+                company_name: input,
+                mobile: "",
+            }
+        }
+    }
+    Models.custom_selectize(default_options.element,{
+        create: create,
+        onChange:function(value){
+            default_options.onChange(value,this);
+            Models.selectize_height_reinitialized(this);
+        },
+        onInitialize:function () {
+            let that = this;
+            let default_value = $(that.$input).attr("data-default-value");
+            let items  = $rootScope[default_options.key_name].items;
+            if (!items.length){
+                if (default_value !== undefined){
+                    search(that,"",function () {
+                        that.setValue(default_value);
+                    },default_value);
+                }
+                else{
+                    search(that,"");
+                }
+
+            }
+            else{
+                for (let item of items){
+                    item.label = item.name;
+                    item.value = item.user_id;
+                    that.addOption(item);
+                    if (item.user_id === default_value){
+                        that.setValue(item.user_id);
+
+                    }
+                }
+            }
+
+            $(that.$wrapper).on("keyup","input",function (e) {
+                let keyCode = e.keyCode || e.which;
+                if ($(this).val() !== ''){
+                    if (e.altKey && e.ctrlKey && keyCode === 78) {
+                        e.preventDefault();
+                        search(that,$(this).val());
+                        // Ctrl+Alt+n pressed
+                        return false;
+                    }
+                }
+
+            });
+            default_options.onInitialize(that,default_options);
+        },
+        onType:function (value) {
+            let that = this;
+            if (!that.currentResults.total){
+                search(that,value);
+            }
+
+        },
+        render: {
+            option: function(data, escape) {
+                let template = '<div class="option">';
+
+                if (default_options.user_type === "vendor"){
+                    template += escape(data.company_name);
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.mobile) ;
+
+                    template += '</span>';
+                }
+                else{
+                    template += escape(data.label);
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.mobile) + ''+'</span>';
+                }
+                template += '</div>';
+                return template;
+
+            },
+            item: function(data, escape) {
+                let template = '<div class="item">';
+                if (default_options.user_type === "vendor"){
+                    template += escape(data.company_name);
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.mobile) ;
+
+                    template += '</span>';
+                }
+                else{
+                    template += escape(data.label);
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.mobile) + ''+'</span>';
+                }
+                template += '</div>';
+                return template;
+            }
+        },
+    });
+};
+Models.tag_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:this.type+"_tag",
+        element:".tag-finder",
+        type:null,
+        onChange:function () {
+
+        }
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:[]
+        };
+    }
+
+    function search(that,keyword,call_back=function () {},default_tag_id=null){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+        let other = {
+            data:{}
+        };
+        if (default_tag_id){
+            other.data.tag_ids = default_tag_id;
+        }
+
+        Models.request_sender($http,"get","estimate_tags",function (response) {
+            if (response.find_data !== undefined){
+                let key_data = $rootScope[default_options.key_name];
+                let skip_data = key_data.skip;
+                let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                if (keyword_index !== -1){
+                    skip_data[keyword_index].amount += response.find_data.length;
+                }
+                else{
+                    skip_data.push({keyword:keyword,amount:response.find_data.length});
+                }
+
+                key_data.items = key_data.items.concat(response.find_data);
+
+                for (let item of response.find_data){
+                    item.label = item.tag;
+                    item.value = item.id;
+                    that.addOption(item);
+                }
+                call_back();
+
+            }
+        },["'"+keyword+"'",skip,"'"+default_options.type+"'"],other);
+    }
+
+    Models.custom_selectize(default_options.element,{
+        create: function(input) {
+            return {
+                value: 'new',
+                label: input,
+                name: input,
+            }
+        },
+        onChange:function(value){
+            default_options.onChange(value,this);
+            Models.selectize_height_reinitialized(this);
+        },
+        onInitialize:function () {
+            let that = this;
+            let default_value = $(that.$input).attr("data-default-value");
+            let items  = $rootScope[default_options.key_name].items;
+            if (!items.length){
+                if (default_value !== undefined){
+                    search(that,"",function () {
+                        that.setValue(default_value);
+                    },default_value);
+                }
+                else{
+                    search(that,"");
+                }
+
+            }
+            else{
+                for (let item of items){
+                    item.label = item.name;
+                    item.value = item.user_id;
+                    that.addOption(item);
+                    if (item.user_id === default_value){
+                        that.setValue(item.user_id);
+
+                    }
+                }
+            }
+
+            $(that.$wrapper).on("keyup","input",function (e) {
+                let keyCode = e.keyCode || e.which;
+                if ($(this).val() !== ''){
+                    if (e.altKey && e.ctrlKey && keyCode === 78) {
+                        e.preventDefault();
+                        search(that,$(this).val());
+                        // Ctrl+Alt+n pressed
+                        return false;
+                    }
+                }
+
+            });
+        },
+        onType:function (value) {
+            let that = this;
+            if (!that.currentResults.total){
+                search(that,value);
+            }
+
         },
     });
 };

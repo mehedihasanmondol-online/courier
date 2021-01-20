@@ -46,7 +46,7 @@
     $browser_name = $common->getBrowser()['name'];
     $compress = 1;
     $local_servers = array(
-        "niramoy-rx.com",
+        "pd-courier.com",
         "localhost",
     );
 //    if (strlen($common->index_number_in_list($local_servers,$server_name)) and $browser_name == "Mozilla Firefox"){

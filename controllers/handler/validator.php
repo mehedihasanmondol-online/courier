@@ -499,11 +499,11 @@
             $rules = [
                 'name'                  => 'required',
                 'member_id'             => 'required',
-                'birth_date'          => 'required',
-                'gender'          => 'required',
-//                'address_line_1'        => 'required',
+//                'birth_date'          => 'required',
+//                'gender'          => 'required',
+                'address_line_1'        => 'required',
                 'mobile'                => 'required|integer',
-                'age'                => 'integer|positive_number',
+//                'age'                => 'integer|positive_number',
             ];
 
             $_REQUEST['member_id'] = isset($_REQUEST['member_id']) ? $_REQUEST['member_id'] : "";
@@ -516,6 +516,7 @@
             $_REQUEST['alternate_name'] = isset($_REQUEST['alternate_name']) ? $_REQUEST['alternate_name'] : "";
             $_REQUEST['birth_date'] = isset($_REQUEST['birth_date']) ? $_REQUEST['birth_date'] : "";
             $_REQUEST['age'] = isset($_REQUEST['age']) ? $_REQUEST['age'] : "";
+            $_REQUEST['gender'] = isset($_REQUEST['gender']) ? $_REQUEST['gender'] : "";
 
 
             if (isset($_REQUEST['from_pos']) or isset($_REQUEST['from_sync'])){
@@ -1448,16 +1449,14 @@
                 'receiver_id' => 'required',
                 'type_option' => 'required',
                 'document_type' => 'required',
-                'due_day' => 'integer|positive_number',
-                'discount' => 'numeric|positive_number',
-                'transport_cost' => 'numeric|positive_number',
-                'labor_cost' => 'numeric|positive_number',
-                'courier_id' => 'required',
                 'area' => 'required',
                 'shipping_address' => 'required',
-                'bank_id' => 'required',
-                'payment_mode' => 'required',
-                'bank_type' => 'required',
+                'name' => 'array',
+                'name.*' => 'required',
+                'quantity' => 'array',
+                'quantity.*' => 'required',
+                'rate' => 'array',
+                'rate.*' => 'required',
             ];
             $messages = [
                 'worker_id' => 'Staff required',
@@ -1467,30 +1466,17 @@
                 $return_object['messages'] = $validation->messages;
             }
             else{
-                $due_day = 0;
-                if ($_REQUEST['due_day']){
-                    $due_day = $_REQUEST['due_day'];
-                }
-                $memo_number = "";
-                if (isset($_REQUEST['memo_number'])){
-                    $memo_number = $_REQUEST['memo_number'];
-                }
 
                 $data = array(
                     "issue_date" => $_REQUEST['issue_date'],
-                    "due_day" => $due_day,
-                    "due_date" => $this->common->due_date($_REQUEST['issue_date'],$due_day),
                     "receiver_id" => $_REQUEST['receiver_id'],
-                    "discount" => $_REQUEST['discount'],
-                    "discount_type" => $_REQUEST['discount_type'],
+                    "sender_id" => isset($_REQUEST['sender_id']) ? $_REQUEST['sender_id'] : "",
                     "type_option" => $_REQUEST['type_option'],
                     "document_type" => $_REQUEST['document_type'],
                     "note" => $_REQUEST['note'],
-                    "memo_number" => $memo_number,
-                    "sales_coordinator" => "",
+                    "memo_number" => isset($_REQUEST['memo_number']) ? $_REQUEST['memo_number'] : "",
+                    "coordinator" => isset($_REQUEST['coordinator']) ? $_REQUEST['coordinator'] : "",
                 );
-                $notify_date = $this->common->next_time(1,0,0,"Y-m-d",$data['due_date']." "."00:00:00");
-                $data['notify_date'] = $notify_date;
                 $return_object['data'] = $data;
             }
             if (!$this->common->error_in_object($return_object)){
@@ -4837,15 +4823,9 @@
                 'document_type' => 'required',
                 'type_option' => 'required',
                 'document_row_id' => 'required',
-                'labor_cost' => 'required|numeric|positive_number',
-                'transport_cost' => 'required|numeric|positive_number',
             ];
             if (isset($_REQUEST['type_option'])){
                 $type_option = $_REQUEST['type_option'];
-                if ($type_option == "cash_sale"){
-                    unset($rules['labor_cost']);
-                    unset($rules['transport_cost']);
-                }
             }
 
             $validation = $this->validate($rules);
@@ -4866,8 +4846,7 @@
                 $data = array(
                     ':document_row_id' => $_REQUEST['document_row_id'],
                     ':memo_number' => $_REQUEST['memo_number'],
-                    ':labor_cost' => isset($_REQUEST['labor_cost']) ? $_REQUEST['labor_cost'] : 0,
-                    ':transport_cost' => isset($_REQUEST['transport_cost']) ? $_REQUEST['transport_cost'] : 0,
+                    ':coordinator' => $_REQUEST['coordinator'],
                     ':note' => $note,
                 );
 

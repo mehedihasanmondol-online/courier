@@ -2433,10 +2433,10 @@
             }
             $common = $this;
             $date_time = $common->custom_time();
-            if (isset($_REQUEST['issue_date'])){
-                $time = $common->text_date_time("H:i:s",$date_time);
-                $date_time = $common->text_date_time("Y-m-d H:i:s",$_REQUEST['issue_date']." ".$time);
-            }
+//            if (isset($_REQUEST['issue_date'])){
+//                $time = $common->text_date_time("H:i:s",$date_time);
+//                $date_time = $common->text_date_time("Y-m-d H:i:s",$_REQUEST['issue_date']." ".$time);
+//            }
 
             /// check the type is exist
             $document_info = $this->initial_data->document_types($type);

@@ -45,40 +45,25 @@
                                     </h3>
                                     <div class="uk-grid" data-uk-grid-margin>
                                         <div class="uk-width-medium-1-2">
-                                            <label for="company">Name</label>
+                                            <label for="company" ng-if="user_type == 'customer'">Name</label>
+                                            <label for="company" ng-if="user_type == 'vendor'">Company name</label>
                                             <input class="md-input" type="text" name="name" id="company" required ng-model="name" >
                                         </div>
-                                        <div class="uk-width-medium-1-2">
-                                            <label for="birth_date">Age</label>
-                                            <input class="md-input" type="text" name="birth_date" id="birth_date" required>
-                                        </div>
-                                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Gender">
-                                            <select name="gender" class="gender-selectize" required>
-                                                <option value="">Gender</option>
-                                            </select>
-                                        </div>
-                                        
 
                                         <div class="uk-width-medium-1-2">
                                             <label>Address</label>
                                             <input class="md-input" name="address_line_1" >
                                         </div>
-                                        <div class="uk-width-medium-1-2">
-                                            <label for="user_name">Contact person</label>
-                                            <input class="md-input" id="user_name" type="text" name="contact_person"  >
-                                        </div>
+                                        
                                         <div class="uk-width-medium-1-2">
                                             <label for="mobile">Mobile</label>
                                             <input class="md-input" type="tel" name="mobile" required id="mobile" >
                                         </div>
                                         <div class="uk-width-medium-1-2">
-                                            <label>2nd contact</label>
-                                            <input class="md-input" type="tel" name="second_contact" >
+                                            <label for="email">Email</label>
+                                            <input class="md-input" type="tel" name="email" required id="email" >
                                         </div>
-
-
                                         <input type="hidden" name="business_category" >
-                                        <input type="hidden" name="email" >
                                         <input type="hidden" name="location" >
                                         <input type="hidden" name="english_address" >
                                         <input type="hidden" name="company_name" >

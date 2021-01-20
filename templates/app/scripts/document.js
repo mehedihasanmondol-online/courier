@@ -97,10 +97,11 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         undelivered_cancel:0,
                         customer_order:0,
                         prescription:0,
+                        courier:0,
                     };
                     $scope.document_add_permission = 0;
                     if (logged_user_type === "system_designer"){
-                        $scope.default_document_sub_type = "cash_sale";
+                        $scope.default_document_sub_type = "courier";
                         if ($scope.doc_type === "bill"){
                             $scope.default_document_sub_type = "cash_bill";
                         }
@@ -809,53 +810,15 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                         if ($scope.document_sub_type){
                             /// add cash sale invoice
-                            if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill"){
-                                let logged_user_type = Models.logged_user_type($rootScope);
-                                let worker_id = null;
-                                /// check then new customer / vendor data saved
-                                let user_selectize = $(".user-selector").get(0).selectize;
-                                let selected_value = user_selectize.getValue();
-                                if (selected_value !== ""){
-                                    let user_options = Models.get_list_from_selectize(user_selectize);
-                                    let user_filter_keys = {
-                                        value: selected_value
-                                    };
-                                    let filter_user = Models.filter_in_array(user_options,user_filter_keys);
-                                    if (filter_user){
-                                        let user_label = filter_user.label;
-                                        if (user_label === selected_value){
-                                            Models.notify("Save new user data first");
-                                            return ;
-                                        }
-                                    }
-                                }
-
-                                let discount_type = "flat";
-                                if ($(".discount-type").length){
-                                    let discount_attr = $(".discount-type button.uk-active").attr('data-type');
-                                    if (discount_attr === "percent"){
-                                        discount_type = "percent";
-                                    }
-                                }
-
-
+                            if ($scope.document_sub_type === "courier"){
                                 let other = {
                                     form_name:$(this).closest("form"),
                                     data:{
                                         type_option:$scope.document_sub_type,
-                                        discount_type:discount_type,
                                         document_type:$scope.doc_type
                                     }
                                 };
-                                let special_items_form_data = Models.special_items_form_data($scope);
 
-                                if (!$("[name='discount']").length){
-                                    other.data.discount = 0;
-                                }
-
-                                if (special_items_form_data.length){
-                                    other.data_list = special_items_form_data;
-                                }
                                 $scope.rootScope = $rootScope;
                                 if (!document_save_process) {
                                     document_save_process = 1;
@@ -872,64 +835,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 else{
                                                     $("#document_add").click();
                                                 }
-
                                             });
-                                            if ($scope.document_sub_type === "cash_bill"){
-                                                /// update stock by last stock updates from response data
-                                                let items = $rootScope.document_save_items;
-                                                let stock_updates = data.stock_updates;
-                                                if (stock_updates === undefined){
-                                                    Models.notify("Stock updates data undefined");
-                                                }
-                                                if (items !== undefined){
-                                                    if (stock_updates !== undefined){
-                                                        for (let stock of stock_updates){
-                                                            let item_id = stock.item_id;
-                                                            let update_amount = stock.stock;
-                                                            let item_index = Models.find_index(items,"item_id",item_id);
-                                                            if (item_index !== -1){
-                                                                let item_info = items[item_index];
-                                                                if (Number(update_amount)){
-                                                                    items[item_index].stock = update_amount;
-                                                                }
-                                                                else{
-                                                                    items.splice(item_index,1);
-                                                                }
-                                                            }
-                                                            else{
-                                                                Models.notify("Item  not found of ");
-                                                            }
-                                                        }
-                                                    }
-
-
-                                                }
-                                            }
-
-                                            if (Models.connection){
-                                                // update user wise data
-                                                let user_wise_data = data.user_wise_data;
-                                                if (user_wise_data !== undefined){
-                                                    let receiver_id = data.receiver_id;
-                                                    if (receiver_id !== undefined){
-                                                        Models.update_user_wise_data($rootScope,receiver_id,user_wise_data,function () {
-                                                            Models.get_document_save_users($scope.root,function (users) {
-                                                                // console.log(users);
-                                                            })
-                                                        })
-                                                    }
-                                                    else{
-                                                        Models.notify("Receiver id undefined");
-                                                    }
-
-                                                }
-                                                else{
-                                                    Models.notify("User wise data undefined");
-                                                }
-                                            }
-
-                                            Models.insert_invoice_bill_data_by_response_in_offline(data,$rootScope);
-
                                         }
                                         // console.log(data);
 
@@ -1354,7 +1260,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 },[],other);
                             }
                             /// edit cash sale invoice
-                            else if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill"){
+                            else if ($scope.document_sub_type === "courier"){
                                 let document_info = $("#document_edit_form").data();
                                 let other = {
                                     form_name:$(this).closest("form"),
@@ -2173,86 +2079,6 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         })
                     });
 
-                    $("#page_content").on("click",".user-save",function (e) {
-                        let user_type = "customer";
-                        if ($scope.doc_type === "bill"){
-                            user_type = "vendor";
-                        }
-                        e.stopImmediatePropagation();
-                        let user_form = $(".new-user-form");
-                        let name_field = user_form.find("[name='name']");
-                        let mobile_field = user_form.find("[name='mobile']");
-                        let address_line_1_field = user_form.find("[name='address_line_1']");
-                        let birth_date_field = user_form.find("[name='birth_date']");
-                        let gender_field = user_form.find("[name='gender']");
-                        let name = name_field.val();
-                        let mobile = mobile_field.val();
-                        let address_line_1 = address_line_1_field.val();
-                        let birth_date = birth_date_field.val();
-                        let gender = gender_field.val();
-                        let other = {
-                            data:{
-                                name:name,
-                                gender:gender,
-                                birth_date:birth_date,
-                                mobile:mobile,
-                                address_line_1:address_line_1,
-                                active:1,
-                                from_document:1
-                            }
-                        };
-                        $scope.rootScope = $rootScope;
-                        Models.request_sender($http,"post","add_customer_vendor",function (data) {
-                            if (data.status){
-                                Models.request_sender($http,"get","customer_vendor_info",function (data) {
-                                    if (data.user_id !== undefined) {
-                                        let user_selectize = $(".user-selector").get(0).selectize;
-                                        let user_name = data.company_name;
-                                        data.label = user_name;
-                                        data.value = data.user_id;
-                                        user_selectize.removeOption(user_name);
-                                        user_selectize.addOption(data);
-                                        user_selectize.setValue(data.user_id,"silent");
-                                        name_field.val("");
-                                        mobile_field.val("");
-                                        address_line_1_field.val("");
-                                        birth_date_field.val("");
-                                        user_form.addClass("uk-hidden");
-
-                                        let template = $(".user-template").html();
-                                        let compile = Handlebars.compile(template)(data);
-                                        $(".user-info").html(compile);
-                                        Models.scroll_by_document_service(".prescription-blocks");
-                                        let first_complain = $(".complain-item:nth-of-type(1)");
-                                        first_complain.find("[name='complain[]']").eq(0).focus();
-                                        $(".age").text(data.age);
-                                        $(".gender").text(data.gender);
-                                    }
-                                    else{
-                                        Models.notify("user info not found");
-                                    }
-                                },["'"+data.member_id+"'",true]);
-                            }
-
-                            // console.log(data);
-                        },["'"+user_type+"'"],other,$scope);
-                    });
-                    $("#page_content").on("click",".user-cancel",function () {
-                        let user_form = $(".new-user-form");
-                        let user_selectize = $(".user-selector").get(0).selectize;
-                        let options = Models.get_list_from_selectize(user_selectize);
-                        user_selectize.setValue("","silent");
-                        $(".user-info").html("");
-                        for (let item of options){
-                            let user_id = item.user_id;
-                            let value = item.value;
-                            if (user_id === undefined){
-                                user_selectize.removeOption(value);
-                            }
-                        }
-
-                        user_form.addClass("uk-hidden");
-                    });
                     $("#page_content").on("click",".mail-sender",function (e) {
                         let ckeditor;
                         let element = $(e.target);

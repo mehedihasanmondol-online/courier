@@ -649,19 +649,19 @@
             $common->aasort($list,"menu_name");
 
             $top_menus = array(
-//                array(
-//                    "id" => 95,
-//                    "menu_name" => "Sales",
-//                    "parent_id" => 0,
-//                    "link" => "",
-//                    "icon" => "<i class='material-icons'>library_books</i>",
-//                    "active" => 1,
-//                    "menu_type" => "multiple",
-//                    "admin" => 1,
-//                    "seller" => 1,
-//                    "worker" => 1,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 95,
+                    "menu_name" => "Invoice",
+                    "parent_id" => 0,
+                    "link" => "#",
+                    "icon" => "<i class='material-icons'>library_books</i>",
+                    "active" => 1,
+                    "menu_type" => "multiple",
+                    "admin" => 1,
+                    "seller" => 1,
+                    "worker" => 1,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 146,
 //                    "menu_name" => "Requests",
@@ -689,19 +689,19 @@
 //                    "system_designer" => 1
 //                ),
 //
-//                array(
-//                    "id" => 96,
-//                    "menu_name" => "Sales invoice",
-//                    "parent_id" => 95,
-//                    "link" => "invoice/cash_sale",
-//                    "icon" => "<i class='material-icons'>add_to_queue</i>",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 1,
-//                    "worker" => 1,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 96,
+                    "menu_name" => "Courier",
+                    "parent_id" => 95,
+                    "link" => "invoice/courier",
+                    "icon" => "<i class='material-icons'>add_to_queue</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 1,
+                    "worker" => 1,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 97,
 //                    "menu_name" => "Delivery challan",
@@ -919,49 +919,49 @@
 //                    "worker" => 1,
 //                    "system_designer" => 0
 //                ),
-                array(
-                    "id" => 150,
-                    "menu_name" => "Doctors",
-                    "parent_id" => 0,
-                    "link" => "doctors",
-                    "icon" => "<i class='material-icons'>perm_contact_calendar</i>",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 0,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 0,
-                    "customer_controller" => 1,
-                ),
+//                array(
+//                    "id" => 150,
+//                    "menu_name" => "Doctors",
+//                    "parent_id" => 0,
+//                    "link" => "doctors",
+//                    "icon" => "<i class='material-icons'>perm_contact_calendar</i>",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 0,
+//                    "customer_controller" => 1,
+//                ),
 
-                array(
-                    "id" => 148,
-                    "menu_name" => "Rx",
-                    "parent_id" => 0,
-                    "link" => "service/prescription",
-                    "icon" => "<i class='material-icons'>local_pharmacy</i>",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 1,
-                    "customer_controller" => 1,
-                    "system_designer" => 1
-                ),
-                array(
-                    "id" => 149,
-                    "menu_name" => "Appointments",
-                    "parent_id" => 0,
-                    "link" => "appointments",
-                    "icon" => "<i class='material-icons'>event_note</i>",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 0,
-                    "seller" => 1,
-                    "worker" => 0,
-                    "system_designer" => 0,
-                    "customer_controller" => 1,
-                ),
+//                array(
+//                    "id" => 148,
+//                    "menu_name" => "Rx",
+//                    "parent_id" => 0,
+//                    "link" => "service/prescription",
+//                    "icon" => "<i class='material-icons'>local_pharmacy</i>",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 1,
+//                    "seller" => 1,
+//                    "worker" => 1,
+//                    "customer_controller" => 1,
+//                    "system_designer" => 1
+//                ),
+//                array(
+//                    "id" => 149,
+//                    "menu_name" => "Appointments",
+//                    "parent_id" => 0,
+//                    "link" => "appointments",
+//                    "icon" => "<i class='material-icons'>event_note</i>",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 1,
+//                    "worker" => 0,
+//                    "system_designer" => 0,
+//                    "customer_controller" => 1,
+//                ),
 
                 array(
                     "id" => 100,
@@ -991,7 +991,7 @@
                 ),
                 array(
                     "id" => 36,
-                    "menu_name" => "Chamber",
+                    "menu_name" => "Branches",
                     "parent_id" => 100,
                     "link" => "branches",
                     "icon" => "",
@@ -1017,7 +1017,7 @@
 //                ),
                 array(
                     "id" => 38,
-                    "menu_name" => "Patient",
+                    "menu_name" => "Customers",
                     "parent_id" => 100,
                     "link" => "customers",
                     "icon" => "",
@@ -1028,35 +1028,35 @@
                     "worker" => 1,
                     "system_designer" => 1
                 ),
-                array(
-                    "id" => 147,
-                    "menu_name" => "Drug",
-                    "parent_id" => 100,
-                    "link" => "drugs",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
-
-
-
 //                array(
-//                    "id" => 23,
-//                    "menu_name" => "Vendor",
+//                    "id" => 147,
+//                    "menu_name" => "Drug",
 //                    "parent_id" => 100,
-//                    "link" => "vendors",
+//                    "link" => "drugs",
 //                    "icon" => "",
 //                    "active" => 1,
 //                    "menu_type" => "single",
 //                    "admin" => 1,
 //                    "seller" => 1,
-//                    "worker" => 1,
+//                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
+
+
+
+                array(
+                    "id" => 23,
+                    "menu_name" => "Vendor",
+                    "parent_id" => 100,
+                    "link" => "vendors",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 1,
+                    "worker" => 1,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 13,
 //                    "menu_name" => "Item",
@@ -1083,32 +1083,32 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-//                array(
-//                    "id" => 140,
-//                    "menu_name" => "Courier",
-//                    "parent_id" => 100,
-//                    "link" => "couriers",
-//                    "icon" => "",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
-//                array(
-//                    "id" => 141,
-//                    "menu_name" => "Courier pricing rule",
-//                    "parent_id" => 100,
-//                    "link" => "courier-pricing-rules",
-//                    "icon" => "",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 140,
+                    "menu_name" => "Courier",
+                    "parent_id" => 100,
+                    "link" => "couriers",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+                array(
+                    "id" => 141,
+                    "menu_name" => "Courier pricing rule",
+                    "parent_id" => 100,
+                    "link" => "courier-pricing-rules",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
                 array(
                     "id" => 142,
                     "menu_name" => "Product sections",
@@ -1576,6 +1576,11 @@
                             "name" => "Sales invoice",
                             "label" => "cash_sale"
                         ),
+                        array(
+                            "name" => "Invoice",
+                            "label" => "courier"
+                        ),
+
                         array(
                             "name" => "Cash memo",
                             "label" => "cash_memo"
@@ -2052,6 +2057,11 @@
                             "name" => "CS item",
                             "label" => "cs_item"
                         ),
+                        array(
+                            "name" => "Courier item",
+                            "label" => "courier_item"
+                        ),
+
                         array(
                             "name" => "CS cash back",
                             "label" => "cs_cash_back"
