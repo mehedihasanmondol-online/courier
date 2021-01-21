@@ -399,6 +399,42 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
 
                     ];
                 }
+                else if (page_name === "invoice-status-change"){
+                    $scope.query_data = {
+                        invoice_status:true
+                    };
+                    $scope.page_title = "Current status";
+                    $scope.collection_name = "invoice_bills";
+                    $scope.columnDefs = [
+                        // {
+                        //     targets:-1,
+                        //     render:function (data) {
+                        //         let html = $(".raw-item-action").html();
+                        //         let template = Handlebars.compile(html)(data);
+                        //         return template;
+                        //     },
+                        //     orderable:false
+                        // }
+                    ];
+                    $scope.table_columns_format = [
+                        {
+                            label:"invoice_id",
+                            name:"Invoice id"
+                        },
+                        {
+                            label:"status",
+                            name:"Status"
+                        },
+
+                        {
+                            label:"time",
+                            name:"Time"
+                        },
+
+
+                    ];
+                }
+
 
 
                 else if (page_name === "bank-reconciliations"){

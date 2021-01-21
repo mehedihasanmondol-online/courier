@@ -135,7 +135,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     }
                     let url_document_sub_type = $routeParams.document_sub_type;
                     if (url_document_sub_type !== undefined){
-                        if (logged_user_type !== "system_designer"){
+                        if (logged_user_type !== "system_designer" && logged_user_type !== "vendor_controller"){
 
                             if (Models.menu_permission($scope.doc_type+"/"+url_document_sub_type,$rootScope)){
                                 $scope.default_document_sub_type = url_document_sub_type;
@@ -199,6 +199,9 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         if (index === -1){
                             let permission = Models.permission_of_part(document_sub_type+"_add",$rootScope);
 
+                            if (logged_user_type === "vendor_controller"){
+                                permission = 1;
+                            }
                             if (permission){
                                 $scope.document_add_permission = 1;
                             }

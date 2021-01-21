@@ -22,9 +22,6 @@
             $logged_user_id = "";
 
             $all_info = array();
-            // table schema for pwa
-//            $table_schema = $this->common->db_tables_schema();
-//            $all_info['tables_schema'] = $table_schema;
             // id types
             $software_info = $this->software_info(false,false,
                 $this->settings_need_false_keys(array(
@@ -63,6 +60,7 @@
             $all_info['id_types'] = $id_types;
             $all_info['id_type_option'] = $this->common->id_type_option();
             $all_info['member_id_prefix'] = $this->common->member_id_prefix();
+            $all_info['invoice_status'] = $this->initial_data->invoice_status("",true);
             /// for sub domain
             $referral_token = "";
             if (isset($_SESSION['referral_token'])){
@@ -115,7 +113,7 @@
             );
             if ($logged_user_id){
                 $user_id_type = $this->common->id_type_name($logged_user_id);
-                if ($user_id_type != "system_designer"){
+                if ($user_id_type != "system_designer" and $user_id_type != "vendor_controller" ){
                     if ($software_info['multiple_branch']){
 
                         $sql = "inner join accesses on accesses.value = branches.branch_id 
@@ -277,7 +275,7 @@
                     $user_info['territory_names'] = join(", ",$territory_names);
                     $user_info['territories'] = $territories;
                 }
-                elseif($user_id_type_name == "customer_controller"){
+                elseif($user_id_type_name == "customer_controller" || $user_id_type_name == "vendor_controller"){
                     $customer_info = $this->common->retriever("customer_vendors","member_id,user_id","where controller_id = :user_id",array(
                         ":user_id" => $user_id
                     ));
@@ -368,6 +366,25 @@
             $user = $this->common->retriever("controllers",$columns,$sql,$sql_data);
             return $user;
         }
+
+        function invoice_last_status($keyword){
+            $sql = "inner join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
+            left join documents on documents.id = invoice_bills.document_row_id 
+            where documents.member_id = :keyword and invoice_bills.active = :active and documents.active != :delete 
+            order by invoice_status.id desc";
+            $sql_data = array(
+                ":keyword" => $keyword,
+                ":delete" => 2,
+                ":active" => 1,
+            );
+            $columns = "invoice_status.status as invoice_status,invoice_status.document_row_id";
+            $result = $this->common->retriever("invoice_status",$columns,$sql,$sql_data);
+            if (!$result){
+                $result = array();
+            }
+            return $result;
+        }
+
         function get_appointment_frequencies(){
             $return_object = array(
                 "status" => 1,
@@ -1208,6 +1225,21 @@
                                         $search_table = "branches";
                                         $search_column = "address";
                                     }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "invoice_id"){
+                                        $search_table = "documents";
+                                        $search_column = "member_id";
+                                    }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "status"){
+                                        $search_table = "invoice_status";
+                                        $search_column = "status";
+                                    }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "time"){
+                                        $search_table = "invoice_status";
+                                        $search_column = "time";
+                                    }
+
+
+
 
 
 
@@ -1350,6 +1382,9 @@
                             $sql_data[':doctor_id'] = $common->logged_user_id();
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
+                        elseif (isset($get_query_data['invoice_status'])){
+                            $sql .= " and invoice_status.id is not null group by invoice_status.document_row_id having invoice_status.time = max(invoice_status.time) ";
+                        }
 
 
 
@@ -1469,6 +1504,18 @@
                                     elseif ( $table_name == "appointments" and $column_name == "chamber_address"){
                                         $dir_table = "branches";
                                         $dir_column = "address_line_1";
+                                    }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "invoice_id"){
+                                        $dir_table = "documents";
+                                        $dir_column = "member_id";
+                                    }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "status"){
+                                        $dir_table = "invoice_status";
+                                        $dir_column = "status";
+                                    }
+                                    elseif ( $table_name == "invoice_bills" and $column_name == "time"){
+                                        $dir_table = "invoice_status";
+                                        $dir_column = "time";
                                     }
 
                                     $order_switch = true;
@@ -1706,6 +1753,14 @@
                             $table_name_with_join .= " left join branches on branches.branch_id = store_withdrawals.branch_id ";
                             $columns = "store_withdrawals.*,branches.name as sender_name,branches.logo as sender_image";
                         }
+                        elseif ($table_name == "invoice_bills"){
+                            $table_name_with_join .= " left join documents on documents.id = invoice_bills.document_row_id 
+                            left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id 
+                            
+                            ";
+                            $columns = "invoice_status.time,invoice_status.status,documents.member_id as invoice_id,max(invoice_status.time) as max_time ";
+                        }
+
                         elseif ($table_name == "appointments"){
                             $table_name_with_join .= " left join branches on branches.branch_id = appointments.branch_id 
                             left join customer_vendors on customer_vendors.user_id = appointments.receiver_id 
@@ -3518,7 +3573,7 @@
                     $memo = 1;
                 }
                 if ($type_option == "courier"){
-                    $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id ";
+                    $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id and invoice_bills.active = '1' ";
                     $sql .= " left join customer_vendors on  customer_vendors.user_id = invoice_bills.receiver_id ";
                     $sql .= " left join customer_vendors as vendor on  vendor.user_id = invoice_bills.sender_id ";
                     $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  

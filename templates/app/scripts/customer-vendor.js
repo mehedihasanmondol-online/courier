@@ -36,6 +36,7 @@ app.register.controller("customer_vendor",['$scope','$http','$rootScope','servic
             // console.log(data);
             $scope.user = data;
             Models.init_requirement();
+            altair_uikit.reinitialize_grid_margin();
         },["'"+member_id+"'",true]);
     });
 }]);

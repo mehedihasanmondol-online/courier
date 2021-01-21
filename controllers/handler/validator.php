@@ -67,13 +67,13 @@
 //                'second_contact'        => 'integer|min:10',
                 'maximum_device_allow'        => 'integer|positive_number|greater_than:0',
             ];
-            if ($controller_type !== "system_designer" and $controller_type !== "admin" and $controller_type !== "seller" and $controller_type !== "customer_controller"){
+            if ($controller_type !== "system_designer" and $controller_type !== "admin" and $controller_type !== "seller" and $controller_type !== "customer_controller" and $controller_type !== "vendor_controller"){
                 $rules['department'] = "required";
             }
             if ($controller_type == "seller"){
                 $rules['speciality'] = "required";
             }
-            if ($controller_type == "customer_controller"){
+            if ($controller_type == "customer_controller" or $controller_type == "vendor_controller"){
                 unset($rules['email']);
             }
 
@@ -503,7 +503,7 @@
 //                'gender'          => 'required',
                 'address_line_1'        => 'required',
                 'mobile'                => 'required|integer',
-//                'age'                => 'integer|positive_number',
+                'commission'                => 'numeric|positive_number',
             ];
 
             $_REQUEST['member_id'] = isset($_REQUEST['member_id']) ? $_REQUEST['member_id'] : "";
@@ -517,6 +517,7 @@
             $_REQUEST['birth_date'] = isset($_REQUEST['birth_date']) ? $_REQUEST['birth_date'] : "";
             $_REQUEST['age'] = isset($_REQUEST['age']) ? $_REQUEST['age'] : "";
             $_REQUEST['gender'] = isset($_REQUEST['gender']) ? $_REQUEST['gender'] : "";
+            $_REQUEST['commission'] = isset($_REQUEST['commission']) ? $_REQUEST['commission'] : 0;
 
 
             if (isset($_REQUEST['from_pos']) or isset($_REQUEST['from_sync'])){
@@ -609,40 +610,8 @@
                     ":alternate_name" => $_REQUEST['alternate_name'],
                     ":birth_date" => $_REQUEST['birth_date'],
                     ":gender" => $_REQUEST['gender'],
+                    ":commission" => $_REQUEST['commission'],
                 );
-
-//                if ($edit){
-//                    unset($data[":balance"]);
-//                    unset($data[":business_category"]);
-//
-//                    /// check alternate name already exist
-//                    if ($_REQUEST['alternate_name']){
-//                        $name_duplication_sql = "where alternate_name = :alternate_name and user_id != :user_id ";
-//                        $name_duplication_sql_data = array(
-//                            ":alternate_name" => $_REQUEST['alternate_name'],
-//                            ":user_id" => $_REQUEST['user_id'],
-//                        );
-//                        $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
-//                        if ($name_duplication){
-//                            $return_object['messages'][] = "Alternate name already exist";
-//                        }
-//                    }
-//
-//
-//                }
-//                else{
-//                    /// check company name already exist and assign alternate name
-//                    $name_duplication_sql = "where company_name = :company_name";
-//                    $name_duplication_sql_data = array(
-//                        ":company_name" => $_REQUEST['company_name']
-//                    );
-//                    $name_duplication = $this->common->retriever("customer_vendors","name",$name_duplication_sql,$name_duplication_sql_data,true);
-//                    $total_duplicate_name = count($name_duplication);
-//                    if ($total_duplicate_name){
-//                        $next_duplicate_sl = $total_duplicate_name + 1;
-//                        $data[':alternate_name'] = $_REQUEST['company_name']."". $next_duplicate_sl;
-//                    }
-//                }
 
                 $return_object['data'] = $data;
             }
@@ -1449,14 +1418,18 @@
                 'receiver_id' => 'required',
                 'type_option' => 'required',
                 'document_type' => 'required',
+                'payment_type' => 'required',
                 'area' => 'required',
                 'shipping_address' => 'required',
                 'name' => 'array',
                 'name.*' => 'required',
                 'quantity' => 'array',
                 'quantity.*' => 'required',
+                'charge' => 'array',
+                'charge.*' => 'required|positive_number|numeric',
                 'rate' => 'array',
-                'rate.*' => 'required',
+                'rate.*' => 'positive_number|numeric',
+
             ];
             $messages = [
                 'worker_id' => 'Staff required',
@@ -1473,6 +1446,7 @@
                     "sender_id" => isset($_REQUEST['sender_id']) ? $_REQUEST['sender_id'] : "",
                     "type_option" => $_REQUEST['type_option'],
                     "document_type" => $_REQUEST['document_type'],
+                    "payment_type" => $_REQUEST['payment_type'],
                     "note" => $_REQUEST['note'],
                     "memo_number" => isset($_REQUEST['memo_number']) ? $_REQUEST['memo_number'] : "",
                     "coordinator" => isset($_REQUEST['coordinator']) ? $_REQUEST['coordinator'] : "",
@@ -4003,6 +3977,28 @@
 //                'quantity.*' => 'required|numeric',
 //                'center.*' => 'required',
 
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function status_change_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+//                'document_row_id' => 'required',
+//                'status' => 'required',
             ];
 
             $validation = $this->validate($rules);

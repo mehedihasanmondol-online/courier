@@ -114,31 +114,7 @@
                             <input ng-if="!branch.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
                             <label for="user_edit_active" class="inline-label">Active</label>
                         </div>
-                        <hr class="md-hr">
-                        <label class="uk-display-block uk-margin-bottom">Service time</label>
-                        <div id="dynamic_area" data-dynamic-fields="field_template_b">
-                            <div class="uk-grid form_section" data-id="((row.id))" ng-repeat="row in branch.service_times">
-                                <div class="uk-width-1-1">
-                                    <hr class="md-hr">
-                                    <div class="uk-input-group">
-                                        <div class="uk-grid" data-uk-grid-margin="">
-                                            <div class="parsley-row uk-width-medium-1-2">
-                                                <label>Start time</label>
-                                                <input class="md-input item-name-input" data-uk-timepicker="{format:'12h'}" type="text" name="start_time[]" value="((row.start_time))" required>
-                                            </div>
-                                            <div class="parsley-row uk-width-medium-1-2">
-                                                <label>End time</label>
-                                                <input class="md-input item-name-input" data-uk-timepicker="{format:'12h'}" type="text" name="end_time[]" value="((row.end_time))" required>
-                                            </div>
-                                        </div>
-                                        <span class="uk-input-group-addon">
-                                            <a ng-if="$last" href="#" class="btnSectionClone" ><i class="material-icons md-24">&#xE146;</i></a>
-                                            <a ng-if="!$last" href="#" class="btnSectionRemove" data-ng-click="deleter()"><i class="material-icons md-24">&#xE872;</i></a>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+
 
                     </div>
                 </div>

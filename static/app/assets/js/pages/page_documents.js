@@ -711,10 +711,6 @@ altair_documents  = {
                             default_due_day: default_due_day,
                             logged_user_type:$scope.root.logged_user_type,
                             software_info:Models.software_info($scope.root),
-                            discount_permission:Models.permission_of_part("invoice_discount",$scope.root),
-                            invoice_flat_rate:Models.permission_of_part("invoice_flat_rate",$scope.root),
-                            // last_note:Models.last_invoice_value($scope.root,"note"),
-                            // last_remarks:Models.last_invoice_value($scope.root,"remarks"),
 
                         };
                     }
@@ -755,6 +751,7 @@ altair_documents  = {
                             altair_forms.textarea_autosize();
                             // reinitialize uikit margin
                             altair_uikit.reinitialize_grid_margin();
+                            Models.init_requirement();
                         }
                         Models.custom_selectize(".weight-selectize",{
                             onInitialize:function () {
@@ -790,10 +787,21 @@ altair_documents  = {
                                         charge = rule.rate;
                                     }
                                 }
-                                $(instance.$input).closest(".service-item").find("[name='rate[]']").val(charge);
+                                $(instance.$input).closest(".service-item").find("[name='charge[]']").val(charge);
                                 Models.init_requirement();
                                 invoice_calculation.calculation();
                             }
+                        });
+                        let last_item = services.find(".service-item:last-child");
+                        last_item.find("[type='checkbox']").on("ifChanged",function () {
+                            let status = $(this).prop("checked");
+                            if (status){
+                                status = 1;
+                            }
+                            else{
+                                status = 0;
+                            }
+                            last_item.find("[name='cash_on_delivery[]']").val(status);
                         });
 
                         return services;
@@ -816,7 +824,7 @@ altair_documents  = {
                                     other.data[$(this).attr("name")] = $(this).val();
                                 });
                                 $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"post","add_customer_vendor",function (data) {
+                                Models.request_sender($http,"post","customer_vendor_registration",function (data) {
                                     if (data.status){
                                         Models.request_sender($http,"get","customer_vendor_info",function (data) {
                                             if (data.user_id !== undefined) {
@@ -917,7 +925,24 @@ altair_documents  = {
                     $(".vendor-input-button button").click(function (e) {
                         e.stopImmediatePropagation();
                         $(".vendor-input-button").addClass("uk-hidden").next("div").removeClass("uk-hidden");
-                    })
+                    });
+
+                    Models.custom_selectize(".payment-type",{
+                        options:[
+                            {
+                                label:"Prepaid",
+                                value:"prepaid"
+                            },
+                            {
+                                label:"Postpaid",
+                                value:"postpaid"
+                            },
+
+                        ],
+                        onInitialize:function () {
+                            this.setValue("prepaid");
+                        },
+                    });
 
 
 
@@ -986,8 +1011,7 @@ altair_documents  = {
 
 
 
-                // invoice due-date radio boxes
-                altair_md.checkbox_radio();
+
 
             };
 
@@ -1842,37 +1866,11 @@ altair_documents  = {
 
 
                 // if document sub type cash sale
-                if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill" ||
-                    $scope.document_sub_type === "sale_return" || $scope.document_sub_type === "bill_return"  ||
-                    $scope.document_sub_type === "distributed_bill"|| $scope.document_sub_type === "transferred_bill" ||
-                    $scope.document_sub_type === "collection" || $scope.document_sub_type === "payment" ||
-                    $scope.document_sub_type === "one_time_service" || $scope.document_sub_type === "sms_recharge"  ||
-                    $scope.document_sub_type === "tax_payment" ){
-                    data.authorized = Number(data.authorized);
-
+                if ($scope.document_sub_type === "courier"){
                     let net_payable_amount = data.net_payable_amount;
                     let total_paid_amount = data.total_paid_amount;
 
-                    let payment_amount = 0;
-                    if ($scope.document_sub_type === "sale_return" || $scope.document_sub_type === "bill_return"){
-                        let en_paid_amount_of_root = Models.number_conversion(data.paid_amount_of_root,"b2e");
-                        let en_total_policy_reduce = Models.number_conversion(data.total_policy_reduce,"b2e");
-                        let total_amount = en_paid_amount_of_root + en_total_policy_reduce;
-
-                        payment_amount = total_amount - Number(total_paid_amount);
-                    }
-
-                    else if($scope.document_sub_type === "distributed_bill" || $scope.document_sub_type === "transferred_bill" || $scope.doc_type === "receipt" || $scope.doc_type === "service" || $scope.doc_type === "sms"){
-                        payment_amount = Models.number_conversion(net_payable_amount,"b2e") - Number(total_paid_amount) ;
-
-                    }
-
-                    else{
-
-                        let en_total_return_amount = Models.number_conversion(data.total_return_amount,"b2e");
-                        data.en_total_return_amount = en_total_return_amount;
-                        payment_amount = Models.number_conversion(net_payable_amount,"b2e") - (Number(total_paid_amount) + en_total_return_amount);
-                    }
+                    let payment_amount = Models.number_conversion(net_payable_amount,"b2e") - (Number(total_paid_amount));
                     data.payment_amount = payment_amount;
                     data.due = Models.number_conversion(payment_amount);
 
@@ -1924,15 +1922,6 @@ altair_documents  = {
                     data.invoice_payment = 1;
                 }
 
-
-                if ($scope.public_view){
-                    total_drop_down_list = 0;
-                    let before_invoice_payment = data.invoice_payment;
-                    data.invoice_payment = false;
-                    if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "one_time_service" ){
-                        data.invoice_payment = before_invoice_payment;
-                    }
-                }
                 if (software_info.pos && $scope.document_sub_type === "cash_sale"){
                     total_drop_down_list++;
                 }
@@ -1990,7 +1979,7 @@ altair_documents  = {
                 data.document_name = document_type;
                 data.current_document_type = $scope.doc_type;
                 data.current_document_sub_type = $scope.document_sub_type;
-                // console.log(data);
+                console.log(data);
                 let $invoice_template = $('#document_template');
                 let template_ht = $invoice_template.html();
 

@@ -801,6 +801,37 @@
                     $before_user_info = $common->retriever("customer_vendors","*","where user_id = :user_id",array(
                         ":user_id" => $user_id
                     ));
+                    /// edit customer controller
+                    if ($before_user_info['controller_id']){
+                        $controller_id = $before_user_info['controller_id'];
+                        if ($controller_id){
+                            $controller_info = $this->retriever->simple_controller_info($controller_id);
+
+                            $_REQUEST['user_id'] = $controller_info['user_id'];
+                            $_REQUEST['before_member_id'] = $controller_info['member_id'];
+                            $_REQUEST['before_password'] = $controller_info['password'];
+                            $_REQUEST['before_mobile'] = $controller_info['mobile'];
+                            $_REQUEST['before_image'] = $controller_info['image'];
+                            $_REQUEST['before_nid'] = $controller_info['nid'];
+                            $_REQUEST['before_signature'] = $controller_info['signature'];
+                            $_REQUEST['before_active'] = $controller_info['active'];
+                            $_REQUEST['before_login_schedule'] = "";
+                            $_REQUEST['login_schedule'] = "";
+
+                            $_REQUEST['designation'] = "Customer controller";
+                            $_REQUEST['joining_date'] = "0000-00-00";
+                            $_REQUEST['basic_salary'] = "0";
+                            $_REQUEST['blood_group'] = "";
+                            $_REQUEST['address'] = $_REQUEST['address_line_1'];
+                            $_REQUEST['login_schedule_switch'] = 0;
+                            $_REQUEST['login_schedule'] = "";
+                            $modify_customer_controller = $this->edit_profile();
+                            if (!$modify_customer_controller['status']){
+                                $return_object = $common->merge_return_objects($return_object,$modify_customer_controller);
+                            }
+                        }
+                    }
+
 
                     // send the user data
                     $business_category = "";
@@ -808,17 +839,24 @@
                         $business_category = ",business_category=:business_category";
                         $data[':business_category'] = $_REQUEST['business_category'];
                     }
+                    $commission_sql = "";
+                    if (($common->logged_user_type() == "admin" and $user_type == "vendor") or ($common->logged_user_type() == "system_designer")){
+                        $commission_sql = ",commission=:commission";
+                    }
                     $sql = "member_id=:member_id,name=:name,company_name=:company_name,email=:email,mobile=:mobile,alternate_name = :alternate_name,
                     address_line_1=:address_line_1,address_line_2=:address_line_2,active=:active,time=:time,image=:image,
                     area=:area,nid=:nid,trade_license=:trade_license,ware_house_type=:ware_house_type,english_address=:english_address,
                      second_contact=:second_contact,contact_person=:contact_person,bangla_company_name=:bangla_company_name,sales_person=:sales_person,
-                     birth_date = :birth_date,gender=:gender  
+                     birth_date = :birth_date,gender=:gender $commission_sql  
                      $business_category where user_id = :user_id";
                     $data[':image'] = $profile_file_name;
                     $data[':nid'] = $nid_file_name;
                     $data[':trade_license'] = $trade_license_file_name;
                     $data[":user_id"] = $user_id;
                     unset($data[':balance']);
+                    if (!$commission_sql){
+                        unset($data[':commission']);
+                    }
 
                     if (!$return_object['errors'] and !$return_object['messages']){
                         if ($data){
@@ -847,39 +885,6 @@
                                             $return_object['errors'][] = "Before trade license not deleted";
                                         }
                                     }
-
-                                    /// edit customer controller
-                                    if (isset($_REQUEST['controller_id'])){
-                                        $controller_id = $_REQUEST['controller_id'];
-                                        $return_object['customer_controller'] = true;
-                                        if ($controller_id){
-                                            $controller_info = $this->retriever->simple_controller_info($controller_id);
-
-                                            $_REQUEST['user_id'] = $controller_info['user_id'];
-                                            $_REQUEST['before_member_id'] = $controller_info['member_id'];
-                                            $_REQUEST['before_password'] = $controller_info['password'];
-                                            $_REQUEST['before_mobile'] = $controller_info['mobile'];
-                                            $_REQUEST['before_image'] = $controller_info['image'];
-                                            $_REQUEST['before_nid'] = $controller_info['nid'];
-                                            $_REQUEST['before_signature'] = $controller_info['signature'];
-                                            $_REQUEST['before_active'] = $controller_info['active'];
-                                            $_REQUEST['before_login_schedule'] = "";
-                                            $_REQUEST['login_schedule'] = "";
-
-                                            $_REQUEST['designation'] = "Customer controller";
-                                            $_REQUEST['joining_date'] = "0000-00-00";
-                                            $_REQUEST['basic_salary'] = "0";
-                                            $_REQUEST['blood_group'] = "";
-                                            $_REQUEST['address'] = $_REQUEST['address_line_1'];
-                                            $_REQUEST['login_schedule_switch'] = 0;
-                                            $_REQUEST['login_schedule'] = "";
-                                            $modify_customer_controller = $this->edit_profile();
-                                            if (!$modify_customer_controller['status']){
-                                                $return_object = $common->merge_return_objects($return_object,$modify_customer_controller);
-                                            }
-                                        }
-                                    }
-
 
                                     $return_object['member_id'] = $member_id;
                                     $return_object['messages'][] = "Data successfully updated.";

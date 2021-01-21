@@ -1695,6 +1695,7 @@
                 "customer_controller" =>"019",
                 "courier" =>"020",
                 "drug" =>"021",
+                "vendor_controller" =>"022",
             );
             if ($type){
                 if (isset($data[$type])){
@@ -1804,6 +1805,7 @@
                 "wallet_recharge" => "WR",
                 "courier" => "CRR",
                 "prescription" => "PRN",
+                "vendor_controller" => "VC",
 
             );
 
@@ -5285,70 +5287,22 @@
                             }
                             $account_model['source'][] = $account_model_source;
 
-                            //// record for tax payment/collection
-                            if ($document_sub_type == "cash_sale" or $document_sub_type == "cash_bill"){
-                                $prefix = "cs";
-                                if ($document_sub_type == "cash_bill"){
-                                    $prefix = "cb";
-                                }
-                                ///// accounts source for sales taxes
-                                $invoice_bill_info = $this->retriever("invoice_bills","net_payable_amount,total_vat",
+
+                            if ($document_sub_type == "courier"){
+                                $invoice_bill_info = $this->retriever("invoice_bills","sender_id",
                                     "where document_row_id = :document_row_id",array(
-                                    ":document_row_id" => $document_of
-                                ));
+                                        ":document_row_id" => $document_of
+                                    ));
 
-                                $invoice_bill_items = $this->retriever("invoice_bill_items","vat,line_total,item_id,tax_account_id,vat_amount","where document_row_id = :document_row_id",array(
-                                    ":document_row_id" => $document_of
-                                ),true);
-                                if ($invoice_bill_info and $invoice_bill_items){
-                                    foreach ($invoice_bill_items as $item){
-                                        if ($item['vat']){
-                                            $paid_tax_info_of_this_item = $this->paid_tax_amount_calculate($item['line_total'],$item['vat'],$amount,$invoice_bill_info['net_payable_amount'],$item['vat_amount']);
-
-                                            $account_model['source'][] = array(
-                                                "name" => $prefix."_vat_collection",
-                                                "amount" => $paid_tax_info_of_this_item['paid_vat'],
-                                                "source_id" => $receiver_id,
-                                                "account_id" => $item['tax_account_id'],
-                                                "advance_source" => $item['item_id'],
-                                                "subjective_amount" => $paid_tax_info_of_this_item['subjective'],
-                                                "method" => $transaction_method,
-                                            );
-                                        }
-
-                                    }
-                                }
-                                else{
-                                    throw new Exception("Document info not found");
-                                }
-
-
-                            }
-                            //// record for tax payment sales taxes
-                            elseif ($document_sub_type == "tax_payment"){
-                                ///// accounts source for sales taxes
-                                $receipt_info = $this->retriever("receipts","net_payable_amount", "where document_row_id = :document_row_id",array(
-                                    ":document_row_id" => $document_of
-                                ));
-
-                                $receipt_items = $this->retriever("receipt_items","amount,account_id","where document_row_id = :document_row_id",array(
-                                    ":document_row_id" => $document_of
-                                ),true);
-                                if ($receipt_info and $receipt_items){
-                                    foreach ($receipt_items as $item){
-                                        $paid_amount_of_tax_payment_item = $this->paid_amount_of_tax_payment_item($amount,$receipt_info['net_payable_amount'],$item['amount']);
-                                        $account_model['source'][] = array(
-                                            "name" => "tax_payment",
-                                            "amount" => $paid_amount_of_tax_payment_item,
-                                            "source_id" => $receiver_id,
-                                            "account_id" => $item['account_id'],
-                                            "method" => $transaction_method,
-                                        );
-
-                                    }
-                                }
-                                else{
-                                    throw new Exception("Document info not found");
+                                if ($invoice_bill_info){
+                                    $account_model['source'][] = array(
+                                        "name" => "vendor_collection",
+                                        "amount" => $amount,
+                                        "source_id" => $invoice_bill_info['sender_id'],
+                                        "method" => $transaction_method,
+                                        "advance_source" => $request_bank_id,
+                                        "account_id" => $account_id,
+                                    );
                                 }
 
 
@@ -5417,129 +5371,12 @@
                                             try{
                                                 $payment_status = $this->assign_payment_status($document_of,$get_root_document_info);
 
-                                                // support document info for receipt. that means payment status of return document
-                                                if ($document_type == "receipt"){
-                                                    $receipt_info = $this->retriever("receipts","user_balance_adjustment_type,user_balance_adjustment,dependency", "where document_row_id = :document_row_id",array(
-                                                        ":document_row_id" => $document_of
-                                                    ));
-
-                                                    $support_document_sql = "where support_document_row_id = :document_row_id";
-                                                    $support_document_sql_data = array(
-                                                        ":document_row_id" => $document_of
-                                                    );
-                                                    $support_document_columns = "*";
-                                                    $support_document = $this->retriever("invoice_bill_returns",$support_document_columns,$support_document_sql,$support_document_sql_data);
-                                                    if ($support_document){
-                                                        $update_support_document_sql = "payment_status = :status where id = :document_row_id ";
-                                                        $update_support_document_sql_data = array(
-                                                            ":status" => $payment_status,
-                                                            ":document_row_id" => $support_document['document_row_id']
-                                                        );
-                                                        try{
-                                                            $update_support_document = $this->modifier("documents",$update_support_document_sql,$update_support_document_sql_data);
-                                                            if (!$update_support_document){
-                                                                throw new Exception("Support document payment status not changed");
-                                                            }
-                                                            else{
-                                                                $root_document_payment_sql = "total_paid_amount = total_paid_amount + :amount where support_document_row_id = :id";
-                                                                $update_support_document_of_receipt = $this->modifier("invoice_bill_returns",$root_document_payment_sql,array(
-                                                                    ":id" => $document_of,
-                                                                    ":amount" => $amount,
-                                                                ));
-                                                            }
-                                                        }catch (Exception $exception){
-                                                            throw new Exception($exception->getMessage());
-                                                        }
-
-                                                    }
-
-                                                }
 
                                             }catch (Exception $exception){
                                                 throw new Exception($exception->getMessage());
                                             }
 
-                                            //// update root document total paid
-                                            if ($document_sub_type == "distributed_bill" or $document_sub_type == "transferred_bill"){
-                                                $root_table_name = "distribute_bills";
-                                                if ($document_sub_type == "transferred_bill"){
-                                                    $root_table_name = "transfer_bills";
-                                                }
-                                                $root_payment_modes = $this->payment_modes($document_of,$root_table_name);
 
-                                                /// get root document row id
-                                                $get_root_sql = "left join $root_table_name as distribution_bill on 
-                                                     $root_table_name.document_row_id_of = distribution_bill.document_row_id
-                                                     left join documents on documents.id = distribution_bill.document_row_id 
-                                                    where $root_table_name.document_row_id = :request_row_id";
-                                                $get_root_sql_data = array(
-                                                    ":request_row_id" => $document_of,
-                                                );
-                                                $get_root_sql_columns = "distribution_bill.document_row_id,documents.document_id,distribution_bill.receiver_id,documents.branch_id";
-                                                $get_root_info = $this->retriever("$root_table_name",$get_root_sql_columns,$get_root_sql,$get_root_sql_data);
-                                                if ($get_root_info){
-                                                    $to_bank_transaction_method = "cash_equivalent";
-                                                    if ($request_info['to_bank_type'] == "cash"){
-                                                        $to_bank_transaction_method = "cash_only";
-                                                    }
-                                                    $to_bank_account_id = $request_info['to_bank_account_id'];
-
-                                                    /// account manager for root document
-                                                    $account_model = array(
-                                                        "document_type" => $document_type,
-                                                        "document_id" => $get_root_info['document_id'],
-                                                        "source" => array(
-
-                                                        )
-                                                    );
-                                                    $account_model_source = array(
-                                                        "name" => "",
-                                                        "amount" => $amount,
-                                                        "source_id" => $get_root_info['receiver_id'],
-                                                        "method" => $to_bank_transaction_method,
-                                                        "advance_source" => $request_to_bank_id,
-                                                        "account_id" => $to_bank_account_id,
-                                                    );
-
-                                                    if ($document_sub_type == "distributed_bill"){
-                                                        $account_model_source['name'] = "distribution_bill_payment";
-                                                    }
-                                                    else if ($document_sub_type == "transferred_bill"){
-                                                        $account_model_source['name'] = "transfer_bill_payment";
-                                                    }
-                                                    $account_model['source'][] = $account_model_source;
-
-                                                    $status = $this->account_manager($account_model,$get_root_info['branch_id']);
-                                                    if (!$status){
-                                                        throw new Exception("Accounts not adjust for distribution/transfer bill");
-                                                    }
-
-
-                                                    $root_row_id = $get_root_info['document_row_id'];
-                                                    $root_document_update_sql = "
-                                                        root_bill.total_paid_amount = root_bill.total_paid_amount + :new_payment,
-                                                        root_bill.payment_modes = :payment_modes  
-                                                        where root_bill.document_row_id = :document_row_id
-                                                        ";
-                                                    $root_document_update_sql_data = array(
-                                                        ":new_payment" => $amount,
-                                                        ":document_row_id" => $root_row_id,
-                                                        ":payment_modes" => $root_payment_modes,
-                                                    );
-                                                    try{
-                                                        $update_total_paid_of_root = $this->modifier($root_table_name." as root_bill ",$root_document_update_sql,$root_document_update_sql_data);
-                                                        if (!$update_total_paid_of_root){
-                                                            throw new Exception("Root document total paid amount update failed");
-                                                        }
-
-                                                    }catch (Exception $exception){
-                                                        throw new Exception($exception->getMessage());
-                                                    }
-                                                }
-                                                else{
-                                                    throw new Exception("Root document info empty");
-                                                }
-                                            }
 
                                             /// update bank cash balance amount
                                             if ($request_info){
@@ -5599,7 +5436,24 @@
 
                                                 if ($payment_mode == "cash_on_delivery") {
                                                     /// too more accounts entry for cash on delivery
-                                                    if ($document_sub_type == "cash_sale"){
+
+                                                    if ($document_sub_type == "courier"){
+                                                        $invoice_bill_info = $this->retriever("invoice_bills","sender_id",
+                                                            "where document_row_id = :document_row_id",array(
+                                                                ":document_row_id" => $document_of
+                                                            ));
+
+                                                        if ($invoice_bill_info){
+                                                            $account_model['source'][] = array(
+                                                                "name" => "cash_on_delivery_vendor_collection",
+                                                                "amount" => $amount,
+                                                                "source_id" => $invoice_bill_info['sender_id'],
+                                                                "method" => $transaction_method,
+                                                                "advance_source" => $request_bank_id,
+                                                                "account_id" => $account_id,
+                                                            );
+                                                        }
+
                                                         $account_model = array(
                                                             "document_type" => $document_type,
                                                             "document_id" => $root_document_id,
@@ -5629,209 +5483,6 @@
 
                                                     $result = $payment_status;
                                                 }
-
-                                                /// referral bonus record if document type service
-                                                $sub_domain = $this->sub_domain();
-                                                if($document_type == "service" and $this->is_main_domain()){
-                                                    $main_domain_retriever = new retrieve($this->connection);
-                                                    $main_domain_common = $this;
-                                                    $sub_domain_info = $main_domain_retriever->sub_domain_info_by_customer($receiver_id);
-                                                    if ($sub_domain_info){
-                                                        $customer_id = $sub_domain_info['customer_id'];
-                                                        $referrer = $sub_domain_info['referrer'];
-                                                        if ($referrer){
-                                                            $record_columns = "referrer,referral_user,payment_document_row_id,active,time";
-                                                            $record_values = ":referrer,:referral_user,:payment_document_row_id,:active,:time";
-                                                            $record_data = array(
-                                                                ":referrer" => $referrer,
-                                                                ":referral_user" => $customer_id,
-                                                                ":payment_document_row_id" => $document_row_id,
-                                                                ":active" => 1,
-                                                                ":time" => $main_domain_common->custom_time()
-                                                            );
-                                                            try{
-                                                                $send = $main_domain_common->creator("referral_bonus_records",$record_columns,$record_values,$record_data);
-                                                                if (!$send){
-                                                                    throw new Exception("Referral bonus record failed");
-                                                                }
-                                                            }catch (Exception $exception){
-                                                                throw new Exception($exception->getMessage());
-                                                            }
-                                                        }
-
-                                                    }
-
-                                                }
-
-                                                if (($document_sub_type == "cash_sale" or $document_sub_type == "one_time_service") and !$this->is_main_domain()){
-                                                    $retriever = new retrieve($this->connection);
-                                                    $software_info = $retriever->software_info();
-                                                    $sms_handler = $software_info['sms']['handler'];
-                                                    $sms_switch = $software_info['sms'][$document_type];
-                                                    $rate_per_sms = $software_info['sms']["rate"];
-                                                    $minimum_amount = $software_info['sms'][$document_type."_minimum_amount"];
-                                                    // if sms sending requirement is available
-                                                    if ($sms_handler and $sms_switch and $amount <= $minimum_amount){
-                                                        /// get document data depend by template params
-                                                        $document_template_params_sql = "inner join documents on documents.id = $table_name.document_row_id 
-                                                        inner join branches on branches.branch_id = documents.branch_id 
-                                                        inner join customer_vendors on customer_vendors.user_id = $table_name.receiver_id 
-                                                        where  documents.id = :document_row_id";
-                                                        $document_template_params_sql_data = array(
-                                                            ":document_row_id" => $document_of,
-                                                        );
-                                                        $document_params_columns = "$table_name.*,customer_vendors.name as user_name,documents.payment_status,branches.name as branch_name,
-                                                        documents.type as document_type,documents.type_option as document_sub_type,documents.member_id as document_number,
-                                                        $table_name.net_payable_amount as total_amount,documents.document_id,
-                                                        customer_vendors.email as user_email,customer_vendors.mobile as user_mobile";
-                                                        $document_template_params_data = $this->retriever($table_name,$document_params_columns,$document_template_params_sql,$document_template_params_sql_data);
-                                                        if (!$document_template_params_data){
-                                                            throw new Exception("Document params data not found");
-                                                        }
-                                                        else{
-                                                            $template_maker = new Mustache_Engine(array(
-                                                                'escape' => function($value) {
-                                                                    return $value;
-                                                                }
-                                                            ));
-                                                            $template = $software_info[$document_type."_sms_template"];
-                                                            $info = $document_template_params_data;
-                                                            $currency = $software_info['currency'];
-                                                            $company_logo = $software_info['logo'];
-                                                            $company_name = $software_info['company_name'];
-                                                            $company_email = $software_info['email'];
-                                                            $main_domain = $this->main_domain();
-                                                            $protocol = $this->site_protocol();
-                                                            $preview_link = $protocol."://";
-                                                            if ($sub_domain){
-                                                                $preview_link .= $sub_domain.".";
-                                                            }
-                                                            $preview_link .= $main_domain."/".$info['document_type']."/".$info['document_sub_type']."/".$info['document_id'];
-                                                            $document_preview_link = "<a href='$preview_link'> Preview link</a>";
-                                                            $due_amount = $this->due_amount($info);
-                                                            $info['document_preview_link'] = $document_preview_link;
-                                                            $info['company_name'] = $company_name;
-                                                            $info['company_logo'] = $company_logo;
-                                                            $info['due_amount'] = $due_amount." ".$currency;
-                                                            $info['total_amount'] = $info['total_amount']." ".$currency;
-                                                            $message = $template_maker->render($template,$info);
-
-                                                            $character_length_per_sms = "160";
-                                                            $length_of_sms = strlen($message);
-                                                            $sms_amount = ceil($length_of_sms / $character_length_per_sms);
-                                                            $sub_domain_company_id = $software_info['sub_domain_company_id'];
-                                                            $valid_for_sms_send = false;
-                                                            /// if main domain payment sms sending on
-                                                            if ($this->is_main_domain()){
-                                                                $valid_for_sms_send = true;
-                                                            }
-                                                            /// sms balance check for send sms
-                                                            else{
-                                                                $company_sms_account = $retriever->sms_account_data();
-                                                                $company_sms_balance = $company_sms_account['balance'];
-                                                                if (!$rate_per_sms){
-                                                                    $valid_for_sms_send = true;
-                                                                }
-                                                                else if($company_sms_balance > 0){
-                                                                    $net_sms = $company_sms_balance / $rate_per_sms;
-                                                                    if ($net_sms >= $sms_amount){
-                                                                        $valid_for_sms_send = true;
-                                                                    }
-                                                                }
-                                                            }
-                                                            if ($valid_for_sms_send){
-                                                                $sms_send = $this->sms_sender($message,$info['user_mobile']);
-                                                                if ($sms_send){
-
-                                                                    $status = 0;
-                                                                    if (!$sms_send['isError']){
-                                                                        $status = 1;
-                                                                    }
-                                                                    $reports_columns = "user_id,type,amount,rate_per_sms,status,message,active,time,sms_id";
-                                                                    $reports_values = ":user_id,:type,:amount,:rate_per_sms,:status,:message,:active,:time,:sms_id";
-                                                                    $reports_data = array(
-                                                                        ":user_id" => $info['receiver_id'],
-                                                                        ":type" => $document_type,
-                                                                        ":amount" => $sms_amount,
-                                                                        ":rate_per_sms" => $rate_per_sms,
-                                                                        ":status" => $status,
-                                                                        ":message" => $message,
-                                                                        ":active" => 1,
-                                                                        ":time" => $this->custom_time(),
-                                                                        ":sms_id" => $sms_send['insertedSmsIds']
-                                                                    );
-                                                                    try{
-                                                                        $save_report = $this->creator("sms_reports",$reports_columns,$reports_values,$reports_data);
-                                                                        if (!$save_report){
-                                                                            throw new Exception("Sms report data not save");
-                                                                        }
-                                                                        else{
-                                                                            $original_connection = $this->connection;
-                                                                            /// sms balance release for sub domain
-                                                                            if (!$this->is_main_domain() and $status){
-                                                                                /// accounts sms balance adjustment by main domain information
-                                                                                $this->connection = $this->main_domain_connection;
-                                                                                $retriever->common->connection = $this->connection;
-                                                                                $main_domain_first_branch = $retriever->first_branch_info();
-                                                                                $sub_domain_info = $retriever->sub_domain_info($this->sub_domain());
-                                                                                if ($main_domain_first_branch){
-                                                                                    if ($sub_domain_info){
-                                                                                        $first_branch_id = $main_domain_first_branch['branch_id'];
-                                                                                        $document_creator = $this->document_creator("sms","send_sms",$first_branch_id);
-                                                                                        if ($document_creator) {
-                                                                                            $document_id = $document_creator["document_id"];
-
-                                                                                            $account_model = array(
-                                                                                                "document_type" => "sms",
-                                                                                                "document_id" => $document_id,
-                                                                                                "source" => array(
-
-                                                                                                )
-                                                                                            );
-                                                                                            $account_model_source = array(
-                                                                                                "name" => "send_sms",
-                                                                                                "amount" => $sms_amount * $rate_per_sms,
-                                                                                                "source_id" => $sub_domain_info['customer_id'],
-                                                                                            );
-                                                                                            $account_model['source'][] = $account_model_source;
-
-                                                                                            $status = $this->account_manager($account_model,$first_branch_id,true);
-                                                                                            if (!$status){
-                                                                                                throw new Exception("Accounts not adjust for advance
-                                                                                                collection/payment balance management");
-                                                                                            }
-                                                                                        }
-                                                                                        else{
-                                                                                            throw new Exception("Created document info not found");
-                                                                                        }
-                                                                                    }
-                                                                                    else{
-                                                                                        throw new Exception("Sub domain info not found");
-                                                                                    }
-
-                                                                                }
-                                                                                else{
-                                                                                    throw new Exception("main domain first branch not found");
-                                                                                }
-
-
-                                                                            }
-                                                                        }
-                                                                    }catch (Exception $exception){
-                                                                        throw new Exception($exception->getMessage());
-                                                                    }
-                                                                }
-                                                                else{
-                                                                    throw new Exception("Sms sending data undefined");
-                                                                }
-                                                            }
-
-
-                                                        }
-                                                    }
-
-                                                }
-
                                             }
                                             else{
                                                 throw new Exception("Request info not found");

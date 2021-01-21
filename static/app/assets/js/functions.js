@@ -6295,6 +6295,10 @@ Models.id_type_name = function (user_id,$rootScope) {
 Models.id_type = function (type,$rootScope) {
     return $rootScope.basic_info.id_types[type] || null;
 };
+Models.invoice_status_list = function ($rootScope) {
+    return $rootScope.basic_info.invoice_status || [];
+};
+
 Models.id_type_option = function (type,$rootScope) {
     return $rootScope.basic_info.id_type_option[type] || null;
 };
@@ -7994,7 +7998,12 @@ Models.invoice_bill_calculation = function ($scope,pos=false,items=[],full_data=
 
         $(".service-item").each(function () {
             let service_item = $(this);
-            grand_total += Number(service_item.find("[name='rate[]']").val());
+            let cod_status = service_item.find("[type='checkbox']").prop("checked");
+            if (cod_status){
+                grand_total += Number(service_item.find("[name='rate[]']").val());
+            }
+
+            grand_total += Number(service_item.find("[name='charge[]']").val());
         });
 
         grand_total = Models.amount(grand_total);
@@ -8018,13 +8027,18 @@ Models.invoice_bill_calculation = function ($scope,pos=false,items=[],full_data=
         return calculate_object;
     };
 
-    $("#page_content").on("keyup paste","#document_form [name='rate']",function (e) {
+    $("#page_content").on("keyup paste","#document_form [name='rate[]'],[name='charge[]']",function (e) {
         let selectize_parent = $(this).closest(".selectize-control");
         if (!selectize_parent.length){
             return_object.calculation();
         }
 
     });
+    $("#page_content").on("ifChanged","#document_form .service-item [type='checkbox']",function (e) {
+        return_object.calculation();
+
+    });
+
 
     return return_object;
 };

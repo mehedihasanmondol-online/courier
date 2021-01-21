@@ -49,43 +49,31 @@
                                             <input class="md-input" type="text" name="name" id="name"  required value="((user.name))">
                                         </div>
                                         <div class="uk-width-medium-1-2">
-                                            <label for="birth_date">Age</label>
-                                            <input class="md-input" type="text" name="birth_date" id="birth_date" required value="((user.birth_date))">
-                                        </div>
-                                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Gender">
-                                            <select name="gender" class="gender-selectize" required>
-                                                <option value="">Gender</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="uk-width-medium-1-2">
                                             <label>Address</label>
                                             <input class="md-input" name="address_line_1" value="((user.address_line_1))">
                                         </div>
-
-                                        <div class="uk-width-medium-1-2">
-                                            <label for="contact_person">Contact person</label>
-                                            <input class="md-input" id="contact_person" type="text" name="contact_person" value="((user.contact_person))">
-                                        </div>
-
+                                        
                                         <div class="uk-width-medium-1-2">
                                             <label for="mobile">Mobile</label>
                                             <input class="md-input" type="tel" name="mobile" required id="mobile" value="((user.mobile))">
                                         </div>
                                         <div class="uk-width-medium-1-2">
-                                            <label>2nd contact</label>
-                                            <input class="md-input" type="tel" name="second_contact" value="((user.second_contact))">
+                                            <label for="email">Email</label>
+                                            <input class="md-input" type="email" name="email" required id="email" value="((user.email))">
                                         </div>
-                                        <div class="uk-width-medium-1-2">
-                                            <label>Alternate name</label>
-                                            <input class="md-input" type="text" name="alternate_name" value="((user.alternate_name))">
+                                        <div class="uk-width-medium-1-2" ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
+                                            <label for="commission">Commission (%)</label>
+                                            <input class="md-input" type="tel" name="commission" required id="commission"  value="((user.commission))" >
                                         </div>
+
+
+                                        
 
                                         <input  type="hidden" id="member_id" name="member_id" ng-model="member_id" required value="((user.member_id))">
                                         <input type="hidden" name="business_category" value="((user.business_category))">
-                                        <input type="hidden" name="email" value="((user.email))">
                                         <input type="hidden" name="address_line_2" value="((user.address_line_2))">
                                         <input type="hidden" name="company_name" value="((user.name))">
+                                        <input type="hidden" name="alternate_name" value="((user.alternate_name))">
 
                                     </div>
 
@@ -109,6 +97,14 @@
                             <input type="checkbox" ng-if="user.active" checked data-switchery id="user_edit_active" name="active" value="1">
                             <input type="checkbox" ng-if="!user.active" data-switchery id="user_edit_active" name="active" value="1">
                             <label for="user_edit_active" class="inline-label">Active</label>
+                        </div>
+                        <div class="uk-form-row uk-margin-large-bottom password-relative">
+                            <div >
+                                <input type="text" style="display:none;">
+                            </div>
+                            <label for="password">Password</label>
+                            <input class="md-input" type="password"  id="password" name="password" autocomplete="new-password">
+                            <span class="password-show-button"><i class="material-icons md-icon">remove_red_eye</i> </span>
                         </div>
 
                         <div class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>

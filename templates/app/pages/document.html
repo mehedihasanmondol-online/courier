@@ -42,7 +42,7 @@
                                             <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
                                             <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
                                         </div>
-                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription'">
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier'">
                                             <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
                                             <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
                                             <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>
@@ -55,7 +55,7 @@
 <!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
 <!--                                    </div>-->
 
-                                    <div class="uk-display-inline" ng-if="document.type_option == 'cash_sale' || document.type_option == 'payment'  || document.type_option == 'collection' ">
+                                    <div class="uk-display-inline" ng-if="document.type_option == 'courier' || document.type_option == 'payment'  || document.type_option == 'collection' ">
                                         <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
                                         <span ng-if="document.payment_status == 'paid'" class="uk-badge uk-badge-success payment-status">Paid</span>
                                         <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
@@ -129,7 +129,7 @@
                                             <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
                                             <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
                                         </div>
-                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription'">
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier'">
                                             <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
                                             <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
                                             <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>

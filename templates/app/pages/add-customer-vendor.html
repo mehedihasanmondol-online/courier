@@ -61,8 +61,13 @@
                                         </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="email">Email</label>
-                                            <input class="md-input" type="tel" name="email" required id="email" >
+                                            <input class="md-input" type="tel" name="email" id="email" >
                                         </div>
+                                        <div class="uk-width-medium-1-2" ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
+                                            <label for="commission">Commission (%)</label>
+                                            <input class="md-input" type="tel" name="commission" value="0" required id="commission" >
+                                        </div>
+                                        
                                         <input type="hidden" name="business_category" >
                                         <input type="hidden" name="location" >
                                         <input type="hidden" name="english_address" >

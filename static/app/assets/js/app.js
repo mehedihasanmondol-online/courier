@@ -25,6 +25,7 @@ let urls = {
     login_info_helper:{"url":"/login-info-helper","page":"login-info-helper"},
     controllers:{"url":"/handlers/:controller_type?","page":"handlers"},
     doctors:{"url":"/doctors/:speciality?","page":"doctors","controllers":["handlers"]},
+    invoice_status_change:{"url":"/invoice-status-change","page":"invoice-status-change","controllers":["data-table","invoice-status-change"]},
     add_item:{"url":"/add-item","page":"add-item"},
     add_drug:{"url":"/add-drug","page":"add-drug"},
     item:{"url":"/item/:item_id","page":"item"},
@@ -78,7 +79,6 @@ let urls = {
     sms:{"url":"/sms/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     manufacture:{"url":"/manufacture/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     recognition:{"url":"/recognition/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
-
     add_vendor:{"url":"/add-vendor","page":"add-customer-vendor"},
     add_customer:{"url":"/add-customer","page":"add-customer-vendor"},
     add_company:{"url":"/add-company/:referral_token?","page":"add-customer-vendor"},

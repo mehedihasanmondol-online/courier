@@ -1,0 +1,37 @@
+<div id="page_content_inner" ng-controller="invoice_status_change">
+    <h4>Invoice status change</h4>
+    <form class="invoice-status-change" id="form" data-ng-submit="submit()">
+        <div class="uk-grid " data-uk-grid-margin data-uk-grid-match >
+            <div class="uk-width-medium-10-10">
+                <div class="md-card user_content">
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="parsley-row uk-width-medium-1-2">
+                            <label>Invoice id</label>
+                            <input class="md-input item-name-input"  data-ng-keyup="search($event)" type="text" name="name" ng-model="keyword" required>
+                        </div>
+                        <div class="parsley-row uk-width-medium-1-2 finding-status">
+                            <span class="uk-text-danger uk-text-bold">((message))</span>
+                        </div>
+                        <div>
+                            <input type="hidden" name="document_row_id" value="((document_row_id))">
+                            <input type="hidden" name="status" value="((status))">
+                        </div>
+
+                    </div>
+                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
+                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                            <button class="md-btn md-btn-primary" data-button-name="save">((button_name))</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+    <div class="uk-width-medium-1-1 documents-flow-table uk-margin-top">
+        <ng-include src="'templates/app/pages/data-table.html'" ng-if="data_table_load"></ng-include>
+    </div>
+</div>
+

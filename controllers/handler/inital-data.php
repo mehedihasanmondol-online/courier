@@ -645,7 +645,7 @@
             }
 
 
-            //next 151
+            //next 152
             $common->aasort($list,"menu_name");
 
             $top_menus = array(
@@ -660,21 +660,23 @@
                     "admin" => 1,
                     "seller" => 1,
                     "worker" => 1,
+                    "vendor_controller" => 1,
                     "system_designer" => 1
                 ),
-//                array(
-//                    "id" => 146,
-//                    "menu_name" => "Requests",
-//                    "parent_id" => 0,
-//                    "link" => "",
-//                    "icon" => "<i class='material-icons'>alarm_on</i>",
-//                    "active" => 1,
-//                    "menu_type" => "multiple",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 146,
+                    "menu_name" => "Requests",
+                    "parent_id" => 0,
+                    "link" => "",
+                    "icon" => "<i class='material-icons'>alarm_on</i>",
+                    "active" => 1,
+                    "menu_type" => "multiple",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "vendor_controller" => 1,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 145,
 //                    "menu_name" => "Receipt",
@@ -699,7 +701,7 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "seller" => 1,
-                    "worker" => 1,
+                    "vendor_controller" => 1,
                     "system_designer" => 1
                 ),
 //                array(
@@ -991,7 +993,7 @@
                 ),
                 array(
                     "id" => 36,
-                    "menu_name" => "Branches",
+                    "menu_name" => "Branch",
                     "parent_id" => 100,
                     "link" => "branches",
                     "icon" => "",
@@ -1002,22 +1004,22 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
-//                array(
-//                    "id" => 103,
-//                    "menu_name" => "Showroom",
-//                    "parent_id" => 100,
-//                    "link" => "show-rooms",
-//                    "icon" => "",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 0,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 0
-//                ),
+                array(
+                    "id" => 103,
+                    "menu_name" => "Invoice status change",
+                    "parent_id" => 100,
+                    "link" => "invoice-status-change",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
                 array(
                     "id" => 38,
-                    "menu_name" => "Customers",
+                    "menu_name" => "Customer",
                     "parent_id" => 100,
                     "link" => "customers",
                     "icon" => "",
@@ -1083,6 +1085,20 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
+                array(
+                    "id" => 144,
+                    "menu_name" => "Withdrawal reconciliations",
+                    "parent_id" => 146,
+                    "link" => "store-withdrawal-reconciliations",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+
                 array(
                     "id" => 140,
                     "menu_name" => "Courier",
@@ -1969,6 +1985,55 @@
                 return $data;
             }
         }
+        function invoice_status($type="",$all_data=false){
+            $data = array(
+                array(
+                    "name" => "Received",
+                    "label" => "received",
+                    "next" => ["shipped"]
+                ),
+                array(
+                    "name" => "Payment",
+                    "label" => "payment",
+                    "next" => ["shipped"]
+                ),
+                array(
+                    "name" => "Shipped",
+                    "label" => "shipped",
+                    "next" => ["delivered","return"]
+                ),
+                array(
+                    "name" => "Return",
+                    "label" => "return",
+                    "next" => ["delivered"]
+                ),
+
+                array(
+                    "name" => "Confirm",
+                    "label" => "confirm",
+                    "next" => []
+                ),
+
+
+            );
+            if ($type){
+                $keys = array(
+                    "label" => $type
+                );
+                $filter = $this->filter_in_array($data,$keys,false);
+                return $filter;
+            }
+            else{
+                if ($all_data){
+                    return $data;
+                }
+                else{
+                    return array();
+                }
+
+            }
+        }
+
 
         function document_type_option_name($document_type,$type_option){
             $result = "";
@@ -2095,6 +2160,11 @@
                             "label" => "collection"
                         ),
                         array(
+                            "name" => "Vendor collection",
+                            "label" => "vendor_collection"
+                        ),
+
+                        array(
                             "name" => "Self account collection",
                             "label" => "self_account_collection"
                         ),
@@ -2102,6 +2172,11 @@
                             "name" => "Cash on delivery collection",
                             "label" => "cash_on_delivery_collection"
                         ),
+                        array(
+                            "name" => "Cash on delivery vendor collection",
+                            "label" => "cash_on_delivery_vendor_collection"
+                        ),
+
 
 
 

@@ -629,8 +629,8 @@
 
 
                     // send the user data
-                    $columns = "user_id,member_id,name,company_name,email,mobile,address_line_1,address_line_2,active,time,image,area,nid,trade_license,balance,business_category,ware_house_type,second_contact,contact_person,sales_person,bangla_company_name,english_address,alternate_name,branch_id,birth_date,gender";
-                    $values = ":user_id,:member_id,:name,:company_name,:email,:mobile,:address_line_1,:address_line_2,:active,:time,:image,:area,:nid,:trade_license,:balance,:business_category,:ware_house_type,:second_contact,:contact_person,:sales_person,:bangla_company_name,:english_address,:alternate_name,:branch_id,:birth_date,:gender";
+                    $columns = "user_id,member_id,name,company_name,email,mobile,address_line_1,address_line_2,active,time,image,area,nid,trade_license,balance,business_category,ware_house_type,second_contact,contact_person,sales_person,bangla_company_name,english_address,alternate_name,branch_id,birth_date,gender,commission";
+                    $values = ":user_id,:member_id,:name,:company_name,:email,:mobile,:address_line_1,:address_line_2,:active,:time,:image,:area,:nid,:trade_license,:balance,:business_category,:ware_house_type,:second_contact,:contact_person,:sales_person,:bangla_company_name,:english_address,:alternate_name,:branch_id,:birth_date,:gender,:commission";
                     $data[':image'] = $profile_file_name;
                     $data[':nid'] = $nid_file_name;
                     $data[':trade_license'] = $trade_license_file_name;
@@ -689,7 +689,7 @@
 
             return $return_object;
         }
-        function customer_registration($controller_type = "customer_controller",$connection = null){
+        function customer_vendor_registration($controller_type = "customer",$connection = null){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -702,6 +702,7 @@
             $common = $this->common;
 
             $this->validator->common->connection = $common->connection;
+            $_REQUEST['password'] = $common->generateRandomString(18);
             $validation = $this->validator->customer_controller_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
@@ -711,11 +712,15 @@
             }
             else{
                 $_REQUEST['registration'] = true;
+                $_REQUEST['auto_sign_up'] = true;
+                if (isset($_REQUEST['address_line_1'])){
+                    $_REQUEST['address'] = $_REQUEST['address_line_1'];
+                }
                 /// requirement of controller
-                $next_seller_info = $this->retriever->next_member_id("customer_controller");
+                $next_seller_info = $this->retriever->next_member_id($controller_type."_controller");
                 if ($next_seller_info['status']){
                     $_REQUEST['member_id'] = $next_seller_info['member_id'];
-                    $_REQUEST['designation'] = 'customer controller';
+                    $_REQUEST['designation'] = $controller_type.' controller';
                     $_REQUEST['maximum_device_allow'] = '100000';
                     $_REQUEST['active'] = '1';
 
@@ -729,7 +734,7 @@
                     $_REQUEST['login_schedule'] = "";
                     $_REQUEST['signature_switch'] = 0;
                     $_REQUEST['incharge_person'] = "";
-                    $login_info_validation = $this->validator->controller_info_validator("customer_controller");
+                    $login_info_validation = $this->validator->controller_info_validator($controller_type."_controller");
                     if (!$login_info_validation['status']){
                         $return_object = $common->merge_return_objects($return_object,$login_info_validation);
                     }
@@ -739,16 +744,16 @@
                 }
 
                 if (!$common->error_in_object($return_object)){
-                    $add_seller = $this->add_controller("customer_controller");
+                    $add_seller = $this->add_controller($controller_type."_controller");
                     if ($add_seller['status']){
                         /// requirement for customer
-                        $next_customer_info = $this->retriever->next_member_id("customer");
+                        $next_customer_info = $this->retriever->next_member_id($controller_type);
                         if ($next_customer_info['status']){
                             $_REQUEST['member_id'] = $next_customer_info['member_id'];
                             $_REQUEST['company_name'] = $_REQUEST['name'];
                             $_REQUEST['bangla_company_name'] = $_REQUEST['name'];
                             $_REQUEST['address_line_1'] = $_REQUEST['address'];
-                            $add_customer = $this->add_customer_vendor("customer");
+                            $add_customer = $this->add_customer_vendor($controller_type);
                             if ($add_customer['status']){
                                 $return_object['member_id'] = $add_customer['member_id'];
                                 $return_object['status'] = 1;
@@ -785,6 +790,8 @@
             $this->validator->common->connection = $original_connection;
             return $return_object;
         }
+
+
         function set_appointment(){
             $return_object = array(
                 "status" => 0,
@@ -1808,6 +1815,9 @@
             if (isset($_REQUEST['document_branch_id'])){
                 $logged_branch_id = $_REQUEST['document_branch_id'];
             }
+            if ($common->logged_user_type() == "vendor_controller"){
+                $_REQUEST['sender_id'] = $this->retriever->get_customer_id_by_controller_id($logged_user_id);
+            }
 
             $device = $user_cookies['device'];
             /// define some variable
@@ -1860,12 +1870,17 @@
                                 "grand_total" => 0,
                                 "net_payable_amount" => 0,
                                 "round_amount" => 0,
+                                "total_charge" => 0,
+                                "total_rate" => 0,
                             );
                             $invoice_items = array();
                             foreach ($_REQUEST['name'] as $index => $name){
                                 $quantity = 0;
                                 $unit = $_REQUEST['quantity'][$index];
+                                $charge = $_REQUEST['charge'][$index];
                                 $rate = $_REQUEST['rate'][$index];
+                                $cod = $_REQUEST['cash_on_delivery'][$index];
+
                                 $filter = $common->filter_in_array($pricing_rule_items,array(
                                     "id" => $unit
                                 ),false);
@@ -1878,24 +1893,42 @@
                                     ":unit_id" => $unit,
                                     ":quantity" => $quantity,
                                     ":rate" => $rate,
+                                    ":charge" => $charge,
+                                    ":cash_on_delivery" => $cod,
                                     ":active" => 1,
                                     ":time" => $common->custom_time(),
                                 );
+
                                 $account_model['source'][] = array(
-                                    "name" => "courier_item",
+                                    "name" => "courier_item_charge",
                                     "amount" => $rate,
                                     "source_id" => $invoice_bill_data['receiver_id'],
                                 );
 
                                 $account_model['source'][] = array(
-                                    "name" => "courier_item",
+                                    "name" => "vendor_courier_item_charge",
+                                    "amount" => $rate,
+                                    "source_id" => $invoice_bill_data['sender_id'],
+                                );
+                                $account_model['source'][] = array(
+                                    "name" => "courier_item_rate",
                                     "amount" => $rate,
                                     "source_id" => $invoice_bill_data['receiver_id'],
                                 );
 
+                                $account_model['source'][] = array(
+                                    "name" => "vendor_courier_item_rate",
+                                    "amount" => $rate,
+                                    "source_id" => $invoice_bill_data['sender_id'],
+                                );
 
-                                $total_info['grand_total'] += $rate;
+                                $total_info['total_charge'] += $charge;
+                                if ($cod){
+                                    $total_info['total_rate'] += $rate;
+                                }
+
                             }
+                            $total_info['grand_total'] = $total_info['total_charge'] + $total_info['total_rate'];
                             $round_info = $this->common->round($total_info['grand_total']);
                             $total_info['net_payable_amount'] = $round_info['amount'];
                             $total_info['round_amount'] = $round_info['round_amount'];
@@ -1905,9 +1938,12 @@
                                 ":receiver_id" => $invoice_bill_data['receiver_id'],
                                 ":sender_id" => $invoice_bill_data['sender_id'],
                                 ":grand_total" => $total_info['grand_total'],
+                                ":total_charge" => $total_info['total_charge'],
+                                ":total_rate" => $total_info['total_rate'],
                                 ":net_payable_amount" => $total_info['net_payable_amount'],
                                 ":round_amount" => $total_info['round_amount'],
                                 ":issue_date" => $invoice_bill_data['issue_date'],
+                                ":payment_type" => $invoice_bill_data['payment_type'],
                                 ":note" => $invoice_bill_data['note'],
                                 ":memo_number" => $invoice_bill_data['memo_number'],
                                 ":coordinator" => $invoice_bill_data['coordinator'],
@@ -1918,20 +1954,36 @@
                                 ":courier_area" => isset($_REQUEST['area']) ? $_REQUEST['area'] : "",
 
                             );
+                            if ($common->logged_user_type() == "vendor_controller"){
+                                $invoice_bill_sql_data[':active'] = 0;
+                            }
 
 
 
                             //// send invoice_bill data
-                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator";
-                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator";
+                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type";
+                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type";
                             $send = $common->creator("invoice_bills",$invoice_bill_columns,$invoice_bill_values,$invoice_bill_sql_data);
                             if ($send){
-                                $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time";
-                                $item_values = ":document_row_id,:name,:unit_id,:quantity,:rate,:active,:time";
+                                $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time,charge,cash_on_delivery";
+                                $item_values = ":document_row_id,:name,:unit_id,:quantity,:rate,:active,:time,:charge,:cash_on_delivery";
                                 $item_send = $common->creator("invoice_bill_items",$item_columns,$item_values,$invoice_items,true);
                                 if ($item_send){
 
-                                    $accounts_assign = $common->account_manager($account_model);
+                                    if ($common->logged_user_type() != "vendor_controller"){
+                                        $accounts_assign = $common->account_manager($account_model);
+
+                                        $status_columns = "document_row_id,status,note,time,active";
+                                        $status_values = ":document_row_id,:status,:note,:time,:active";
+                                        $common->creator("invoice_status",$status_columns,$status_values,array(
+                                            ":document_row_id" => $document_row_id,
+                                            ":status" => "received",
+                                            ":note" => "",
+                                            ":time" => $common->custom_time(),
+                                            ":active" => 1
+                                        ));
+                                    }
+
                                     //upload support  image
                                     $support_document_files = $common->multiple_image_uploader("image","courier");
                                     if ($support_document_files['status']){
@@ -2422,6 +2474,61 @@
                 else{
                     $return_object['status'] = 1;
 
+                }
+
+            }
+
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function invoice_status_change(){
+            $return_object = array(
+                "status" => 0,
+                "assign" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $validation = $this->validator->status_change_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $status = $_REQUEST['status'];
+                $document_row_id = $_REQUEST['document_row_id'];
+                $before_status = $common->retriever("invoice_status","id","where document_row_id = :id and status = :status",array(
+                    ":status" => $status,
+                    ":id" => $document_row_id
+                ));
+                if (!$_REQUEST['status']){
+                    $return_object['status'] = 1;
+                }
+                if ($before_status){
+                    $return_object['status'] = 1;
+                    $return_object['messages'][] = "Already assigned";
+                }
+                try{
+                    $columns = "document_row_id,status,active,time";
+                    $values = ":document_row_id,:status,:active,:time";
+                    $save_review = $common->creator("invoice_status",$columns,$values,array(
+                        ":document_row_id" => $document_row_id,
+                        ":status" => $status,
+                        ":time" => $common->custom_time(),
+                        ":active" => 1
+                    ));
+                    if ($save_review){
+                        $return_object[] = "Save successfully";
+                        $return_object['status'] = 1;
+                        $return_object['assign'] = 1;
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'][] = $exception->getMessage();
                 }
 
             }

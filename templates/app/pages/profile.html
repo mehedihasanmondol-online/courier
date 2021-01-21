@@ -18,9 +18,17 @@
                             </div>
                             <div class="md-fab-wrapper" ng-if="basic_info.logged_user_id">
                                 <div class="md-fab md-fab-toolbar md-fab-small md-fab-accent">
-                                    <a href="edit-profile/((user.user_id))">
+                                    <a href="edit-profile/((user.user_id))" ng-if="user_type != 'customer_controller' && user_type != 'vendor_controller'">
                                         <i class="material-icons" style="color:white;line-height:45px;font-size:25px">create</i>
                                     </a>
+                                    <a href="edit-customer/((user.customer_id))" ng-if="user_type == 'customer_controller'">
+                                        <i class="material-icons" style="color:white;line-height:45px;font-size:25px">create</i>
+                                    </a>
+                                    <a href="edit-vendor/((user.customer_id))" ng-if="user_type == 'vendor_controller'">
+                                        <i class="material-icons" style="color:white;line-height:45px;font-size:25px">create</i>
+                                    </a>
+
+
                                 </div>
                             </div>
                         </div>
@@ -46,7 +54,7 @@
                                                 ((user.member_id))
                                             </div>
                                             <div class="uk-width-medium-1-2">
-                                                <label ><b>Phone</b></label>
+                                                <label ><b>Mobile</b></label>
                                                 <br>
                                                 ((user.mobile))
                                             </div>
@@ -67,12 +75,12 @@
                                             </div>
 
 
-                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label ><b>Second contact</b></label>
                                                 <br>
                                                 ((user.second_contact))
                                             </div>
-                                            <div class="uk-width-medium-1-2"  ng-if="user_type != 'seller'">
+                                            <div class="uk-width-medium-1-2"  ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label><b>Designation</b></label>
                                                 <br>
                                                 ((user.designation))
@@ -82,17 +90,17 @@
                                                 <br>
                                                 ((user.territory_names))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label ><b>Basic salary</b></label>
                                                 <br>
                                                 ((user.basic_salary))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label><b>Joining date</b></label>
                                                 <br>
                                                 ((user.joining_date))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type!=='admin' && user_type !== 'system_designer' && user_type !== 'seller'">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type!=='admin' && user_type !== 'system_designer' && user_type !== 'customer_controller' && user_type !== 'vendor_controller' && user_type !== 'seller'">
                                                 <label ><b>Department</b></label>
                                                 <br>
                                                 ((user.department))
@@ -107,14 +115,14 @@
                                                 <br>
                                                 ((user.maximum_device_allow))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'seller'">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label ><b>Blood group</b></label>
                                                 <br>
                                                 ((user.blood_group))
                                             </div>
 
                                             <div class="uk-width-medium-1-1"></div>
-                                            <div class="uk-width-medium-1-1" ng-if="user_type == 'seller'">
+                                            <div class="uk-width-medium-1-1" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">
                                                 <label><b>Biography</b></label>
                                                 <br>
                                                 <div ng-bind-html="((user.biography))">
@@ -122,13 +130,13 @@
                                                 </div>
 
                                             </div>
-                                            <div class="uk-width-medium-1-2">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'customer_controller' && user_type != 'vendor_controller'">
                                                 <label ng-if="user_type == 'seller'"><b>Achievement</b></label>
                                                 <label ng-if="user_type != 'seller'"><b>NID</b></label>
                                                 <br>
                                                 <img class="profile-nid" ng-src="((user.nid))" alt="((user.name))'r nid">
                                             </div>
-                                            <div class="uk-width-medium-1-2">
+                                            <div class="uk-width-medium-1-2" ng-if="user_type != 'customer_controller' && user_type != 'vendor_controller'">
                                                 <label><b>Signature</b></label>
                                                 <br>
                                                 <img class="profile-nid" ng-src="((user.signature))" alt="((user.name))'r nid">

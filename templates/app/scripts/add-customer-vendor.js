@@ -10,7 +10,7 @@ app.register.controller("add_customer_vendor",['$scope','$http','$rootScope','se
     let page_name = Models.page_name($location);
     $scope.rootScope = $rootScope;
     Models.get_basic_info($http,$rootScope,function () {
-
+        $scope.logged_user_type = Models.logged_user_type($rootScope);
         if (page_name === "add-customer"){
             $scope.page_title = "Add patient";
             $scope.user_type = 'customer';
@@ -28,16 +28,6 @@ app.register.controller("add_customer_vendor",['$scope','$http','$rootScope','se
             let referral_token_from_link = $routeParams.referral_token;
             if(referral_token_from_link !== undefined){
                 $scope.referrer = referral_token_from_link;
-            }
-        }
-
-
-        if (Models.is_main_domain($rootScope)){
-
-        }
-        else{
-            if (page_name === "registration"){
-                $location.path("/404");
             }
         }
 
@@ -76,43 +66,6 @@ app.register.controller("add_customer_vendor",['$scope','$http','$rootScope','se
             },".profile-dropify");
             Models.dropify({});
 
-            let options = {
-                type:"courier_area",
-            };
-            Models.tag_chooser($http,$scope,function (element) {
-
-            },options);
-
-            options = {
-                type:"ware_house_type",
-                class_name:".ware-house-type",
-            };
-            Models.tag_chooser($http,$scope,function (element) {
-
-            },options);
-            Models.custom_selectize(".gender-selectize",{
-                options:[
-                    {
-                        label:"Male",
-                        value:"male"
-                    },
-                    {
-                        label:"Female",
-                        value:"female"
-                    },
-                    {
-                        label:"Other",
-                        value:"other"
-                    },
-
-                ],
-                onInitialize:function () {
-                    let that = this;
-                },
-
-            })
-
-
         });
 
 
@@ -125,7 +78,7 @@ app.register.controller("add_customer_vendor",['$scope','$http','$rootScope','se
                 member_id:$scope.member_id
             }
         };
-        Models.request_sender($http,'post',"add_customer_vendor",function (data) {
+        Models.request_sender($http,'post',"customer_vendor_registration",function (data) {
             // console.log(data);
             if (data.status){
                 let url = "/"+$scope.user_type+"/"+data.member_id;

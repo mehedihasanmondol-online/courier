@@ -37,23 +37,11 @@
                                         </h3>
                                         <div class="uk-grid" data-uk-grid-margin>
                                             <div class="uk-width-medium-1-2">
-                                                <label><b>Name</b></label>
+                                                <label ng-if="user_type == 'customer'"><b>Name</b></label>
+                                                <label ng-if="user_type == 'vendor'"><b>Company name</b></label>
                                                 <br>
                                                 ((user.name))
                                             </div>
-
-                                            <div class="uk-width-medium-1-2">
-                                                <label><b>Birth date</b></label>
-                                                <br>
-                                                ((user.birth_date))
-                                            </div>
-                                            <div class="uk-width-medium-1-2">
-                                                <label><b>Gender</b></label>
-                                                <br>
-                                                ((user.gender))
-                                            </div>
-
-
 
                                             <div class="uk-width-medium-1-2">
                                                 <label ><b>Address</b></label>
@@ -61,11 +49,6 @@
                                                 ((user.address_line_1))
                                             </div>
 
-                                            <div class="uk-width-medium-1-2">
-                                                <label><b>Contact person</b></label>
-                                                <br>
-                                                ((user.contact_person))
-                                            </div>
 
                                             <div class="uk-width-medium-1-2">
                                                 <label ><b>Mobile</b></label>
@@ -73,10 +56,16 @@
                                                 ((user.mobile))
                                             </div>
                                             <div class="uk-width-medium-1-2">
-                                                <label><b>2nd contact</b></label>
+                                                <label ><b>Email</b></label>
                                                 <br>
-                                                ((user.second_contact))
+                                                ((user.email))
                                             </div>
+                                            <div class="uk-width-medium-1-2"  ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
+                                                <label ><b>Commission</b></label>
+                                                <br>
+                                                ((user.commission))%
+                                            </div>
+
 
 
                                         </div>
