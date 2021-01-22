@@ -4219,7 +4219,7 @@
             }
             return $return_object;
         }
-        function store_withdrawal_honor(){
+        function vendor_withdrawal_honor(){
 
             $return_object = array(
                 "status" => 0,
@@ -4242,7 +4242,7 @@
             }
             else{
                 $withdrawal_id = $_REQUEST['withdrawal_id'];
-                $withdrawal_info = $common->retriever("store_withdrawals","*","where id = :id and active != :delete",array(
+                $withdrawal_info = $common->retriever("vendor_withdrawals","*","where id = :id and active != :delete",array(
                     ":id" => $withdrawal_id,
                     ":delete" => 2
                 ));
@@ -4257,17 +4257,17 @@
                     elseif ($withdrawal_info['active'] == 0){
                         $withdrawal_sub_type = "payment";
                         $_REQUEST['issue_date'] = date("Y-m-d");
-                        $_REQUEST['receiver_id'] = $withdrawal_info['branch_id'];
-                        $_REQUEST['branch_id'] = $withdrawal_info['branch_id'];
+                        $_REQUEST['receiver_id'] = $withdrawal_info['user_id'];
+                        $_REQUEST['branch_id'] = $common->logged_branch_id();
 
                         $amount = $withdrawal_info['amount'];
                         $_REQUEST['amount'] = array();
                         $_REQUEST['source'][] = "";
                         $_REQUEST['category_name'][] = "Withdrawal";
-                        $_REQUEST['account_id'][] = $this->retriever->store_withdrawal_account_id();
+                        $_REQUEST['account_id'][] = $this->retriever->vendor_withdrawal_account_id();
                         $_REQUEST['amount'][] = $amount;
 
-                        $_REQUEST['note'] = "Store withdrawal";
+                        $_REQUEST['note'] = "vendor withdrawal";
                         $_REQUEST['document_type'] = "receipt";
                         $_REQUEST['document_sub_type'] = $withdrawal_sub_type;
                         $_REQUEST['user_balance_adjustment'] = 1;
@@ -4291,7 +4291,7 @@
                         if (!$common->error_in_object($return_object)){
                             /// update status
                             try{
-                                $update = $common->modifier("store_withdrawals","active = :active where id = :id",array(
+                                $update = $common->modifier("vendor_withdrawals","active = :active where id = :id",array(
                                     ":active" => 1,
                                     ":id" => $withdrawal_id
                                 ));
@@ -4315,7 +4315,7 @@
             }
             return $return_object;
         }
-        function store_withdrawal_cancel(){
+        function vendor_withdrawal_cancel(){
 
             $return_object = array(
                 "status" => 0,
@@ -4338,7 +4338,7 @@
             }
             else{
                 $withdrawal_id = $_REQUEST['withdrawal_id'];
-                $withdrawal_info = $common->retriever("store_withdrawals","*","where id = :id and active != :delete",array(
+                $withdrawal_info = $common->retriever("vendor_withdrawals","*","where id = :id and active != :delete",array(
                     ":id" => $withdrawal_id,
                     ":delete" => 2
                 ));
@@ -4354,7 +4354,7 @@
                         if (!$common->error_in_object($return_object)){
                             /// update status
                             try{
-                                $update = $common->modifier("store_withdrawals","active = :active where id = :id",array(
+                                $update = $common->modifier("vendor_withdrawals","active = :active where id = :id",array(
                                     ":active" => 3,
                                     ":id" => $withdrawal_id
                                 ));

@@ -2,7 +2,7 @@
         <h3 class="heading_b uk-margin-bottom">Profile info</h3>
         <div  class="uk-form-stacked ">
             <div class="uk-grid" data-uk-grid-margin>
-                <div class="uk-width-large-1-1">
+                <div class="uk-width-medium-((wallet_switch | if : '7-10' : '' : '10-10'))">
                     <div class="md-card">
                         <input type="hidden"  name="user_id" value="">
                         <div class="user_heading" data-uk-sticky="{ top: 48, media: 960 }">
@@ -153,6 +153,10 @@
 
                         </div>
                     </div>
+                </div>
+
+                <div class="uk-width-medium-3-10" ng-if="wallet_switch" ng-include="'templates/app/pages/parts/vendor-wallet.html'">
+
                 </div>
             </div>
         </div>

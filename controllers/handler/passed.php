@@ -6207,7 +6207,7 @@
             }
             return $return_object;
         }
-        function add_store_wallet_withdrawal(){
+        function add_vendor_wallet_withdrawal(){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -6239,8 +6239,8 @@
             $update_amount = 0;
             $document_type = "";
             $_REQUEST['issue_date'] = date("Y-m-d");
-            $_REQUEST['receiver_id'] = $logged_branch_id;
-            $validation = $this->validator->store_withdrawal_info_validator();
+            $_REQUEST['receiver_id'] = $this->retriever->get_customer_id_by_controller_id($logged_user_id);
+            $validation = $this->validator->vendor_withdrawal_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
                 $errors = $validation['errors'];
@@ -6249,12 +6249,12 @@
             }
             else {
                 $data = $validation['data'];
-                $columns = "branch_id,description,amount,time,active";
-                $values = ":branch_id,:description,:amount,:time,:active";
+                $columns = "user_id,description,amount,time,active";
+                $values = ":user_id,:description,:amount,:time,:active";
                 try{
-                    $save = $common->creator("store_withdrawals",$columns,$values,$data);
+                    $save = $common->creator("vendor_withdrawals",$columns,$values,$data);
                     if(!$save){
-                        $return_object['errors'][] = "Store withdrawal data not saved";
+                        $return_object['errors'][] = "vendor withdrawal data not saved";
                     }
                     else{
                         $return_object['Added successfully'] = 1;

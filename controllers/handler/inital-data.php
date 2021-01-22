@@ -677,20 +677,20 @@
                     "vendor_controller" => 1,
                     "system_designer" => 1
                 ),
-//                array(
-//                    "id" => 145,
-//                    "menu_name" => "Receipt",
-//                    "parent_id" => 0,
-//                    "link" => "receipt",
-//                    "icon" => "<i class='material-icons'>receipt</i>",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
-//
+                array(
+                    "id" => 145,
+                    "menu_name" => "Receipt",
+                    "parent_id" => 0,
+                    "link" => "receipt",
+                    "icon" => "<i class='material-icons'>receipt</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+
                 array(
                     "id" => 96,
                     "menu_name" => "Courier",
@@ -1089,7 +1089,7 @@
                     "id" => 144,
                     "menu_name" => "Withdrawal reconciliations",
                     "parent_id" => 146,
-                    "link" => "store-withdrawal-reconciliations",
+                    "link" => "vendor-withdrawal-reconciliations",
                     "icon" => "",
                     "active" => 1,
                     "menu_type" => "single",

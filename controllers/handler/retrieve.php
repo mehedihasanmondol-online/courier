@@ -1128,8 +1128,8 @@
                                         $search_table = "controllers";
                                         $search_column = "name";
                                     }
-                                    elseif ($table_name == "store_withdrawals" and $column_name == "sender_name"){
-                                        $search_table = "branches";
+                                    elseif ($table_name == "vendor_withdrawals" and $column_name == "sender_name"){
+                                        $search_table = "customer_vendors";
                                         $search_column = "name";
                                     }
 
@@ -1412,8 +1412,8 @@
                                         $dir_table = "controllers";
                                         $dir_column = "name";
                                     }
-                                    elseif ($table_name == "store_withdrawals" and $column_name == "sender_name"){
-                                        $dir_table = "branches";
+                                    elseif ($table_name == "vendor_withdrawals" and $column_name == "sender_name"){
+                                        $dir_table = "customer_vendors";
                                         $dir_column = "name";
                                     }
 
@@ -1749,9 +1749,9 @@
                             $table_name_with_join .= " left join  customer_vendors as source on source.user_id = reports.source";
                             $columns = "reports.*,source.name as source_name";
                         }
-                        elseif ($table_name == "store_withdrawals"){
-                            $table_name_with_join .= " left join branches on branches.branch_id = store_withdrawals.branch_id ";
-                            $columns = "store_withdrawals.*,branches.name as sender_name,branches.logo as sender_image";
+                        elseif ($table_name == "vendor_withdrawals"){
+                            $table_name_with_join .= " left join customer_vendors on customer_vendors.user_id = vendor_withdrawals.user_id ";
+                            $columns = "vendor_withdrawals.*,customer_vendors.name as sender_name,customer_vendors.image as sender_image";
                         }
                         elseif ($table_name == "invoice_status"){
                             $table_name_with_join .= " left join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
@@ -9807,20 +9807,20 @@
             return $info;
         }
 
-        function store_wallet_data(){
+        function vendor_wallet_data(){
             $info = array(
                 'bank_reconciliation' => 0,
                 'bank_reconciliation_type' => "",
                 'balance' => 0,
             );
-            $logged_branch_id = $this->common->logged_branch_id();
-            $account_info = $this->branch_info($logged_branch_id);
+            $logged_user_id = $this->common->logged_user_id();
+            $account_info = $this->get_customer_by_controller($logged_user_id);
             if ($account_info){
                 $info['balance'] = $account_info['balance'];
-                $sql = "where store_withdrawals.branch_id = :branch_id and store_withdrawals.active = :pending";
-                $columns = "store_withdrawals.id";
-                $reconciliation_data = $this->common->retriever("store_withdrawals",$columns,$sql,array(
-                    ":branch_id" => $logged_branch_id,
+                $sql = "where vendor_withdrawals.user_id = :user_id and vendor_withdrawals.active = :pending";
+                $columns = "vendor_withdrawals.id";
+                $reconciliation_data = $this->common->retriever("vendor_withdrawals",$columns,$sql,array(
+                    ":user_id" => $account_info['user_id'],
                     ":pending" => 0,
                 ));
                 if ($reconciliation_data){
@@ -9880,18 +9880,18 @@
 
             return $account_id;
         }
-        function store_withdrawal_account_id(){
+        function vendor_withdrawal_account_id(){
             $account_id = 0;
-            if (isset($_SESSION['store_withdrawal_account_id'])){
-                $account_id = $_SESSION['store_withdrawal_account_id'];
+            if (isset($_SESSION['vendor_withdrawal_account_id'])){
+                $account_id = $_SESSION['vendor_withdrawal_account_id'];
             }
             else{
                 $accounts_types_data = $this->accounts_types_data(false);
                 if (isset($accounts_types_data['find_data'])){
                     foreach ($accounts_types_data['find_data'] as $account){
-                        if (strtolower($account['grand_parent_name']) == 'expenses' and strtolower($account['parent_name']) == 'withdrawal' and strtolower($account['name']) == 'store withdrawal'){
+                        if (strtolower($account['grand_parent_name']) == 'expenses' and strtolower($account['parent_name']) == 'withdrawal' and strtolower($account['name']) == 'vendor withdrawal'){
                             $account_id = $account['id'];
-                            $_SESSION['store_withdrawal_account_id'] = $account_id;
+                            $_SESSION['vendor_withdrawal_account_id'] = $account_id;
                             break;
                         }
                     }

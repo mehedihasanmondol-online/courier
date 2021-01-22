@@ -2865,6 +2865,47 @@
             }
             return $return_object;
         }
+        function vendor_withdrawal_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if (isset($_REQUEST['edit'])){
+                $edit = true;
+            }
+
+            $rules = [
+                'description' => 'required',
+                'amount' => 'required|numeric|positive_number',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+                $data = array(
+                    ":description" => $_REQUEST['description'],
+                    ":user_id" => $this->retriever->get_customer_id_by_controller_id($this->common->logged_user_id()),
+                    ":amount" => $_REQUEST['amount'],
+                    ":time" => $this->common->custom_time(),
+                    ":active" => 0,
+                );
+
+                if ($edit){
+                    unset($data[':time']);
+                }
+                $return_object['data'] = $data;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function store_withdrawal_honor_info_validator()
         {
             $return_object = array(

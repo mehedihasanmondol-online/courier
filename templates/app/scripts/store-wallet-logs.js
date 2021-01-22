@@ -1,7 +1,7 @@
-// Store wallet logs
-app.register.controller("store_wallet_logs",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
+// vendor wallet logs
+app.register.controller("vendor_wallet_logs",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     Models.get_basic_info($http,$rootScope,function () {
-        Models.request_sender($http,"get","store_wallet_data",function (data) {
+        Models.request_sender($http,"get","vendor_wallet_data",function (data) {
             $scope.account = data;
             $timeout(function () {
                 Models.init_requirement();
@@ -24,11 +24,11 @@ app.register.controller("store_wallet_logs",['$scope','$http','$rootScope','serv
             }
         };
 
-        Models.request_sender($http,'post',"add_store_wallet_withdrawal",function (data) {
+        Models.request_sender($http,'post',"add_vendor_wallet_withdrawal",function (data) {
             console.log(data);
             if (data.status){
                 Models.notify("Done");
-                Models.request_sender($http,"get","store_wallet_data",function (data) {
+                Models.request_sender($http,"get","vendor_wallet_data",function (data) {
                     $scope.account = data;
                 });
             }

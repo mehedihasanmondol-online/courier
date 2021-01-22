@@ -603,11 +603,11 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
 
                     ];
                 }
-                else if (page_name === "store-withdrawal-reconciliations"){
+                else if (page_name === "vendor-withdrawal-reconciliations"){
                     $scope.query_data = {
                     };
-                    $scope.page_title = "Store withdrawal reconciliations";
-                    $scope.collection_name = "store_withdrawals";
+                    $scope.page_title = "Vendor withdrawal reconciliations";
+                    $scope.collection_name = "vendor_withdrawals";
                     $scope.columnDefs = [
                         {
                             targets:-1,
@@ -3011,7 +3011,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                             return ;
                                         }
 
-                                        Models.request_sender($http,"update","store_withdrawal_honor",function (data) {
+                                        Models.request_sender($http,"update","vendor_withdrawal_honor",function (data) {
                                             if (data.status){
                                                 table.draw(false);
                                             }
@@ -3055,7 +3055,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                     }
                                 };
 
-                                Models.request_sender($http,"update","store_withdrawal_cancel",function (data) {
+                                Models.request_sender($http,"update","vendor_withdrawal_cancel",function (data) {
                                     if (data.status){
                                         table.draw(false);
                                     }
