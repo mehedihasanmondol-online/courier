@@ -700,7 +700,7 @@ altair_documents  = {
                     if (Models.bangla_switch()){
                         default_due_day = Models.number_conversion(default_due_day);
                     }
-                    if ($scope.document_sub_type === "courier"){
+                    if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
 
                         context = {
                             currency:$scope.root.currency,
@@ -727,7 +727,7 @@ altair_documents  = {
                     .html(document_form_template_content)
                     // set height for card content
                     .find('.md-card-content').innerHeight(content_height);
-                if ($scope.document_sub_type === "courier"){
+                if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                     // append services to invoice form
                     let append_service = function() {
                         let $invoice_services = $document_form.find('#form_document_services');
@@ -1036,7 +1036,7 @@ altair_documents  = {
                 e.preventDefault();
                 altair_md.card_show_hide($document_card,insert_form,function () {
                     show_form(function () {
-                        if ($scope.document_sub_type === "courier"){
+                        if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
 
                             $("#invoice-form-content").on("scroll",function () {
                                 let scrollTop=$(this).scrollTop();
@@ -1859,7 +1859,7 @@ altair_documents  = {
 
 
                 // if document sub type cash sale
-                if ($scope.document_sub_type === "courier"){
+                if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                     let net_payable_amount = data.net_payable_amount;
                     let total_paid_amount = data.total_paid_amount;
 
@@ -1913,6 +1913,9 @@ altair_documents  = {
                 }
                 if (document_payment){
                     data.invoice_payment = 1;
+                }
+                if (data.logged_user_type === 'customer_controller' || data.logged_user_type == "vendor_controller" ){
+                    data.invoice_payment = 0;
                 }
 
                 if (software_info.pos && $scope.document_sub_type === "cash_sale"){

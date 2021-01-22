@@ -1842,7 +1842,8 @@
                     $join_quantities = $common->sql_in_maker($_REQUEST['quantity']);
                     $pricing_rule_items = $common->retriever("courier_pricing_rule_items","*","where id in($join_quantities) ",array(),true);
                     $document_type = $invoice_bill_data['document_type'];
-                    $type_option = $invoice_bill_data['type_option'];
+                    $type_option = "courier";
+
 
 
                     try{

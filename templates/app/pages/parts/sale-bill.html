@@ -82,6 +82,9 @@
                     <address class="uk-margin-top">
                         <p><strong>Shipping to</strong> {{courier_name}}</p>
                         <p>{{shipping_address}}</p>
+                        {{#if sender_name}}
+                        From {{sender_name}}
+                        {{/if}}
                     </address>
                     {{/ifCond}}
 

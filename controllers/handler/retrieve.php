@@ -3724,6 +3724,16 @@
                 elseif(isset($_REQUEST['document_id'])){
 
                 }
+                elseif($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                    $sql .= " and invoice_bills.sender_id = :sender_id ";
+                    $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                }
+                elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
+                    $sql .= " and invoice_bills.receiver_id = :receiver_id ";
+                    $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                }
+
+
                 else{
                     $sql .= " and documents.branch_id = :branch_id ";
                     $sql_data[':branch_id']= $logged_branch_id;
@@ -3878,6 +3888,16 @@
                                 $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
 
+                            //// don't join above condition
+                            if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                                $sql .= " and invoice_bills.sender_id = :sender_id ";
+                                $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                            }
+                            elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
+                                $sql .= " and invoice_bills.receiver_id = :receiver_id ";
+                                $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                            }
+
 
                             $sql .= " order by documents.time desc ";
                             $next_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
@@ -3935,6 +3955,16 @@
                             $join_query .= " left join prescriptions on prescriptions.document_row_id = documents.id ";
                             $sql .= " and prescriptions.receiver_id = :receiver_id ";
                             $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                        }
+
+                        //// don't join above condition
+                        if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                            $sql .= " and invoice_bills.sender_id = :sender_id ";
+                            $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                        }
+                        elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
+                            $sql .= " and invoice_bills.receiver_id = :receiver_id ";
+                            $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
 
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
@@ -5720,7 +5750,7 @@
             case when check_user.id is null then 0 else check_user.signature_switch end as check_user_signature_switch,
             case when check_user.id is null then 0 else checked_documents.status end as check_status_text,
             
-            invoice_bills.net_payable_amount as total_amount,
+            invoice_bills.net_payable_amount as total_amount,vendor.name as sender_name,
             sales_coordinator_info.name as sales_coordinator_name,branches.name as branch_name,branches.address as branch_address,
             sales_coordinator_info.mobile as coordinator_mobile
             ";

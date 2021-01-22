@@ -267,7 +267,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                         label:x.name,
                                                         value:x.label
                                                     };
-                                                    if (Models.logged_user_type($rootScope) !== 'system_designer'){
+                                                    if (Models.logged_user_type($rootScope) === 'admin'){
                                                         let type_link = doc_type_info.label+"/"+x.label;
                                                         if (Models.menu_permission(type_link,$rootScope)){
                                                             this.addOption(select_object);
@@ -824,7 +824,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                         if ($scope.document_sub_type){
                             /// add cash sale invoice
-                            if ($scope.document_sub_type === "courier"){
+                            if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                                 let other = {
                                     form_name:$(this).closest("form"),
                                     data:{
@@ -1274,7 +1274,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 },[],other);
                             }
                             /// edit cash sale invoice
-                            else if ($scope.document_sub_type === "courier"){
+                            else if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                                 let document_info = $("#document_edit_form").data();
                                 let other = {
                                     form_name:$(this).closest("form"),
