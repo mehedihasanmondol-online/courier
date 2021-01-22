@@ -1901,26 +1901,29 @@
 
                                 $account_model['source'][] = array(
                                     "name" => "courier_item_charge",
-                                    "amount" => $rate,
+                                    "amount" => $charge,
                                     "source_id" => $invoice_bill_data['receiver_id'],
                                 );
 
                                 $account_model['source'][] = array(
                                     "name" => "vendor_courier_item_charge",
-                                    "amount" => $rate,
+                                    "amount" => $charge,
                                     "source_id" => $invoice_bill_data['sender_id'],
                                 );
-                                $account_model['source'][] = array(
-                                    "name" => "courier_item_rate",
-                                    "amount" => $rate,
-                                    "source_id" => $invoice_bill_data['receiver_id'],
-                                );
+                                if ($cod){
+                                    $account_model['source'][] = array(
+                                        "name" => "courier_item_rate",
+                                        "amount" => $rate,
+                                        "source_id" => $invoice_bill_data['receiver_id'],
+                                    );
 
-                                $account_model['source'][] = array(
-                                    "name" => "vendor_courier_item_rate",
-                                    "amount" => $rate,
-                                    "source_id" => $invoice_bill_data['sender_id'],
-                                );
+                                    $account_model['source'][] = array(
+                                        "name" => "vendor_courier_item_rate",
+                                        "amount" => $rate,
+                                        "source_id" => $invoice_bill_data['sender_id'],
+                                    );
+                                }
+
 
                                 $total_info['total_charge'] += $charge;
                                 if ($cod){

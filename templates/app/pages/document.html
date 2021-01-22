@@ -55,7 +55,7 @@
 <!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
 <!--                                    </div>-->
 
-                                    <div class="uk-display-inline" ng-if="document.type_option == 'courier' || document.type_option == 'payment'  || document.type_option == 'collection' ">
+                                    <div class="uk-display-inline" ng-if="(document.type_option == 'courier' && document_sub_type != 'courier_request') || document.type_option == 'payment'  || document.type_option == 'collection' ">
                                         <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
                                         <span ng-if="document.payment_status == 'paid'" class="uk-badge uk-badge-success payment-status">Paid</span>
                                         <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
@@ -142,7 +142,7 @@
                                 <!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
                                 <!--                                    </div>-->
 
-                                <div class="uk-display-inline" ng-if="document.type_option == 'cash_sale' || document.type_option == 'payment'  || document.type_option == 'collection' ">
+                                <div class="uk-display-inline" ng-if="(document.type_option == 'courier' && document_sub_type != 'courier_request') || document.type_option == 'payment'  || document.type_option == 'collection' ">
                                     <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
                                     <span ng-if="document.payment_status == 'paid'" class="uk-badge uk-badge-success payment-status">Paid</span>
                                     <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
@@ -171,7 +171,7 @@
         </div>
     </div>
     <div>
-        <ng-include src="'templates/app/pages/parts/sale-bill.html'" onload="templates_init()" ng-if="document_manager.courier"></ng-include>
+        <ng-include src="'templates/app/pages/parts/sale-bill.html'" onload="templates_init()" ng-if="document_manager.courier || document_manager.courier_request"></ng-include>
         <ng-include src="'templates/app/pages/parts/gdn.html'" onload="templates_init()" ng-if="document_manager.gdn"></ng-include>
         <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.return_cash_memo || document_manager.return_bill_memo || document_manager.receipt_memo"></ng-include>
         <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.distributed_bill_memo"></ng-include>

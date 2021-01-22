@@ -7589,6 +7589,115 @@
             return $return_object;
 
         }
+        function invoice_request_confirm(){
+            $return_object = array(
+                "status" => 0,
+                "assign" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $validation = $this->validator->invoice_request_confirm_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
 
+            }
+            else{
+                $document_row_id = $_REQUEST['document_row_id'];
+                $sql = "left join documents on documents.id = invoice_bills.document_row_id
+                where invoice_bills.document_row_id = :id and documents.active != :delete";
+                $before_status = $common->retriever("invoice_bills","invoice_bills.active,documents.document_id,invoice_bills.receiver_id,invoice_bills.sender_id",$sql,array(
+                    ":delete" => 2,
+                    ":id" => $document_row_id
+                ));
+                if ($before_status){
+                    if ($before_status['active'] == 1){
+                        $return_object['messages'][] = "Already confirmed";
+                    }
+                    elseif($before_status['active'] == 0){
+                        try{
+                            $document_id = $before_status['document_id'];
+                            $account_model = array(
+                                "document_type" => "invoice",
+                                "document_id" => $document_id,
+                                "source" => array()
+                            );
+                            $items = $common->retriever("invoice_bill_items","*","where document_row_id = :document_row_id",array(
+                                ":document_row_id" => $document_row_id
+                            ),true);
+                            foreach ($items as $item){
+                                $rate = $item['rate'];
+                                $charge = $item['charge'];
+                                $cod = $item['cash_on_delivery'];
+                                $account_model['source'][] = array(
+                                    "name" => "courier_item_charge",
+                                    "amount" => $charge,
+                                    "source_id" => $before_status['receiver_id'],
+                                );
+
+                                $account_model['source'][] = array(
+                                    "name" => "vendor_courier_item_charge",
+                                    "amount" => $charge,
+                                    "source_id" => $before_status['sender_id'],
+                                );
+                                if ($cod){
+                                    $account_model['source'][] = array(
+                                        "name" => "courier_item_rate",
+                                        "amount" => $rate,
+                                        "source_id" => $before_status['receiver_id'],
+                                    );
+
+                                    $account_model['source'][] = array(
+                                        "name" => "vendor_courier_item_rate",
+                                        "amount" => $rate,
+                                        "source_id" => $before_status['sender_id'],
+                                    );
+                                }
+                            }
+                            $accounts_assign = $common->account_manager($account_model);
+
+                            $status_columns = "document_row_id,status,note,time,active";
+                            $status_values = ":document_row_id,:status,:note,:time,:active";
+                            $status_change = $common->creator("invoice_status",$status_columns,$status_values,array(
+                                ":document_row_id" => $document_row_id,
+                                ":status" => "received",
+                                ":note" => "",
+                                ":time" => $common->custom_time(),
+                                ":active" => 1
+                            ));
+                            if ($status_change){
+                                $sql = "active = :active where document_row_id = :document_row_id";
+                                $update = $common->modifier("invoice_bills",$sql,array(
+                                    ":document_row_id" => $document_row_id,
+                                    ":active" => 1
+                                ));
+                                if ($update){
+                                    $return_object[] = "Save successfully";
+                                    $return_object['status'] = 1;
+                                }
+                            }
+
+
+
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = $exception->getMessage();
+                        }
+                    }
+                }
+                else{
+                    $return_object['errors'][] = "Document info not found";
+                }
+
+
+            }
+
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
 
     }

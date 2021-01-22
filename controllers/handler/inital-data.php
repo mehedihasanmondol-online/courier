@@ -1588,44 +1588,49 @@
                     "name" => "Invoice",
                     "label" => "invoice",
                     "options" => array(
-                        array(
-                            "name" => "Sales invoice",
-                            "label" => "cash_sale"
-                        ),
+//                        array(
+//                            "name" => "Sales invoice",
+//                            "label" => "cash_sale"
+//                        ),
                         array(
                             "name" => "Invoice",
                             "label" => "courier"
                         ),
+                        array(
+                            "name" => "Request",
+                            "label" => "courier_request"
+                        ),
+
 
                         array(
                             "name" => "Cash memo",
                             "label" => "cash_memo"
                         ),
-                        array(
-                            "name" => "Sales return",
-                            "label" => "sale_return"
-                        ),
-                        array(
-                            "name" => "Sale delete",
-                            "label" => "sale_delete"
-                        ),
-                        array(
-                            "name" => "Delivery challan",
-                            "label" => "delivery_challan"
-                        ),
-                        array(
-                            "name" => "Changes memo",
-                            "label" => "delivery_change"
-                        ),
-
-                        array(
-                            "name" => "Undelivered sales",
-                            "label" => "undelivered_cash_sale"
-                        ),
-                        array(
-                            "name" => "Undelivered cancel",
-                            "label" => "undelivered_cancel"
-                        ),
+//                        array(
+//                            "name" => "Sales return",
+//                            "label" => "sale_return"
+//                        ),
+//                        array(
+//                            "name" => "Sale delete",
+//                            "label" => "sale_delete"
+//                        ),
+//                        array(
+//                            "name" => "Delivery challan",
+//                            "label" => "delivery_challan"
+//                        ),
+//                        array(
+//                            "name" => "Changes memo",
+//                            "label" => "delivery_change"
+//                        ),
+//
+//                        array(
+//                            "name" => "Undelivered sales",
+//                            "label" => "undelivered_cash_sale"
+//                        ),
+//                        array(
+//                            "name" => "Undelivered cancel",
+//                            "label" => "undelivered_cancel"
+//                        ),
 
 
 

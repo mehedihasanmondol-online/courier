@@ -404,17 +404,17 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                         invoice_status:true
                     };
                     $scope.page_title = "Current status";
-                    $scope.collection_name = "invoice_bills";
+                    $scope.collection_name = "invoice_status";
                     $scope.columnDefs = [
-                        // {
-                        //     targets:-1,
-                        //     render:function (data) {
-                        //         let html = $(".raw-item-action").html();
-                        //         let template = Handlebars.compile(html)(data);
-                        //         return template;
-                        //     },
-                        //     orderable:false
-                        // }
+                        {
+                            targets:0,
+                            render:function (data,type,row_data) {
+                                let html = $(".document-link").html();
+                                let template = Handlebars.compile(html)(row_data);
+                                return template;
+                            },
+                            orderable:false
+                        }
                     ];
                     $scope.table_columns_format = [
                         {

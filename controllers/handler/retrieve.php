@@ -1225,15 +1225,15 @@
                                         $search_table = "branches";
                                         $search_column = "address";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "invoice_id"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "invoice_id"){
                                         $search_table = "documents";
                                         $search_column = "member_id";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "status"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "status"){
                                         $search_table = "invoice_status";
                                         $search_column = "status";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "time"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "time"){
                                         $search_table = "invoice_status";
                                         $search_column = "time";
                                     }
@@ -1383,7 +1383,7 @@
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
                         elseif (isset($get_query_data['invoice_status'])){
-                            $sql .= " and invoice_status.id is not null group by invoice_status.document_row_id having invoice_status.time = max(invoice_status.time) ";
+                            $sql .= " and invoice_status.id = (select max(id) as max_id from invoice_status group by document_row_id) ";
                         }
 
 
@@ -1505,15 +1505,15 @@
                                         $dir_table = "branches";
                                         $dir_column = "address_line_1";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "invoice_id"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "invoice_id"){
                                         $dir_table = "documents";
                                         $dir_column = "member_id";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "status"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "status"){
                                         $dir_table = "invoice_status";
                                         $dir_column = "status";
                                     }
-                                    elseif ( $table_name == "invoice_bills" and $column_name == "time"){
+                                    elseif ( $table_name == "invoice_status" and $column_name == "time"){
                                         $dir_table = "invoice_status";
                                         $dir_column = "time";
                                     }
@@ -1753,12 +1753,12 @@
                             $table_name_with_join .= " left join branches on branches.branch_id = store_withdrawals.branch_id ";
                             $columns = "store_withdrawals.*,branches.name as sender_name,branches.logo as sender_image";
                         }
-                        elseif ($table_name == "invoice_bills"){
-                            $table_name_with_join .= " left join documents on documents.id = invoice_bills.document_row_id 
-                            left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id 
+                        elseif ($table_name == "invoice_status"){
+                            $table_name_with_join .= " left join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
+                            left join documents on documents.id = invoice_bills.document_row_id
                             
                             ";
-                            $columns = "invoice_status.time,invoice_status.status,documents.member_id as invoice_id,max(invoice_status.time) as max_time ";
+                            $columns = "invoice_status.time,invoice_status.status,documents.member_id as invoice_id,documents.type,documents.type_option,documents.document_id,documents.member_id  ";
                         }
 
                         elseif ($table_name == "appointments"){
@@ -3539,6 +3539,9 @@
             else{
                 $return_object['errors'][] = "Document type option undefined";
             }
+            if ($type_option == "courier_request"){
+                $type_option = "courier";
+            }
 
             //// search customization by keyword labels
             if (isset($_REQUEST['keyword_labels'])){
@@ -3573,7 +3576,7 @@
                     $memo = 1;
                 }
                 if ($type_option == "courier"){
-                    $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id and invoice_bills.active = '1' ";
+                    $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id ";
                     $sql .= " left join customer_vendors on  customer_vendors.user_id = invoice_bills.receiver_id ";
                     $sql .= " left join customer_vendors as vendor on  vendor.user_id = invoice_bills.sender_id ";
                     $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  
@@ -3659,12 +3662,23 @@
 
 
                 $sql .= " left join checked_documents on checked_documents.document_row_id = documents.id 
-                where documents.type=:type and documents.type_option=:type_option and documents.active!=:active ";
+                where documents.type=:type and documents.type_option=:type_option  and documents.active!=:active ";
                 $sql_data = array(
                     ":type" => $document_type,
                     ":type_option" => $type_option,
                     ":active" => 2,
                 );
+
+                if ($_REQUEST['type_option'] == "courier_request"){
+                    $sql .= "  and invoice_bills.active=:invoice_active ";
+                    $sql_data[':invoice_active'] = 0;
+                }
+
+                elseif ($_REQUEST['type_option'] == "courier"){
+                    $sql .= "  and invoice_bills.active=:invoice_active ";
+                    $sql_data[':invoice_active'] = 1;
+                }
+
 
                 if ($type_option == "undelivered_cash_sale"){
                     $sql .= " and invoice_bills.deliverable = :deliverable_status ";
@@ -3841,6 +3855,18 @@
                                 $sql_data[':type_option'] = "cash_sale";
                                 $sql_data[':deliverable_status'] = 1;
                             }
+                            elseif ($_REQUEST['type_option'] == "courier"){
+                                $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                                $sql .= " and invoice_bills.active = :active ";
+                                $sql_data[':active'] = 1;
+                            }
+                            elseif ($_REQUEST['type_option'] == "courier_request"){
+                                $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                                $sql .= " and invoice_bills.active = :active ";
+                                $sql_data[':active'] = 0;
+                            }
+
+
                             elseif ($type_option == "customer_order" and $customer_id){
                                 $join_query .= " left join orders on orders.document_row_id = documents.id ";
                                 $sql .= " and orders.receiver_id = :receiver_id ";
@@ -3889,6 +3915,16 @@
                             $sql .= " and invoice_bills.deliverable = :deliverable_status ";
                             $sql_data[':type_option'] = "cash_sale";
                             $sql_data[':deliverable_status'] = 1;
+                        }
+                        elseif ($_REQUEST['type_option'] == "courier"){
+                            $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                            $sql .= " and invoice_bills.active = :active ";
+                            $sql_data[':active'] = 1;
+                        }
+                        elseif ($_REQUEST['type_option'] == "courier_request"){
+                            $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                            $sql .= " and invoice_bills.active = :active ";
+                            $sql_data[':active'] = 0;
                         }
                         elseif ($type_option == "customer_order" and $customer_id){
                             $join_query .= " left join orders on orders.document_row_id = documents.id ";
@@ -5653,9 +5689,6 @@
         function invoice_bill_info($invoice_id){
             $invoice_data = array();
             $bangla_switch = $this->common->bangla_switch();
-//            $sale_return = "(select distinct documents.document_id from invoice_bill_returns
-//            left join documents on documents.id = invoice_bill_returns.document_row_id
-//            where documents.active=:active_return and invoice_bill_returns.document_row_id_of = invoice_bills.document_row_id)";
 
             $invoice_sql = "inner join documents on documents.id=invoice_bills.document_row_id 
             left join customer_vendors as customer on customer.user_id = invoice_bills.receiver_id 
@@ -6912,10 +6945,9 @@
             $original_connection = $this->common->connection;
             if ($customer_payments or $from_main_domain){
                 $this->common->connection = $this->common->main_domain_connection;
-
             }
 
-            if ($document_type_option == "courier" ){
+            if ($document_type_option == "courier" or $document_type_option == "courier_request" ){
                 $document_info = $retriever->invoice_bill_info($document_id);
             }
             elseif($document_type_option == "gdn"){

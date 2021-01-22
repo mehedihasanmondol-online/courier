@@ -1820,13 +1820,6 @@ altair_documents  = {
                     data.software_info = software_info;
                 }
                 data.mail_sender = 0;
-                // if ($scope.public_view){
-                //     data.mail_sender = 0;
-                // }
-                // else if($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "one_time_service"){
-                //     data.mail_sender = 1;
-                // }
-
 
                 data.logged_user_type = Models.logged_user_type($scope.root);
                 data.edit = Models.permission_of_part($scope.document_sub_type+"_edit",$scope.root);

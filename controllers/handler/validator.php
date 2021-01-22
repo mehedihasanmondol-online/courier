@@ -4010,6 +4010,29 @@
             }
             return $return_object;
         }
+        function invoice_request_confirm_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+//                'document_row_id' => 'required',
+//                'status' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
 
         function delivery_change_info_validator()
         {

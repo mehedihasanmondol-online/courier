@@ -98,10 +98,14 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         customer_order:0,
                         prescription:0,
                         courier:0,
+                        courier_request:0,
                     };
                     $scope.document_add_permission = 0;
                     if (logged_user_type === "system_designer"){
                         $scope.default_document_sub_type = "courier";
+                        if (logged_user_type === "vendor_controller"){
+                            $scope.default_document_sub_type = "courier_request";
+                        }
                         if ($scope.doc_type === "bill"){
                             $scope.default_document_sub_type = "cash_bill";
                         }
@@ -194,6 +198,13 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         "delivery_change",
                         "undelivered_cancel",
                     ];
+                    if (logged_user_type === "vendor_controller"){
+                        without_add.push("courier");
+                    }
+                    else{
+                        without_add.push("courier_request");
+                    }
+
                     $scope.document_add_permission_checker = function(document_sub_type){
                         let index = without_add.indexOf(document_sub_type);
                         if (index === -1){
@@ -1700,6 +1711,30 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         });
 
                     });
+
+                    $("#page_content").on("click","#document_request_confirm",function () {
+                        let id = $(this).attr("data-id");
+                        Models.confirm(function () {
+                            let other = {
+                                data:{
+                                    document_row_id:id
+                                }
+                            };
+                            Models.request_sender($http,"update","invoice_request_confirm",function (data) {
+                                if (data.status){
+                                    let index = Models.index_number($scope.rows, "id", id);
+                                    if (index !== -1) {
+                                        $scope.rows.splice(index, 1);
+                                        $timeout(function () {
+                                            altair_documents.open_document($http, $scope);
+                                        });
+                                    }
+                                }
+                            },[],other);
+                        });
+
+                    });
+
 
                     /// document authorized
                     $("#page_content").on("click",".document-authorize",function () {

@@ -59,6 +59,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                         let table = $( '#dt_tableHeeshab' ).dataTable().api();
                         table.draw();
                     }
+
                     $scope.keyword = "";
                     $scope.message = "Assigned";
                     $timeout(function () {
