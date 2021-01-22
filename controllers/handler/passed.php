@@ -1956,8 +1956,19 @@
                                 ":creator_id" => $logged_user_id,
                                 ":shipping_address" => isset($_REQUEST['shipping_address']) ? $_REQUEST['shipping_address'] : "",
                                 ":courier_area" => isset($_REQUEST['area']) ? $_REQUEST['area'] : "",
+                                ":commission_percent" => 0,
+                                ":total_commission" => 0,
 
                             );
+                            $sender_info = $this->retriever->customer_vendor_info($invoice_bill_sql_data[':sender_id']);
+                            if($sender_info){
+                                $invoice_bill_sql_data[':total_commission'] = $total_info['total_rate'] * $sender_info['commission'] / 100;
+                                $invoice_bill_sql_data[':commission_percent'] = $sender_info['commission'];
+                            }
+                            if ($total_info['total_rate'] and !$sender_info){
+                                $return_object['messages'][] = "Vendor required for cash on delivery";
+                                return $return_object;
+                            }
                             if ($common->logged_user_type() == "vendor_controller"){
                                 $invoice_bill_sql_data[':active'] = 0;
                             }
@@ -1965,8 +1976,8 @@
 
 
                             //// send invoice_bill data
-                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type";
-                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type";
+                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type,commission_percent,total_commission";
+                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type,:commission_percent,:total_commission";
                             $send = $common->creator("invoice_bills",$invoice_bill_columns,$invoice_bill_values,$invoice_bill_sql_data);
                             if ($send){
                                 $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time,charge,cash_on_delivery";
@@ -8633,11 +8644,8 @@
 
                         $payment_amount = $net_payable_amount - $total_paid_amount;
 
-                        if ($amount > $payment_amount ){
-                            $return_object['messages'][] = "Amount not more than ".$payment_amount;
-                        }
-                        elseif ($amount <= 0){
-                            $return_object['messages'][] = "Amount not less than 0";
+                        if ($net_payable_amount != $amount ){
+                            $return_object['messages'][] = "Amount must be equivalent of $net_payable_amount";
                         }
                         else{
 

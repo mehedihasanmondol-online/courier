@@ -5289,7 +5289,7 @@
 
 
                             if ($document_sub_type == "courier"){
-                                $invoice_bill_info = $this->retriever("invoice_bills","sender_id",
+                                $invoice_bill_info = $this->retriever("invoice_bills","sender_id,total_commission",
                                     "where document_row_id = :document_row_id",array(
                                         ":document_row_id" => $document_of
                                     ));
@@ -5303,6 +5303,18 @@
                                         "advance_source" => $request_bank_id,
                                         "account_id" => $account_id,
                                     );
+                                    if ($invoice_bill_info['total_commission']){
+                                        $account_model['source'][] = array(
+                                            "name" => "market_commission",
+                                            "amount" => $invoice_bill_info['total_commission'],
+                                            "source_id" => $invoice_bill_info['sender_id'],
+                                            "method" => $transaction_method,
+                                            "advance_source" => $request_bank_id,
+                                            "account_id" => $account_id,
+                                        );
+                                    }
+
+
                                 }
 
 
