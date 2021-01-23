@@ -2169,7 +2169,7 @@
                         $get_data = $this->retriever("devices","id",$check_sql,array_merge($check_sql_data,array(":delete" => 2)));
 
                         if (!$get_data){
-                            if ($this->id_type_name($user_id) != "system_designer"){
+                            if ($this->id_type_name($user_id) == "admin" ){
                                 $before_assigned_devices = $this->retriever("devices","id","where user_id = :user_id and active != :delete",array(
                                     ":user_id" => $user_id,
                                     ":delete" => 2

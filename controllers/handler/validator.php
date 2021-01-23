@@ -54,6 +54,9 @@
                 "errors" => array(),
                 "messages" => array()
             );
+            if (!isset($_REQUEST['designation']) and isset($_REQUEST['before_designation'])){
+                $_REQUEST['designation'] = $_REQUEST['before_designation'];
+            }
             $rules = [
                 'name'                  => 'required',
                 'member_id'             => 'required',
@@ -369,14 +372,14 @@
                     $return_object['permission_parts'] = $data_for_entry;
                 }
                 else{
-                    if (isset($_REQUEST['edit'])){
-                        $user_type = $this->common->id_type_name($_REQUEST['user_id']);
-                        if ($user_type == "admin"){
-                            if (isset($_REQUEST['edit']) and ($_REQUEST['user_id'] != $_SESSION['logged_user_id'])){
-                                $return_object['messages'][] = "Permission parts not set";
-                            }
-                        }
-                    }
+//                    if (isset($_REQUEST['edit'])){
+//                        $user_type = $this->common->id_type_name($_REQUEST['user_id']);
+//                        if ($user_type == "admin"){
+//                            if (isset($_REQUEST['edit']) and ($_REQUEST['user_id'] != $_SESSION['logged_user_id'])){
+//                                $return_object['messages'][] = "Permission parts not set";
+//                            }
+//                        }
+//                    }
 
 
                 }

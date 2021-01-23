@@ -10,6 +10,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
     $scope.document_row_id = 0;
     $scope.cameras = [];
     $scope.active_camera = "";
+    $scope.alternate_buttons = [];
     let current_scanner = null;
     Models.get_basic_info($http,$rootScope,function () {
         $timeout(function () {
@@ -20,8 +21,6 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
         let invoice_status_list = Models.invoice_status_list($rootScope);
         
         $scope.search = function(e=null){
-
-
             let process = false;
             if (e){
                 let keyCode = e.keyCode || e.which;
@@ -35,6 +34,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
 
             if (process){
                 $scope.message = "Searching...";
+
                 Models.request_sender($http,"get","invoice_last_status",function (data) {
                     $scope.message = "";
                     if (data.invoice_status !== undefined){
@@ -43,6 +43,20 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                         let filter_status = Models.filter_in_array(invoice_status_list,{label:data.invoice_status});
                         if (filter_status){
                             let next_status = filter_status.next[0];
+                            if (filter_status.next.length > 1){
+                                $scope.alternate_buttons = [];
+                                let i = 0;
+                                console.log('fired')
+                                for (let name of filter_status.next){
+                                    if (i){
+                                        $scope.alternate_buttons.push({
+                                            value:name,
+                                            name:Models.readable_text(name)
+                                        });
+                                    }
+                                    i++;
+                                }
+                            }
                             $scope.button_name = Models.readable_text(next_status);
                             $scope.status = next_status;
                             $("[name='name']").focus();
@@ -64,6 +78,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
             }
 
         };
+
         $scope.camera_switch = function(camera_id){
             if (current_scanner){
                 current_scanner.stop();
@@ -120,7 +135,14 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
         });
 
 
+        $scope.alternate_action = function(status){
+            $scope.status = status;
+            $timeout(function () {
+                $scope.submit();
+            });
 
+
+        };
         $scope.submit = function () {
             let other = {
                 form_name:".invoice-status-change"
@@ -144,9 +166,11 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                     $scope.status = "";
                     $scope.button_name = "Search";
 
+
                     Models.init_requirement();
 
                 }
+                $scope.alternate_buttons = [];
                 // console.log(data);
             },[],other,$scope);
         };

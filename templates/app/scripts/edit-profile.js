@@ -1,6 +1,7 @@
 // profile edit
 app.register.controller("edit-profile",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
     $scope.page_title = "Edit profile";
+    $scope.designation_switch = 0;
     let ck_instance_1 = null;
     Models.get_basic_info($http,$rootScope,function () {
         let user_id = $routeParams.user_id;
@@ -171,6 +172,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     $scope.access_menus_switch = 1;
                     $scope.permission_parts_switch = 1;
                     $scope.permission_branches_switch = 1;
+                    $scope.designation_switch = 1;
                     if (Models.permission_of_part("reset_device_information",$rootScope)){
                         $scope.device_permission = 1;
                     }
@@ -178,7 +180,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 }
                 else if ($scope.controller_type === "worker"){
-                    $scope.permission_parts_switch = 1;
+                    $scope.permission_branches_switch = 1;
                 }
                 // else if ($scope.controller_type === "seller"){
                 //     $scope.permission_branches_switch = 1;
@@ -279,6 +281,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     before_nid: $scope.user.nid,
                     before_signature: $scope.user.signature,
                     before_active: $scope.user.active,
+                    before_designation: $scope.user.designation_id,
                     before_login_schedule: "",
                     login_schedule: "",
                     edit:1,

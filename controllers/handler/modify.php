@@ -536,7 +536,7 @@
                                                     }
                                                 }
                                                 else{
-                                                    $return_object['errors'][] = "Permission parts not set";
+//                                                    $return_object['errors'][] = "Permission parts not set";
                                                 }
                                             }
 

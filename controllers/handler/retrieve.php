@@ -3732,6 +3732,11 @@
                     $sql .= " and invoice_bills.receiver_id = :receiver_id ";
                     $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                 }
+                elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
+                    $sql .= " and invoice_bills.coordinator = :coordinator ";
+                    $sql_data[':coordinator']= $common->logged_user_id();
+                }
+
 
 
                 else{
@@ -3897,6 +3902,11 @@
                                 $sql .= " and invoice_bills.receiver_id = :receiver_id ";
                                 $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
+                            elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
+                                $sql .= " and invoice_bills.coordinator = :coordinator ";
+                                $sql_data[':coordinator']= $common->logged_user_id();
+                            }
+
 
 
                             $sql .= " order by documents.time desc ";
@@ -3965,6 +3975,10 @@
                         elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
                             $sql .= " and invoice_bills.receiver_id = :receiver_id ";
                             $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                        }
+                        elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
+                            $sql .= " and invoice_bills.coordinator = :coordinator ";
+                            $sql_data[':coordinator']= $common->logged_user_id();
                         }
 
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);

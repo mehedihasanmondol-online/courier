@@ -529,7 +529,7 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "seller" => 0,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1
                 );
                 $list[] = array(
@@ -700,6 +700,7 @@
                     "active" => 1,
                     "menu_type" => "single",
                     "admin" => 1,
+                    "worker" => 1,
                     "seller" => 1,
                     "vendor_controller" => 1,
                     "system_designer" => 1
@@ -1027,7 +1028,7 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "seller" => 1,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1
                 ),
 //                array(
@@ -1056,7 +1057,7 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "seller" => 1,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1
                 ),
 //                array(
@@ -1542,13 +1543,14 @@
                     "label" => "reset_device_information"
                 ),
 
+
                 //// Service
-                array(
-                    "name" => "Service",
-                    "id" => 60,
-                    "parent_id" => 0,//first stage
-                    "label" => "service"
-                ),
+//                array(
+//                    "name" => "Service",
+//                    "id" => 60,
+//                    "parent_id" => 0,//first stage
+//                    "label" => "service"
+//                ),
 
                 //sales invoice
                 array(
@@ -2007,7 +2009,7 @@
                 array(
                     "name" => "Shipped",
                     "label" => "shipped",
-                    "next" => ["delivered","return"],
+                    "next" => ["confirm","return"],
                     "icon" => "local_shipping"
                 ),
                 array(

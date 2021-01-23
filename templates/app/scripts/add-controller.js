@@ -57,7 +57,8 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                 $scope.device_permission = 1;
             }
             else if ($scope.controller_type === "worker"){
-                $scope.permission_parts_switch = 1;
+                // $scope.permission_parts_switch = 1;
+                $scope.permission_branches_switch = 1;
             }
             else if ($scope.controller_type === "seller"){
                 $scope.permission_branches_switch = 1;
@@ -102,7 +103,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                     else if ($scope.controller_type === "worker"){
                         $timeout(function () {
                             Models.tree_script_loader(function () {
-                                altair_tree.tree_a(".access-permission-parts");
+                                altair_tree.tree_a(".access-permission-branches");
                             });
 
                         });

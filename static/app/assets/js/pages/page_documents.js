@@ -953,9 +953,8 @@ altair_documents  = {
                     });
                     let $rootScope = $scope.root;
                     Models.controller_finder($http,$rootScope,{
-                        user_type:"admin",
+                        controller_type:"worker",
                         key_name:"coordinator_document",
-                        designation:"worker"
                     });
 
 
@@ -1430,9 +1429,8 @@ altair_documents  = {
                             Models.multiple_image_uploader().init();
                             let $rootScope = $scope.root;
                             Models.controller_finder($http,$rootScope,{
-                                user_type:"admin",
+                                controller_type:"worker",
                                 key_name:"coordinator_document",
-                                designation:"worker"
                             });
 
 

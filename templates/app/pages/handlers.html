@@ -9,10 +9,9 @@
                         <div class="uk-vertical-align-middle ">
                             <ul id="contact_list_filter" class="uk-subnav uk-subnav-pill uk-margin-remove">
                                 <li ng-if="controller_type && controller_type != 'seller' " class=""><a href="add-controller/((controller_type))">Add new</a></li>
-                                <li ng-if="controller_type && controller_type == 'seller' " class=""><a href="doctor-registration">Add new</a></li>
                                 <li class="((all_switch | if : 'uk-active'))"><a href="handlers">All</a></li>
                                 <li class="((admin_switch | if : 'uk-active'))"><a href="handlers/admin">Admin</a></li>
-                                <li class="((seller_switch | if : 'uk-active'))"><a href="handlers/seller">Doctor</a></li>
+                                <li class="((worker_switch | if : 'uk-active'))"><a href="handlers/worker">Worker</a></li>
                                 <li ng-if="logged_user_type=='system_designer'" class="((system_designer_switch | if : 'uk-active'))"><a href="handlers/system_designer">System designer</a></li>
                                 <!--<li data-ng-click="export()" data-uk-tooltip="" title="Export data"><a href="#"><i class="material-icons">save_alt</i></a></li>-->
                             </ul>
