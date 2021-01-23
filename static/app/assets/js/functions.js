@@ -8,6 +8,7 @@ Models.connection = 0;
 
 
 Models.intervals = [];
+Models.scanners = [];
 Models.custom_filter = function(obj,key_name,value,list=false,negetive=false){
     let find_item=obj.filter(function(item){
         if (negetive) {

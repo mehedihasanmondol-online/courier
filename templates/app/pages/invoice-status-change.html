@@ -8,20 +8,32 @@
                         <div class="parsley-row uk-width-medium-1-2">
                             <label>Invoice id</label>
                             <input class="md-input item-name-input"  data-ng-keyup="search($event)" type="text" name="name" ng-model="keyword" required>
+                            <div style="min-height: 30px" class="uk-margin-bottom">
+                                <span class="uk-text-danger uk-text-bold">((message))</span>
+                            </div>
+                            <div class="uk-form-row uk-margin-bottom submit-button-action">
+                                <button class="md-btn md-btn-primary" data-button-name="save">((button_name))</button>
+                            </div>
                         </div>
                         <div class="parsley-row uk-width-medium-1-2 finding-status">
-                            <span class="uk-text-danger uk-text-bold">((message))</span>
+
+
+                            <div class="uk-position-relative qr-code-scanner uk-display-inline-block">
+                                <video id="preview" class=" "></video>
+                                <span>((camera_message))</span>
+                            </div>
+                            <div class="uk-display-inline-block uk-padding-left uk-padding-right camera-list uk-margin-top">
+                                <a class="uk-display-block" href="#" data-ng-click="camera_switch( (($index)) )" data-camera-id="(($index))" ng-repeat="camera in cameras">
+                                    <span ng-if="camera.name">((camera.name))</span>
+                                    <span ng-if="!camera.name">Camera (($index + 1))</span>
+                                </a>
+                            </div>
                         </div>
                         <div>
                             <input type="hidden" name="document_row_id" value="((document_row_id))">
                             <input type="hidden" name="status" value="((status))">
                         </div>
 
-                    </div>
-                    <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
-                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
-                            <button class="md-btn md-btn-primary" data-button-name="save">((button_name))</button>
-                        </div>
                     </div>
 
                 </div>

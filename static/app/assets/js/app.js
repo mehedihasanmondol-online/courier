@@ -1399,6 +1399,12 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
                 clearInterval(item.id);
             }
         }
+        if (Models.scanners.length){
+            for (let item of Models.scanners){
+                item.stop();
+            }
+        }
+
 
 
 

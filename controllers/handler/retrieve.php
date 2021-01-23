@@ -1383,7 +1383,7 @@
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
                         elseif (isset($get_query_data['invoice_status'])){
-                            $sql .= " and invoice_status.id = (select max(id) as max_id from invoice_status group by document_row_id) ";
+                            $sql .= " and invoice_status.id = (select max(s2.id) as max_id from invoice_status as s2 where s2.document_row_id = invoice_status.document_row_id group by s2.document_row_id) ";
                         }
 
 
