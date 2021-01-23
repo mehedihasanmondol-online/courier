@@ -1383,7 +1383,7 @@
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
                         elseif (isset($get_query_data['invoice_status'])){
-                            $sql .= " and invoice_status.id = (select max(s2.id) as max_id from invoice_status as s2 where s2.document_row_id = invoice_status.document_row_id group by s2.document_row_id) ";
+                            $sql .= " and invoice_status.id = (select max(s2.id) as max_id from invoice_status as s2 where s2.document_row_id = invoice_status.document_row_id and s2.active != '2' group by s2.document_row_id) ";
                         }
 
 
@@ -1758,7 +1758,7 @@
                             left join documents on documents.id = invoice_bills.document_row_id
                             
                             ";
-                            $columns = "invoice_status.time,invoice_status.status,documents.member_id as invoice_id,documents.type,documents.type_option,documents.document_id,documents.member_id  ";
+                            $columns = "invoice_status.id,invoice_status.time,invoice_status.status,documents.member_id as invoice_id,documents.type,documents.type_option,documents.document_id,documents.member_id  ";
                         }
 
                         elseif ($table_name == "appointments"){

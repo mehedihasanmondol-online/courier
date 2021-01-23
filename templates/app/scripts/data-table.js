@@ -414,7 +414,20 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 return template;
                             },
                             orderable:false
-                        }
+                        },
+                        {
+                            targets:-1,
+                            render:function (data,type,row_data) {
+                                let html = $(".invoice-status-action").html();
+                                let template = Handlebars.compile(html)(row_data);
+                                if (row_data.status === 'received' || row_data.status === 'payment') {
+                                    template = "";
+                                }
+                                return template;
+                            },
+                            orderable:false
+                        },
+
                     ];
                     $scope.table_columns_format = [
                         {
@@ -430,6 +443,11 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                             label:"time",
                             name:"Time"
                         },
+                        {
+                            label:null,
+                            name:"Action"
+                        },
+
 
 
                     ];

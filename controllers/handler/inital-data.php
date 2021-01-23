@@ -2015,7 +2015,7 @@
                 array(
                     "name" => "Return",
                     "label" => "return",
-                    "next" => ["delivered"],
+                    "next" => ["confirm"],
                     "icon" => "keyboard_return"
                 ),
 
@@ -2029,7 +2029,7 @@
                     "name" => "Delivered",
                     "label" => "delivered",
                     "next" => [],
-                    "icon" => "mark_email_read"
+                    "icon" => "assignment_turned_in"
                 ),
 
 
