@@ -144,10 +144,26 @@
             </div>
             {{/ifCond}}
 
+
+        </div>
+        <div class="uk-grid uk-margin-top uk-margin-bottom hidden-print" data-uk-grid-margin="">
+            <div class="uk-width-medium-4-10">
+                <hr class="uk-grid-divider">
+            </div>
+            <div class="uk-width-medium-2-10 uk-text-center left-padding-remove" style="padding-left:5px !important;">
+                <div class="md-btn-group uk-margin-small-top report-view-type" data-uk-button-radio="{target:'.md-btn'}">
+                    <button class="md-btn md-btn-wave waves-effect waves-button uk-active md-btn-small" data-type="details">Details</button>
+                    <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="status">Status</button>
+                </div>
+            </div>
+            <div class="uk-width-medium-4-10">
+                <hr class="uk-grid-divider">
+            </div>
+
         </div>
 
 
-        <div class="uk-grid uk-margin-large-bottom">
+        <div class="uk-grid uk-margin-large-bottom details-view-content">
             <div class="uk-width-medium-1-1">
                 <form class="save-all-form">
                     <table class="uk-table">
@@ -181,7 +197,7 @@
                 </form>
 
             </div>
-            <div class="uk-width-medium-1-1 details-view-content">
+            <div class="uk-width-medium-1-1 ">
                 <div class="uk-grid" data-uk-grid-margin="">
 
                     <div class="uk-width-medium-1-2 uk-margin-top">
@@ -269,6 +285,12 @@
                         </div>
                         {{/ifCond}}
                         {{/ifCond}}
+                        {{/if}}
+                        {{#if qrcode}}
+                            <div class="uk-margin-top">
+                                <img class="qrcode-image" src="{{qrcode}}">
+                            </div>
+
                         {{/if}}
 
                         {{#if support_image_available}}
@@ -370,6 +392,38 @@
             </div>
 
 
+
+        </div>
+        <div class="status-view-content uk-hidden">
+            <div class="wizard clearfix">
+                <div class="steps clearfix">
+                    <ul>
+                        {{#each invoice_status_steps}}
+                        <li class="{{#if status}} done {{/if}}">
+                            <a href="#">
+                                <span class="number">{{calc @index '+' 1}}</span>
+                                <span class="title">{{name}}</span>
+
+                            </a>
+                        </li>
+                        {{/each}}
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <div class="timeline timeline_small uk-margin-bottom uk-margin-top">
+                    {{#each invoice_status}}
+                    <div class="timeline_item">
+                        <div class="timeline_icon timeline_icon_success"><i class="material-icons">{{icon}}</i></div>
+                        <div class="timeline_date">
+                            {{time}}
+                        </div>
+                        <div class="timeline_content">{{name}}</div>
+                    </div>
+                    {{/each}}
+
+                </div>
+            </div>
 
         </div>
     </div>

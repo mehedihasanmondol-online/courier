@@ -1995,29 +1995,41 @@
                 array(
                     "name" => "Received",
                     "label" => "received",
-                    "next" => ["shipped"]
+                    "next" => ["shipped"],
+                    "icon" => "add_task"
                 ),
                 array(
                     "name" => "Payment",
                     "label" => "payment",
-                    "next" => ["shipped"]
+                    "next" => ["shipped"],
+                    "icon" => "payment"
                 ),
                 array(
                     "name" => "Shipped",
                     "label" => "shipped",
-                    "next" => ["delivered","return"]
+                    "next" => ["delivered","return"],
+                    "icon" => "local_shipping"
                 ),
                 array(
                     "name" => "Return",
                     "label" => "return",
-                    "next" => ["delivered"]
+                    "next" => ["delivered"],
+                    "icon" => "keyboard_return"
                 ),
 
                 array(
                     "name" => "Confirm",
                     "label" => "confirm",
-                    "next" => []
+                    "next" => ["delivered"],
+                    "icon" => "thumb_up_alt"
                 ),
+                array(
+                    "name" => "Delivered",
+                    "label" => "delivered",
+                    "next" => [],
+                    "icon" => "mark_email_read"
+                ),
+
 
 
             );

@@ -5717,6 +5717,7 @@
             return $links;
         }
         function invoice_bill_info($invoice_id){
+
             $invoice_data = array();
             $bangla_switch = $this->common->bangla_switch();
 
@@ -5752,7 +5753,7 @@
             
             invoice_bills.net_payable_amount as total_amount,vendor.name as sender_name,
             sales_coordinator_info.name as sales_coordinator_name,branches.name as branch_name,branches.address as branch_address,
-            sales_coordinator_info.mobile as coordinator_mobile
+            sales_coordinator_info.mobile as coordinator_mobile,documents.qrcode
             ";
             $find = $this->common->retriever("invoice_bills",$columns,$invoice_sql,$invoice_sql_data);
             if ($find){
@@ -5762,7 +5763,42 @@
                 $print_date = $this->common->text_date_time();
                 $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
                 $invoice_data['print_date'] = $print_date;
+                $invoice_row_id = $invoice_data['document_row_id'];
+
+                $invoice_data['invoice_status_steps'] = $this->initial_data->invoice_status("",true);
+                $this_invoice_status = $this->common->retriever("invoice_status","*","where document_row_id = :document_row_id and active != :delete order by id desc",array(
+                    ":document_row_id" => $invoice_row_id,
+                    ":delete" => 2
+                ),true);
+                foreach ($this_invoice_status as $index => $item){
+                    $this_invoice_status[$index]['time'] = $this->common->text_date_time("",$item['time']);
+                    $filter = $this->common->filter_in_array($invoice_data['invoice_status_steps'],array(
+                        "label" => $item['status']
+                    ),false);
+                    if ($filter){
+                        $this_invoice_status[$index]['icon'] = $filter['icon'];
+                        $this_invoice_status[$index]['name'] = $filter['name'];
+                    }
+                }
+                $invoice_data['invoice_status'] = $this_invoice_status;
+                foreach ($invoice_data['invoice_status_steps'] as $index => $item){
+                    $filter = $this->common->filter_in_array($this_invoice_status,array(
+                        "status" => $item['label']
+                    ),false);
+                    if ($filter){
+                        $invoice_data['invoice_status_steps'][$index]['status'] = 1;
+                    }
+                    else{
+                        $invoice_data['invoice_status_steps'][$index]['status'] = 0;
+                        if ($item['label'] == "return"){
+                            unset($invoice_data['invoice_status_steps'][$index]);
+                        }
+
+                    }
+
+                }
                 $invoice_data['type'] = $document_type;
+
                 $invoice_data['invoice_date'] = $invoice_date;
                 $invoice_data['document_id'] = $invoice_id;
                 if ($invoice_data['check_status_text']){
@@ -5772,7 +5808,7 @@
                 $software_info = $this->software_info();
                 $currency = $software_info['currency'];
                 $invoice_data['currency'] = $currency;
-                $invoice_row_id = $invoice_data['document_row_id'];
+
                 $sql = "  
                 left join documents on documents.id = invoice_bill_items.document_row_id 
                 where invoice_bill_items.document_row_id = :document_row_id order by invoice_bill_items.id asc";

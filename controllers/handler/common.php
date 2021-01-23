@@ -2465,8 +2465,8 @@
                 if ($id_maker->generate_id){
                     $document_id = $id_maker->generate_id;
                     $member_id = "";
-                    $sql_columns = "branch_id,document_id,type,type_option,member_id,active,time,authorization_status,payment_status,delivery_status,recognition_status";
-                    $sql_values = ":branch_id,:document_id,:type,:type_option,:member_id,:active,:time,:authorization_status,:payment_status,:delivery_status,:recognition_status";
+                    $sql_columns = "branch_id,document_id,type,type_option,member_id,active,time,authorization_status,payment_status,delivery_status,recognition_status,qrcode";
+                    $sql_values = ":branch_id,:document_id,:type,:type_option,:member_id,:active,:time,:authorization_status,:payment_status,:delivery_status,:recognition_status,:qrcode";
                     $sql_data = array(
                         ":document_id" => $document_id,
                         ":branch_id" => $logged_branch_id,
@@ -2479,6 +2479,7 @@
                         ":payment_status" => "unpaid",
                         ":delivery_status" => "undelivered",
                         ":recognition_status" => "pending",
+                        ":qrcode" => "",
                     );
 
                     /// if document info exist on parameter then document id maker and member id maker not need.
@@ -2498,6 +2499,16 @@
                         if ($member_id_maker->generate_id){
                             $member_id = $member_id_maker->generate_id.date("-Y");
                             $sql_data[':member_id'] = $member_id;
+                            if ($type_option == "courier"){
+                                include_once project_root."controllers/packages/other/phpqrcode/phpqrcode.php";
+                                $folder = "media/qrcode/".date("d/m/Y");
+                                if ($this->folder_maker($folder)){
+                                    $file_path = $folder."/".$member_id.".png";
+                                    $sql_data[':qrcode'] = $file_path;
+                                    QRcode::png($member_id,project_root.$file_path,"L",20,0);
+                                }
+
+                            }
                         }
                         else{
                             throw new Exception("Member id not generated for document ");

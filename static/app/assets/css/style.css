@@ -771,6 +771,13 @@ ul.tree > li[class="child"] > .tree-user .exchange_action {
     
 }
 
+@media only screen and (min-width: 960px) {
+	.status-view-content .wizard > .steps > ul > li{
+		width: 20% ;
+	}
+
+}
+
 .timeline_date .uk-input-group-addon {
 	padding: 0px;
 }
@@ -2468,4 +2475,13 @@ span.fancytree-title .uk-dropdown p {
 	display: block;
 	width: 100%;
 	text-align: center;
+}
+.qrcode-image {
+	height: 100px;
+}
+.status-view-content .wizard > .steps{
+	background: none;
+}
+.status-view-content .wizard > .steps li{
+	background: #2196f3;
 }
