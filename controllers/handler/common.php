@@ -5338,6 +5338,15 @@
                                     throw new Exception("Accounts not adjust");
                                 }
                                 else{
+                                    $status_columns = "document_row_id,status,note,time,active";
+                                    $status_values = ":document_row_id,:status,:note,:time,:active";
+                                    $this->creator("invoice_status",$status_columns,$status_values,array(
+                                        ":document_row_id" => $document_of,
+                                        ":status" => "payment",
+                                        ":note" => "",
+                                        ":time" => $this->custom_time(),
+                                        ":active" => 1
+                                    ));
 
                                     // entry for payments data
                                     $user_cookies = $this->user_cookies_data();
