@@ -101,6 +101,12 @@
                     {{/ifCond}}
 
                 </h3>
+                {{#if qrcode}}
+                <div class="uk-margin-top uk-text-center">
+                    <img class="qrcode-image" src="{{qrcode}}">
+                </div>
+
+                {{/if}}
 
             </div>
             <div class="uk-width-small-2-5">
@@ -124,6 +130,13 @@
                     <span class="uk-text-muted  uk-text-bold">Coordinator: </span> {{sales_coordinator_name}}
                 </div>
                 {{/if}}
+
+                {{#if confirmation_code}}
+                <div>
+                    <span class="uk-text-muted  uk-text-bold uk-text-warning">Confirm code: {{confirmation_code}}</span>
+                </div>
+                {{/if}}
+
 
             </div>
             {{#ifCond current_document_sub_type '==' 'courier'}}
@@ -286,12 +299,48 @@
                         {{/ifCond}}
                         {{/ifCond}}
                         {{/if}}
-                        {{#if qrcode}}
-                            <div class="uk-margin-top">
-                                <img class="qrcode-image" src="{{qrcode}}">
-                            </div>
 
-                        {{/if}}
+                        {{#ifCond logged_user_type '!==' 'customer_controller'}}
+                        {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+                        {{#ifCond confirm '==' 0}}
+                        <div class="hidden-print">
+                            <button class="md-btn md-btn-success md-btn-mini  confirm-button {{#if confirmation_code_available}} code-available {{/if}}" data-button-role="0">Delivery confirmation</button>
+                            <form class="code-generator-form uk-margin-top">
+                                <div class="uk-grid" data-uk-grid-margin="">
+                                    <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Method">
+                                        <select class="" name="method">
+                                            <option value="">Method</option>
+                                        </select>
+
+                                    </div>
+                                    <div class="uk-width-medium-1-1">
+                                        <input type="hidden" name="document_row_id" value="{{document_row_id}}">
+                                        <button type="button" class="md-btn md-btn-info code-generator-cancel">Cancel</button>
+                                        <button class="md-btn md-btn-primary" >Send code</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <form class="code-confirm-form uk-margin-top">
+                                <div class="uk-grid" data-uk-grid-margin="">
+                                    <div class="uk-width-medium-1-1">
+                                        <p class="return_message"></p>
+                                    </div>
+                                    <div class="uk-width-medium-1-1">
+                                        <label>Confirmation code</label>
+                                        <input type="text" class="md-input" name="code">
+                                    </div>
+                                    <div class="uk-width-medium-1-1">
+                                        <input type="hidden" name="document_row_id" value="{{document_row_id}}">
+                                        <input type="hidden" name="method" value="account">
+                                        <button type="button" class="md-btn md-btn-info code-resend">Resend</button>
+                                        <button class="md-btn md-btn-primary" >Confirm</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        {{/ifCond}}
+                        {{/ifCond}}
+                        {{/ifCond}}
 
                         {{#if support_image_available}}
                         <div class="uk-margin-top hidden-print">

@@ -917,6 +917,7 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "order",
         "edit-customer-controller",
         "wallet-logs",
+        "invoice/courier",
     ];
     let initial_pages = [
         "add-controller/system_designer",

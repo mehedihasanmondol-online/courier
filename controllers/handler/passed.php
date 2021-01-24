@@ -702,7 +702,8 @@
             $common = $this->common;
 
             $this->validator->common->connection = $common->connection;
-            $_REQUEST['password'] = $common->generateRandomString(18);
+            $password = $common->generateRandomString(18);
+            $_REQUEST['password'] = $password;
             $validation = $this->validator->customer_controller_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
@@ -746,6 +747,7 @@
                 if (!$common->error_in_object($return_object)){
                     $add_seller = $this->add_controller($controller_type."_controller");
                     if ($add_seller['status']){
+
                         /// requirement for customer
                         $next_customer_info = $this->retriever->next_member_id($controller_type);
                         if ($next_customer_info['status']){
@@ -767,6 +769,16 @@
                                     if (!$update){
                                         $return_object['errors'][] = "Controller id not updated";
                                         $return_object['status'] = 0;
+                                    }
+                                    else{
+                                        $sms = "Your mobile:".$_REQUEST['mobile'];
+                                        $sms .= "\n Your password:".$password;
+                                        $sms .= "\n From: ".$common->main_domain();
+                                        $send_sms = $common->sms_sender($sms,$_REQUEST['mobile']);
+                                        if ($send_sms['isError']){
+                                            $return_object['messages'][] = "Login info SMS send failed";
+                                        }
+
                                     }
                                 }catch (Exception $exception){
                                     $return_object['errors'][] = $exception->getMessage();
@@ -2498,6 +2510,81 @@
             }
             return $return_object;
         }
+
+        function invoice_confirm(){
+            $return_object = array(
+                "status" => 0,
+                "assign" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            require_once project_root."controllers/handler/security.php";
+            if ($common->error_in_object($return_object)){
+                return $return_object;
+            }
+            $validation = $this->validator->status_change_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $document_row_id = $_REQUEST['document_row_id'];
+                $code = $_REQUEST['code'];
+                $sql = "left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
+                where invoice_bills.document_row_id = :document_row_id";
+                $invoice_info = $this->common->retriever("invoice_bills","customer_vendors.mobile,invoice_bills.confirm,invoice_bills.confirmation_code,invoice_bills.confirmation_expire",$sql,array(
+                    ":document_row_id" => $document_row_id
+                ));
+                if ($invoice_info){
+                    if ($invoice_info['confirmation_expire'] < $common->custom_time()){
+                        $return_object['messages'][] = "Expired code";
+                    }
+                    elseif($invoice_info['confirm']){
+                        $return_object['messages'][] = "Already confirmed";
+                    }
+                    elseif($invoice_info['confirmation_code'] != $code){
+                        $return_object['messages'][] = "Code not matched";
+                    }
+                    else{
+                        try{
+                            $sql = "confirm = :status where document_row_id = :document_row_id ";
+                            $update = $this->common->modifier("invoice_bills",$sql,array(
+                                ":status" => 1,
+                                ":document_row_id" => $document_row_id
+                            ));
+                            if ($update){
+                                $columns = "document_row_id,status,active,time";
+                                $values = ":document_row_id,:status,:active,:time";
+                                $save_review = $common->creator("invoice_status",$columns,$values,array(
+                                    ":document_row_id" => $document_row_id,
+                                    ":status" => "confirm",
+                                    ":time" => $common->custom_time(),
+                                    ":active" => 1
+                                ));
+                            }
+                            else{
+                                $return_object['errors'][] = "Invoice status update failed";
+                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = $exception->getMessage();
+                        }
+
+                    }
+
+                }
+
+            }
+
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function invoice_status_change(){
             $return_object = array(
                 "status" => 0,
@@ -2553,6 +2640,7 @@
             }
             return $return_object;
         }
+
 
         function add_delivery_change(){
             $return_object = array(

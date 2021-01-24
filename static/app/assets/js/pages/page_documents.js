@@ -1912,7 +1912,7 @@ altair_documents  = {
                 if (document_payment){
                     data.invoice_payment = 1;
                 }
-                if (data.logged_user_type === 'customer_controller' || data.logged_user_type == "vendor_controller" ){
+                if (data.logged_user_type === 'customer_controller' || data.logged_user_type == "vendor_controller"  || data.logged_user_type == "worker" ){
                     data.invoice_payment = 0;
                 }
 
@@ -2063,6 +2063,113 @@ altair_documents  = {
 
                     });
                     Models.init_requirement();
+                    Models.custom_selectize(".code-generator-form select",{
+                        options:[
+                            {
+                                label:"Account",
+                                value:"account",
+                            },
+                            {
+                                label:"SMS",
+                                value:"sms",
+                            },
+
+                        ],
+                        onInitialize:function () {
+                            this.setValue("account");
+                        },
+                        onChange:function (value) {
+                            $(".code-confirm-form [name='method']").val(value);
+                        }
+                    });
+                    function all_form_off(role_management=true) {
+                        $(".code-generator-form,.code-confirm-form").addClass("uk-hidden");
+                        if(role_management){
+                            $(".confirm-button").attr("data-button-role",0);
+                        }
+
+                    }
+
+                    all_form_off();
+
+
+                    $(".confirm-button").click(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        all_form_off(false);
+                        if ($(this).attr("data-button-role") === '0'){
+                            if ($(this).hasClass("code-available")){
+                                $(".code-confirm-form").removeClass("uk-hidden");
+                            }
+                            else{
+                                $(".code-generator-form").removeClass("uk-hidden");
+                            }
+
+                            altair_uikit.reinitialize_grid_margin();
+                            $(this).attr("data-button-role",1);
+                        }
+                        else{
+                            $(this).attr("data-button-role",0);
+                        }
+                    });
+                    $(".code-generator-cancel").click(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        all_form_off();
+                    });
+
+                    $(".code-resend").click(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        all_form_off();
+                        $(".code-generator-form").removeClass("uk-hidden");
+                        altair_uikit.reinitialize_grid_margin();
+                    });
+
+
+
+                    $(".code-generator-form").submit(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+
+                        let other = {
+                            data:{},
+                            form_name:this
+                        };
+                        Models.request_sender($http,"other","invoice_confirmation_code_send",function (response) {
+                            if (response.status){
+                                $(".return_message").html(response.return_message);
+                                all_form_off();
+                                $(".code-confirm-form").removeClass("uk-hidden");
+                                altair_uikit.reinitialize_grid_margin();
+                            }
+
+                        },[],other);
+                    });
+
+                    $(".code-confirm-form").submit(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+
+                        let other = {
+                            data:{},
+                            form_name:this
+                        };
+                        Models.confirm(function () {
+                            Models.request_sender($http,"post","invoice_confirm",function (response) {
+                                if (response.status){
+                                    all_form_off();
+                                    let document_info = $document_preview.data();
+                                    altair_documents.open_document($http,$scope,document_info.document_id);
+                                }
+
+                            },[],other);
+                        });
+
+                    });
+
+
+
                 }
                 else if ($scope.document_sub_type === "sale_recognition" || $scope.document_sub_type === "stock_recognition"  || $scope.document_sub_type === "stock_out_recognition" ){
                     $(".report-view-type button").click(function (e) {

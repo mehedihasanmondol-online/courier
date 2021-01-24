@@ -3850,15 +3850,17 @@
                                 ":current_date" => $_REQUEST['current_search_date'],
 
                             );
-                            if ($type_option != "customer_order"){
-                                if ($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+                            
+                            if ($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
 
-                                }
-                                else{
-                                    $sql .= " and documents.branch_id = :branch_id ";
-                                    $sql_data[':branch_id'] = $logged_branch_id;
-                                }
+                            }
+                            elseif ($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
 
+                            }
+                            
+                            else{
+                                $sql .= " and documents.branch_id = :branch_id ";
+                                $sql_data[':branch_id'] = $logged_branch_id;
                             }
 
 
@@ -3929,14 +3931,15 @@
                             ":type_option" => $type_option,
                             ":type" => $document_type,
                         );
-                        if ($type_option != "customer_order"){
-                            if ($type_option == "prescription" and $common->logged_user_type() == "customer_controller"){
+                        if ($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
 
-                            }
-                            else{
-                                $sql .= " and documents.branch_id = :branch_id ";
-                                $sql_data[':branch_id'] = $logged_branch_id;
-                            }
+                        }
+                        elseif ($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
+
+                        }
+                        else{
+                            $sql .= " and documents.branch_id = :branch_id ";
+                            $sql_data[':branch_id'] = $logged_branch_id;
                         }
 
                         $join_query = "";
@@ -5778,6 +5781,24 @@
                 $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
                 $invoice_data['print_date'] = $print_date;
                 $invoice_row_id = $invoice_data['document_row_id'];
+                $confirm_code_available = false;
+                if ($invoice_data['confirmation_expire'] > $this->common->custom_time()){
+                    $confirm_code_available = true;
+                }
+                if ($invoice_data['confirm'] or !$invoice_data['confirmation_code']){
+                    $confirm_code_available = false;
+                }
+                if ($this->common->logged_user_type() != "customer_controller"){
+                    if ($confirm_code_available){
+                        $invoice_data['confirmation_code_available'] = 1;
+                    }
+                    $confirm_code_available = false;
+                }
+                if (!$confirm_code_available){
+                    $invoice_data['confirmation_code'] = "";
+                }
+
+
 
                 $invoice_data['invoice_status_steps'] = $this->initial_data->invoice_status("",true);
                 $this_invoice_status = $this->common->retriever("invoice_status","*","where document_row_id = :document_row_id and active != :delete order by id desc",array(

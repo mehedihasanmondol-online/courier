@@ -59,7 +59,7 @@
                                         </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="email">Email</label>
-                                            <input class="md-input" type="email" name="email" required id="email" value="((user.email))">
+                                            <input class="md-input" type="email" name="email" id="email" value="((user.email))">
                                         </div>
                                         <div class="uk-width-medium-1-2" ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
                                             <label for="commission">Commission (%)</label>

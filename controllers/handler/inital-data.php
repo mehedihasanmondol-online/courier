@@ -661,6 +661,7 @@
                     "seller" => 1,
                     "worker" => 1,
                     "vendor_controller" => 1,
+                    "customer_controller" => 1,
                     "system_designer" => 1
                 ),
                 array(
@@ -703,6 +704,7 @@
                     "worker" => 1,
                     "seller" => 1,
                     "vendor_controller" => 1,
+                    "customer_controller" => 1,
                     "system_designer" => 1
                 ),
 //                array(

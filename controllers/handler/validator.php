@@ -1362,6 +1362,48 @@
             }
             return $return_object;
         }
+        function send_invoice_confirm_code_validation()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $rules = [
+                'document_row_id' => 'required',
+                'method' => 'required',
+            ];
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function invoice_confirm_info_validation()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $rules = [
+                'document_row_id' => 'required',
+                'code' => 'required',
+            ];
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
+
         function confirm_code_validation()
         {
             $return_object = array(

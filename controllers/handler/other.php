@@ -1475,6 +1475,74 @@ class other{
             }
             return $return_object;
         }
+        function invoice_confirmation_code_send(){
+            $return_object = array(
+                "status" => 0,
+                "return_message" => '',
+                "errors" => array(),
+                "messages" => array()
+            );
+            $validation = $this->validator->send_invoice_confirm_code_validation();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+
+            }
+            else{
+                $method = $_REQUEST['method'];
+                $document_row_id = $_REQUEST['document_row_id'];
+                $confirmation_number = rand(100000, 999999);
+                $update_data = array(
+                    ":confirmation_code" => $confirmation_number,
+                    ":confirmation_expire" => $this->common->next_time(0,0,5),
+                    "document_row_id" => $document_row_id,
+                );
+
+                /// update invoice
+                $sql = "confirmation_code = :confirmation_code, confirmation_expire=:confirmation_expire where document_row_id = :document_row_id ";
+
+                try{
+                    $update = $this->common->modifier("invoice_bills",$sql,$update_data);
+                    if ($update){
+                        $message = "Your delivery confirmation code is ";
+                        $message .= $confirmation_number;
+                        if ($method == "sms"){
+                            $sql = "left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
+                            where invoice_bills.document_row_id = :document_row_id";
+                            $invoice_info = $this->common->retriever("invoice_bills","customer_vendors.mobile",$sql,array(
+                                ":document_row_id" => $document_row_id
+                            ));
+                            if ($invoice_info){
+                                $send_sms = $this->common->sms_sender($message,$invoice_info['mobile']);
+                                if ($send_sms['isError']){
+                                    $return_object['messages'][] = "SMS send failed!";
+                                }
+                                else{
+                                    $return_object['return_message'] = "Code send customer ".$invoice_info['mobile']." number";
+                                    $return_object['status'] = 1;
+                                }
+                            }
+                        }
+                        else{
+                            $return_object['return_message'] = "Code send customer account";
+                            $return_object['status'] = 1;
+                        }
+                    }
+                    else{
+                        $return_object['errors'][] = "Information update failed";
+                    }
+                }catch (Exception $exception){
+
+                }
+
+
+
+            }
+            return $return_object;
+        }
+
         function confirm_code(){
             $return_object = array(
                 "status" => 0,
