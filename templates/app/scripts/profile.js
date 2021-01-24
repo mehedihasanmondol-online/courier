@@ -1,5 +1,7 @@
 // profile
 app.register.controller("profile",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
+    $scope.vendor_wallet = false;
+    $scope.worker_wallet = false;
     Models.get_basic_info($http,$rootScope,function () {
         Models.get_profile_content($http,$rootScope,$routeParams,function (data) {
             $scope.user = data;
@@ -15,8 +17,14 @@ app.register.controller("profile",['$scope','$http','$rootScope','service','$loc
             if (Models.logged_user_id($rootScope) === $scope.user.user_id) {
                 if (Models.logged_user_type($rootScope) === "vendor_controller"){
                     $scope.wallet_switch = 1;
+                    $scope.vendor_wallet = true;
+                }
+                if (Models.logged_user_type($rootScope) === "worker"){
+                    $scope.wallet_switch = 1;
+                    $scope.worker_wallet = true;
                 }
             }
+
         },true);
     });
 }]);

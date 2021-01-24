@@ -3128,6 +3128,7 @@
                         // find out branch_item_id,bank cash from model advance source
                         $customer_ids = array();
                         $vendor_ids = array();
+                        $worker_ids = array();
                         $bank_ids = array();
                         $branch_item_ids = array();
                         $customer_vendor_item_ids = array();
@@ -3158,6 +3159,10 @@
                                 elseif ($id_type_name == "vendor"){
                                     $vendor_ids[] = $source_id;
                                 }
+                                elseif ($id_type_name == "worker"){
+                                    $worker_ids[] = $source_id;
+                                }
+
                                 elseif ($id_type_name == "bank_cash"){
                                     $bank_ids[] = $source_id;
                                 }
@@ -3234,7 +3239,7 @@
                         $vendor_ids = array_unique($vendor_ids);
                         $bank_ids = array_unique($bank_ids);
                         $branch_item_ids = array_unique($branch_item_ids);
-                        $last_ending_balance_users = $this->ending_balances(array_merge($customer_ids,$vendor_ids),null,$user_account_ids,$current_date,"accural_paid_unpaid");
+                        $last_ending_balance_users = $this->ending_balances(array_merge($customer_ids,$vendor_ids,$worker_ids),null,$user_account_ids,$current_date,"accural_paid_unpaid");
                         $last_ending_balance_bank_cashes = $this->ending_balances(array(),null,$bank_cash_account_ids,$current_date,"cash_equivalent");
                         $last_ending_balance_branch_items = $this->ending_balances(array(),null,$branch_item_account_ids,$current_date,"accural_paid_unpaid");
                         $last_ending_balance_reserve_branch_items = $this->ending_balances(array(),null,$reserve_branch_item_account_ids,$current_date,"accural_paid_unpaid");
@@ -3242,6 +3247,7 @@
 
                         //// user balance update
                         $user_balance_update_entries = array();
+                        $worker_balance_update_entries = array();
                         $user_sms_balance_update_entries = array();
                         $bank_cash_update_entries = array();
                         $branch_item_update_entries = array();
@@ -3304,6 +3310,27 @@
                                 ":user_id" => $user_id
                             );
                         }
+                        foreach ($worker_ids as $user_id){
+                            $filter_last_data = $common->filter_in_array($last_ending_balance_users,array(
+                                "account_id" => $account_payable_account_id,
+                                "source_id" => $user_id,
+                            ));
+                            $account_balance = $this->total_amount_for_report($filter_last_data);
+                            /// receivable balance negative meaning user balance positive
+                            /// and receivable balance positive meaning user balance negative
+                            if ($account_balance > 0){
+                                $account_balance = $this->negative_number($account_balance);
+                            }
+                            elseif($account_balance < 0){
+                                $account_balance = abs($account_balance);
+                            }
+
+                            $worker_balance_update_entries[] = array(
+                                ":new_balance" => $account_balance,
+                                ":user_id" => $user_id
+                            );
+                        }
+
 
 
                         foreach ($bank_ids as $bank_id){
@@ -3389,6 +3416,11 @@
                         if (!$user_balance_update){
                             throw new Exception("Customer vendor balance update failed");
                         }
+                        $worker_balance_update = $common->modifier("controllers","balance = :new_balance where user_id = :user_id",$worker_balance_update_entries,true);
+                        if (!$worker_balance_update){
+                            throw new Exception("Worker balance update failed");
+                        }
+
                         //// update all sms account information
                         $user_sms_balance_update = $common->modifier("customer_vendors","sms_balance = :new_balance where user_id = :user_id",$user_sms_balance_update_entries,true);
                         if (!$user_sms_balance_update){
@@ -5300,8 +5332,9 @@
 
 
                             if ($document_sub_type == "courier"){
-                                $invoice_bill_info = $this->retriever("invoice_bills","sender_id,total_commission",
-                                    "where document_row_id = :document_row_id",array(
+                                $invoice_bill_info = $this->retriever("invoice_bills","invoice_bills.sender_id,invoice_bills.total_commission,invoice_bills.total_charge,controllers.commission",
+                                    "left join controllers on controllers.user_id = invoice_bills.coordinator 
+                                    where invoice_bills.document_row_id = :document_row_id",array(
                                         ":document_row_id" => $document_of
                                     ));
 
@@ -5324,6 +5357,17 @@
                                             "account_id" => $account_id,
                                         );
                                     }
+                                    if ($invoice_bill_info['total_charge'] and $invoice_bill_info['commission']){
+                                        $account_model['source'][] = array(
+                                            "name" => "worker_commission",
+                                            "amount" => $invoice_bill_info['total_charge'] * $invoice_bill_info['commission'] / 100,
+                                            "source_id" => $invoice_bill_info['sender_id'],
+                                            "method" => $transaction_method,
+                                            "advance_source" => $request_bank_id,
+                                            "account_id" => $account_id,
+                                        );
+                                    }
+
 
 
                                 }

@@ -25,19 +25,7 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
-                array(
-                    "id" => 10,
-                    "menu_name" => "Employees",
-                    "parent_id" => 1,
-                    "link" => "handlers/worker",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 0,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+
                 array(
                     "id" => 15,
                     "menu_name" => "Feature settings",
@@ -686,10 +674,10 @@
                     "icon" => "<i class='material-icons'>receipt</i>",
                     "active" => 1,
                     "menu_type" => "single",
-                    "admin" => 1,
+                    "admin" => 0,
                     "seller" => 0,
                     "worker" => 0,
-                    "system_designer" => 1
+                    "system_designer" => 0
                 ),
 
                 array(
@@ -995,6 +983,19 @@
                     "system_designer" => 1
                 ),
                 array(
+                    "id" => 10,
+                    "menu_name" => "Rider",
+                    "parent_id" => 100,
+                    "link" => "handlers/worker",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+                array(
                     "id" => 36,
                     "menu_name" => "Branch",
                     "parent_id" => 100,
@@ -1092,7 +1093,7 @@
                     "id" => 144,
                     "menu_name" => "Withdrawal reconciliations",
                     "parent_id" => 146,
-                    "link" => "vendor-withdrawal-reconciliations",
+                    "link" => "withdrawal-reconciliations",
                     "icon" => "",
                     "active" => 1,
                     "menu_type" => "single",
@@ -2011,7 +2012,7 @@
                 array(
                     "name" => "Shipped",
                     "label" => "shipped",
-                    "next" => ["confirm","return"],
+                    "next" => ["return"],
                     "icon" => "local_shipping"
                 ),
                 array(
@@ -2122,9 +2123,14 @@
                             "label" => "cs_commission"
                         ),
                         array(
-                            "name" => "Market commission",
+                            "name" => "Vendor commission",
                             "label" => "market_commission"
                         ),
+                        array(
+                            "name" => "Worker commission",
+                            "label" => "worker_commission"
+                        ),
+
 
                         array(
                             "name" => "CS discount",
@@ -2144,9 +2150,24 @@
                             "label" => "cs_item"
                         ),
                         array(
-                            "name" => "Courier item",
-                            "label" => "courier_item"
+                            "name" => "Courier item charge",
+                            "label" => "courier_item_charge"
                         ),
+                        array(
+                            "name" => "Vendor courier item charge",
+                            "label" => "vendor_courier_item_charge"
+                        ),
+                        array(
+                            "name" => "Courier item rate",
+                            "label" => "courier_item_rate"
+                        ),
+                        array(
+                            "name" => "Vendor courier item rate",
+                            "label" => "vendor_courier_item_rate"
+                        ),
+
+
+
 
                         array(
                             "name" => "CS cash back",

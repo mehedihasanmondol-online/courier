@@ -25,7 +25,7 @@ app.register.controller("vendor_wallet_logs",['$scope','$http','$rootScope','ser
         };
 
         Models.request_sender($http,'post',"add_vendor_wallet_withdrawal",function (data) {
-            console.log(data);
+            // console.log(data);
             if (data.status){
                 Models.notify("Done");
                 Models.request_sender($http,"get","vendor_wallet_data",function (data) {

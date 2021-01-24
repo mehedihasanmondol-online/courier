@@ -368,22 +368,63 @@
             return $user;
         }
 
-        function invoice_last_status($keyword){
+        function invoice_next_status($keyword){
             $sql = "inner join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
             left join documents on documents.id = invoice_bills.document_row_id 
             where documents.member_id = :keyword and invoice_bills.active = :active and documents.active != :delete 
-            order by invoice_status.id desc";
+            ";
             $sql_data = array(
                 ":keyword" => $keyword,
                 ":delete" => 2,
                 ":active" => 1,
             );
-            $columns = "invoice_status.status as invoice_status,invoice_status.document_row_id";
-            $result = $this->common->retriever("invoice_status",$columns,$sql,$sql_data);
-            if (!$result){
-                $result = array();
+            $columns = "invoice_status.status,invoice_status.document_row_id";
+            $invoice_status = $this->common->retriever("invoice_status",$columns,$sql,$sql_data,true);
+            $document_row_id = 0;
+            $status = "";
+            if ($invoice_status){
+                $document_row_id = $invoice_status[0]['document_row_id'];
+                $status_checker_list = array(
+                    "delivered" => array(
+                        array("received","payment","shipped","confirm","return"),
+                        array("received","payment","shipped","confirm"),
+                    ),
+                    "return" => array(
+                        array("received","payment","shipped"),
+                        array("received","shipped"),
+                    ),
+                    "shipped" => array(
+                        array("received","payment"),
+                        array("received"),
+                    ),
+
+
+                );
+                foreach ($status_checker_list as $status_key => $list){
+                    foreach ($list as $list_keys){
+                        $total_list_keys = count($list_keys);
+                        $count_available = 0;
+                        foreach ($list_keys as $key){
+                            $index = $this->common->filter_in_array($invoice_status,array("status" => $key),false);
+                            if ($index){
+                                $count_available += 1;
+                            }
+                        }
+                        if ($total_list_keys == $count_available){
+                            $status = $status_key;
+                            break;
+                        }
+                    }
+                    if ($status){
+                        break;
+                    }
+                }
             }
-            return $result;
+
+            return array(
+                "invoice_status" => $status,
+                "document_row_id" => $document_row_id
+            );
         }
 
         function get_appointment_frequencies(){
@@ -1129,10 +1170,7 @@
                                         $search_table = "controllers";
                                         $search_column = "name";
                                     }
-                                    elseif ($table_name == "vendor_withdrawals" and $column_name == "sender_name"){
-                                        $search_table = "customer_vendors";
-                                        $search_column = "name";
-                                    }
+
 
                                     elseif ($table_name == "payment_requests" and $column_name == "bank_name"){
                                         $search_table = "bank_cashes";
@@ -1413,10 +1451,7 @@
                                         $dir_table = "controllers";
                                         $dir_column = "name";
                                     }
-                                    elseif ($table_name == "vendor_withdrawals" and $column_name == "sender_name"){
-                                        $dir_table = "customer_vendors";
-                                        $dir_column = "name";
-                                    }
+
 
                                     elseif ($table_name == "payment_requests" and $column_name == "bank_name"){
                                         $dir_table = "bank_cashes";
@@ -1750,9 +1785,13 @@
                             $table_name_with_join .= " left join  customer_vendors as source on source.user_id = reports.source";
                             $columns = "reports.*,source.name as source_name";
                         }
-                        elseif ($table_name == "vendor_withdrawals"){
-                            $table_name_with_join .= " left join customer_vendors on customer_vendors.user_id = vendor_withdrawals.user_id ";
-                            $columns = "vendor_withdrawals.*,customer_vendors.name as sender_name,customer_vendors.image as sender_image";
+                        elseif ($table_name == "withdrawals"){
+                            $table_name_with_join .= " left join customer_vendors on customer_vendors.user_id = withdrawals.user_id 
+                            left join controllers on controllers.user_id = withdrawals.user_id ";
+                            $columns = "withdrawals.*,
+                            case when customer_vendors.id is null then controllers.name else customer_vendors.name end as sender_name,
+                            case when customer_vendors.id is null then controllers.image else customer_vendors.image end as sender_image
+                            ";
                         }
                         elseif ($table_name == "invoice_status"){
                             $table_name_with_join .= " left join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
@@ -9903,6 +9942,31 @@
 
             return $info;
         }
+        function worker_wallet_data(){
+            $info = array(
+                'bank_reconciliation' => 0,
+                'bank_reconciliation_type' => "",
+                'balance' => 0,
+            );
+            $logged_user_id = $this->common->logged_user_id();
+            $account_info = $this->simple_controller_info($logged_user_id);
+            if ($account_info){
+                $info['balance'] = $account_info['balance'];
+                $sql = "where withdrawals.user_id = :user_id and withdrawals.active = :pending";
+                $columns = "withdrawals.id";
+                $reconciliation_data = $this->common->retriever("withdrawals",$columns,$sql,array(
+                    ":user_id" => $account_info['user_id'],
+                    ":pending" => 0,
+                ));
+                if ($reconciliation_data){
+                    $info['bank_reconciliation'] = 1;
+                }
+
+            }
+
+            return $info;
+        }
+        
 
 
         function wallet_flow_requirement_data(){
@@ -9973,6 +10037,28 @@
 
             return $account_id;
         }
+        function worker_withdrawal_account_id(){
+            $account_id = 0;
+            if (isset($_SESSION['worker_withdrawal_account_id'])){
+                $account_id = $_SESSION['worker_withdrawal_account_id'];
+            }
+            else{
+                $accounts_types_data = $this->accounts_types_data(false);
+                if (isset($accounts_types_data['find_data'])){
+                    foreach ($accounts_types_data['find_data'] as $account){
+                        if (strtolower($account['grand_parent_name']) == 'expenses' and strtolower($account['parent_name']) == 'withdrawal' and strtolower($account['name']) == 'worker withdrawal'){
+                            $account_id = $account['id'];
+                            $_SESSION['worker_withdrawal_account_id'] = $account_id;
+                            break;
+                        }
+                    }
+                }
+
+            }
+
+            return $account_id;
+        }
+
 
         function account_receivable_account_id(){
             $account_id = 0;

@@ -4219,7 +4219,7 @@
             }
             return $return_object;
         }
-        function vendor_withdrawal_honor(){
+        function withdrawal_honor(){
 
             $return_object = array(
                 "status" => 0,
@@ -4242,7 +4242,7 @@
             }
             else{
                 $withdrawal_id = $_REQUEST['withdrawal_id'];
-                $withdrawal_info = $common->retriever("vendor_withdrawals","*","where id = :id and active != :delete",array(
+                $withdrawal_info = $common->retriever("withdrawals","*","where id = :id and active != :delete",array(
                     ":id" => $withdrawal_id,
                     ":delete" => 2
                 ));
@@ -4261,10 +4261,25 @@
                         $_REQUEST['branch_id'] = $common->logged_branch_id();
 
                         $amount = $withdrawal_info['amount'];
+                        if (!$common->is_bank_balance_available($amount,$_REQUEST['bank_id'])){
+                            $bank_info = $this->retriever->bank_cash_info($_REQUEST['bank_id']);
+                            $bank_balance = $bank_info['balance'];
+                            $return_object['errors'][] = "Insufficient balance and not more than ".$bank_balance;
+                            return $return_object;
+                        }
+
                         $_REQUEST['amount'] = array();
                         $_REQUEST['source'][] = "";
                         $_REQUEST['category_name'][] = "Withdrawal";
-                        $_REQUEST['account_id'][] = $this->retriever->vendor_withdrawal_account_id();
+                        $account_id = 0;
+                        if ($common->id_type_name($withdrawal_info['user_id']) == "vendor"){
+                            $account_id = $this->retriever->vendor_withdrawal_account_id();
+                        }
+                        elseif ($common->id_type_name($withdrawal_info['user_id']) == "worker"){
+                            $account_id = $this->retriever->worker_withdrawal_account_id();
+                        }
+                        $_REQUEST['account_id'][] = $account_id;
+
                         $_REQUEST['amount'][] = $amount;
 
                         $_REQUEST['note'] = "vendor withdrawal";
@@ -4291,7 +4306,7 @@
                         if (!$common->error_in_object($return_object)){
                             /// update status
                             try{
-                                $update = $common->modifier("vendor_withdrawals","active = :active where id = :id",array(
+                                $update = $common->modifier("withdrawals","active = :active where id = :id",array(
                                     ":active" => 1,
                                     ":id" => $withdrawal_id
                                 ));
@@ -4338,7 +4353,7 @@
             }
             else{
                 $withdrawal_id = $_REQUEST['withdrawal_id'];
-                $withdrawal_info = $common->retriever("vendor_withdrawals","*","where id = :id and active != :delete",array(
+                $withdrawal_info = $common->retriever("withdrawals","*","where id = :id and active != :delete",array(
                     ":id" => $withdrawal_id,
                     ":delete" => 2
                 ));
@@ -4354,7 +4369,7 @@
                         if (!$common->error_in_object($return_object)){
                             /// update status
                             try{
-                                $update = $common->modifier("vendor_withdrawals","active = :active where id = :id",array(
+                                $update = $common->modifier("withdrawals","active = :active where id = :id",array(
                                     ":active" => 3,
                                     ":id" => $withdrawal_id
                                 ));

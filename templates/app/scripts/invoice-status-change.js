@@ -35,30 +35,15 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
             if (process){
                 $scope.message = "Searching...";
 
-                Models.request_sender($http,"get","invoice_last_status",function (data) {
+                Models.request_sender($http,"get","invoice_next_status",function (data) {
                     $scope.message = "";
                     if (data.invoice_status !== undefined){
                         $scope.document_row_id = data.document_row_id;
                         $scope.message = "Invoice available";
                         let filter_status = Models.filter_in_array(invoice_status_list,{label:data.invoice_status});
                         if (filter_status){
-                            let next_status = filter_status.next[0];
-                            if (filter_status.next.length > 1){
-                                $scope.alternate_buttons = [];
-                                let i = 0;
-                                console.log('fired')
-                                for (let name of filter_status.next){
-                                    if (i){
-                                        $scope.alternate_buttons.push({
-                                            value:name,
-                                            name:Models.readable_text(name)
-                                        });
-                                    }
-                                    i++;
-                                }
-                            }
-                            $scope.button_name = Models.readable_text(next_status);
-                            $scope.status = next_status;
+                            $scope.button_name = filter_status.name;
+                            $scope.status = data.invoice_status;
                             $("[name='name']").focus();
                         }
                         else{

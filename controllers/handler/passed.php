@@ -6351,7 +6351,7 @@
                 $columns = "user_id,description,amount,time,active";
                 $values = ":user_id,:description,:amount,:time,:active";
                 try{
-                    $save = $common->creator("vendor_withdrawals",$columns,$values,$data);
+                    $save = $common->creator("withdrawals",$columns,$values,$data);
                     if(!$save){
                         $return_object['errors'][] = "vendor withdrawal data not saved";
                     }
@@ -6370,6 +6370,71 @@
             }
             return $return_object;
         }
+        function add_worker_wallet_withdrawal(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+            $retriever = $this->retriever;
+            $passed = $this;
+
+            $original_connection = $common->connection;
+
+            require_once project_root."controllers/handler/security.php";
+            if ($common->error_in_object($return_object)){
+                return $return_object;
+            }
+//            $return_object['data'] = $_REQUEST;
+
+
+            $user_cookies = $common->user_cookies_data();
+            $logged_user_id = $user_cookies['logged_user_id'];
+            $logged_user_row_id = $user_cookies['logged_user_row_id'];
+            $logged_branch_id = $common->logged_branch_id();
+            if (isset($_REQUEST['branch_id'])){
+                $logged_branch_id = $_REQUEST['branch_id'];
+            }
+            $device = $user_cookies['device'];
+            /// define some variable
+            $id_maker = $member_id_maker = $user_id = $member_id = "";
+            $update_amount = 0;
+            $document_type = "";
+            $_REQUEST['issue_date'] = date("Y-m-d");
+            $_REQUEST['receiver_id'] = $logged_user_id;
+            $validation = $this->validator->worker_withdrawal_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else {
+                $data = $validation['data'];
+                $columns = "user_id,description,amount,time,active";
+                $values = ":user_id,:description,:amount,:time,:active";
+                try{
+                    $save = $common->creator("withdrawals",$columns,$values,$data);
+                    if(!$save){
+                        $return_object['errors'][] = "worker withdrawal data not saved";
+                    }
+                    else{
+                        $return_object['Added successfully'] = 1;
+                        $return_object['status'] = 1;
+                    }
+                }catch (Exception $exception){
+                    $return_object['errors'][] = $exception->getMessage();
+                }
+            }
+
+            //// if any error not found success status 1
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        
 
         function add_gdn(){
             $return_object = array(
