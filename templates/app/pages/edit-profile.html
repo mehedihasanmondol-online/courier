@@ -148,6 +148,11 @@
                                             <label for="address">Address</label>
                                             <input class="md-input"  type="text" id="address" name="address" value="((user.address))">
                                         </div>
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="commission">Commission (%)</label>
+                                            <input class="md-input" type="text" id="commission" name="commission" value="((user.commission))">
+                                        </div>
+
                                         <div class="uk-width-medium-1-2" ng-if="basic_info.logged_user_id !== user.user_id">
                                             <div class="uk-form-row login-schedule">
                                                 <input ng-if="user.login_schedule_switch == '1'" type="checkbox" checked data-switchery value="1">

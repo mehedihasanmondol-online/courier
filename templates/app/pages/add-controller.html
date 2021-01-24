@@ -124,6 +124,11 @@
                                             <label for="address">Address</label>
                                             <input class="md-input" type="text" id="address" name="address" >
                                         </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'worker'">
+                                            <label for="commission">Commission (%)</label>
+                                            <input class="md-input" type="text" id="commission" name="commission" value="40">
+                                        </div>
+                                        
                                         <div class="uk-width-medium-1-2">
                                             <div class="uk-form-row login-schedule">
                                                 <input type="checkbox" data-switchery value="1">

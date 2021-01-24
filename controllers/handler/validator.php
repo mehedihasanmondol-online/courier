@@ -69,6 +69,7 @@
                 'password'              => 'required|min:8',
 //                'second_contact'        => 'integer|min:10',
                 'maximum_device_allow'        => 'integer|positive_number|greater_than:0',
+                'commission'        => 'numeric|positive_number',
             ];
             if ($controller_type !== "system_designer" and $controller_type !== "admin" and $controller_type !== "seller" and $controller_type !== "customer_controller" and $controller_type !== "vendor_controller"){
                 $rules['department'] = "required";
@@ -125,6 +126,16 @@
                 if (isset($_REQUEST['department'])){
                     $department = $_REQUEST['department'];
                 }
+
+                $commission = 0;
+                if (isset($_REQUEST['commission'])){
+                    $commission = $_REQUEST['commission'];
+                }
+                if (isset($_REQUEST['before_commission']) and !isset($_REQUEST['commission'])){
+                    $commission = $_REQUEST['before_commission'];
+                }
+
+
                 $data = array(
                     ":name" => $_REQUEST['name'],
                     ":member_id" => $_REQUEST['member_id'],
@@ -138,6 +149,7 @@
                     ":blood_group" => $_REQUEST['blood_group'],
                     ":active" => $active,
                     ":department" => $department,
+                    ":commission" => $commission,
                     ":address" => $_REQUEST['address'],
                     ":time" => $this->common->custom_time(),
                     ":login_schedule_switch" => $_REQUEST['login_schedule_switch'],

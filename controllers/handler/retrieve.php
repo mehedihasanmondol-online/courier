@@ -276,13 +276,14 @@
                     $user_info['territories'] = $territories;
                 }
                 elseif($user_id_type_name == "customer_controller" || $user_id_type_name == "vendor_controller"){
-                    $customer_info = $this->common->retriever("customer_vendors","member_id,user_id","where controller_id = :user_id",array(
+                    $customer_info = $this->common->retriever("customer_vendors","member_id,user_id,commission","where controller_id = :user_id",array(
                         ":user_id" => $user_id
                     ));
 
                     if ($customer_info){
                         $user_info['customer_member_id'] = $customer_info['member_id'];
                         $user_info['customer_id'] = $customer_info['user_id'];
+                        $user_info['commission'] = $customer_info['commission'];
                     }
                 }
                 elseif($user_id_type_name == "seller"){

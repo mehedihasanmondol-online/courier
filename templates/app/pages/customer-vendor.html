@@ -60,7 +60,7 @@
                                                 <br>
                                                 ((user.email))
                                             </div>
-                                            <div class="uk-width-medium-1-2"  ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
+                                            <div class="uk-width-medium-1-2"  ng-if="user_type == 'vendor'">
                                                 <label ><b>Commission</b></label>
                                                 <br>
                                                 ((user.commission))%

@@ -127,7 +127,7 @@
 
                 {{#if sales_coordinator_name}}
                 <div>
-                    <span class="uk-text-muted  uk-text-bold">Coordinator: </span> {{sales_coordinator_name}}
+                    <span class="uk-text-muted  uk-text-bold">Rider: </span> {{sales_coordinator_name}}
                 </div>
                 {{/if}}
 
@@ -579,9 +579,9 @@
 
 
                 {{#ifCond logged_user_type '!==' 'vendor_controller' }}
-                <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Coordinator">
+                <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Rider">
                     <select class="controller-finder" name="coordinator">
-                        <option value="">Coordinator</option>
+                        <option value="">Rider</option>
                     </select>
                 </div>
                 {{/ifCond}}
@@ -615,9 +615,9 @@
                     <input name="memo_number" class="md-input" value="{{memo_number}}">
                 </div>
 
-                <div class="uk-width-medium-7-10" data-uk-tooltip="" title="Coordinator">
+                <div class="uk-width-medium-7-10" data-uk-tooltip="" title="Rider">
                     <select class="controller-finder" name="coordinator" data-default-value="{{coordinator}}">
-                        <option value="">Coordinator</option>
+                        <option value="">Rider</option>
                     </select>
                 </div>
 

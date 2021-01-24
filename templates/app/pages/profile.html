@@ -120,6 +120,12 @@
                                                 <br>
                                                 ((user.blood_group))
                                             </div>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'worker' || user_type == 'vendor_controller'">
+                                                <label ><b>Commission</b></label>
+                                                <br>
+                                                ((user.commission))%
+                                            </div>
+
 
                                             <div class="uk-width-medium-1-1"></div>
                                             <div class="uk-width-medium-1-1" ng-if="user_type != 'vendor_controller' && user_type != 'customer_controller'">

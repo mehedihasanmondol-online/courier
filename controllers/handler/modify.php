@@ -235,7 +235,7 @@
                     $sql = "member_id=:member_id,name=:name,mobile=:mobile,email=:email$more_sql,
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,
-                    login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,
+                    login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,commission=:commission,
                     signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient 
                     where user_id=:user_id";
                     $data[':nid'] = $nid_file_name;
