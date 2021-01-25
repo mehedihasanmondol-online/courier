@@ -59,6 +59,7 @@ altair_documents  = {
 
         // print invoice btn
         altair_documents.print_document($scope);
+        altair_documents.pos_print_document($http,$scope);
         // search invoices
         // altair_documents.search_invoices();
     },
@@ -2497,6 +2498,44 @@ altair_documents  = {
 
         })
     },
+    pos_print_document: function($http,$scope) {
+        /// document pos print
+        let print_setting = Models.user_setting_by_key("pos_print",$scope.root);
+        $("#page_content").on("click",".pos-print",function () {
+            if (print_setting.printer_type === ''){
+                Models.notify("Printer not set!");
+                return false;
+            }
+            let document_id = $(this).attr("data-id");
+            let form_data = Models.form_data_maker("",{document_id:document_id});
+            Models.confirm(function () {
+                Models.$http($http,form_data,function (data) {
+                    if (typeof data == "object"){
+                        Models.informer(data);
+                    }
+                    else{
+                        if(print_setting){
+                            if (print_setting.printer_type === "mobile_bluetooth"){
+                                window.location.href = data;
+                            }
+                            else{
+                                Models.server_response(data);
+                            }
+
+                        }
+                        else{
+                            Models.notify("Pos print setting not found");
+                        }
+                    }
+                },true,"pos-print",false);
+            },"Do you want to print this?");
+
+
+
+        });
+
+    },
+
     copy_list_sidebar: function($scope,call_back=function () {}) {
         let $sidebar_secondary = $('#sidebar_secondary'),
         $sidebar_secondary_toggle = $('#sidebar_secondary_toggle');

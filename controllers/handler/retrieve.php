@@ -5801,7 +5801,7 @@
             
             return $links;
         }
-        function invoice_bill_info($invoice_id){
+        function invoice_bill_info($invoice_id,$all_info=true){
 
             $invoice_data = array();
             $bangla_switch = $this->common->bangla_switch();
@@ -5850,57 +5850,60 @@
                 $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
                 $invoice_data['print_date'] = $print_date;
                 $invoice_row_id = $invoice_data['document_row_id'];
-                $confirm_code_available = false;
-                if ($invoice_data['confirmation_expire'] > $this->common->custom_time()){
-                    $confirm_code_available = true;
-                }
-                if ($invoice_data['confirm'] or !$invoice_data['confirmation_code']){
+                if ($all_info){
                     $confirm_code_available = false;
-                }
-                if ($this->common->logged_user_type() != "customer_controller"){
-                    if ($confirm_code_available){
-                        $invoice_data['confirmation_code_available'] = 1;
+                    if ($invoice_data['confirmation_expire'] > $this->common->custom_time()){
+                        $confirm_code_available = true;
                     }
-                    $confirm_code_available = false;
-                }
-                if (!$confirm_code_available){
-                    $invoice_data['confirmation_code'] = "";
-                }
+                    if ($invoice_data['confirm'] or !$invoice_data['confirmation_code']){
+                        $confirm_code_available = false;
+                    }
+                    if ($this->common->logged_user_type() != "customer_controller"){
+                        if ($confirm_code_available){
+                            $invoice_data['confirmation_code_available'] = 1;
+                        }
+                        $confirm_code_available = false;
+                    }
+                    if (!$confirm_code_available){
+                        $invoice_data['confirmation_code'] = "";
+                    }
 
 
 
-                $invoice_data['invoice_status_steps'] = $this->initial_data->invoice_status("",true);
-                $this_invoice_status = $this->common->retriever("invoice_status","*","where document_row_id = :document_row_id and active != :delete order by id desc",array(
-                    ":document_row_id" => $invoice_row_id,
-                    ":delete" => 2
-                ),true);
-                foreach ($this_invoice_status as $index => $item){
-                    $this_invoice_status[$index]['time'] = $this->common->text_date_time("",$item['time']);
-                    $filter = $this->common->filter_in_array($invoice_data['invoice_status_steps'],array(
-                        "label" => $item['status']
-                    ),false);
-                    if ($filter){
-                        $this_invoice_status[$index]['icon'] = $filter['icon'];
-                        $this_invoice_status[$index]['name'] = $filter['name'];
+                    $invoice_data['invoice_status_steps'] = $this->initial_data->invoice_status("",true);
+                    $this_invoice_status = $this->common->retriever("invoice_status","*","where document_row_id = :document_row_id and active != :delete order by id desc",array(
+                        ":document_row_id" => $invoice_row_id,
+                        ":delete" => 2
+                    ),true);
+                    foreach ($this_invoice_status as $index => $item){
+                        $this_invoice_status[$index]['time'] = $this->common->text_date_time("",$item['time']);
+                        $filter = $this->common->filter_in_array($invoice_data['invoice_status_steps'],array(
+                            "label" => $item['status']
+                        ),false);
+                        if ($filter){
+                            $this_invoice_status[$index]['icon'] = $filter['icon'];
+                            $this_invoice_status[$index]['name'] = $filter['name'];
+                        }
                     }
-                }
-                $invoice_data['invoice_status'] = $this_invoice_status;
-                foreach ($invoice_data['invoice_status_steps'] as $index => $item){
-                    $filter = $this->common->filter_in_array($this_invoice_status,array(
-                        "status" => $item['label']
-                    ),false);
-                    if ($filter){
-                        $invoice_data['invoice_status_steps'][$index]['status'] = 1;
-                    }
-                    else{
-                        $invoice_data['invoice_status_steps'][$index]['status'] = 0;
-                        if ($item['label'] == "return"){
-                            unset($invoice_data['invoice_status_steps'][$index]);
+                    $invoice_data['invoice_status'] = $this_invoice_status;
+                    foreach ($invoice_data['invoice_status_steps'] as $index => $item){
+                        $filter = $this->common->filter_in_array($this_invoice_status,array(
+                            "status" => $item['label']
+                        ),false);
+                        if ($filter){
+                            $invoice_data['invoice_status_steps'][$index]['status'] = 1;
+                        }
+                        else{
+                            $invoice_data['invoice_status_steps'][$index]['status'] = 0;
+                            if ($item['label'] == "return"){
+                                unset($invoice_data['invoice_status_steps'][$index]);
+                            }
+
                         }
 
                     }
-
                 }
+
                 $invoice_data['type'] = $document_type;
 
                 $invoice_data['invoice_date'] = $invoice_date;
@@ -5955,19 +5958,22 @@
                     $invoice_data['total_return'] = $this->common->amount($invoice_data['total_return']);;
                     $invoice_data['net_payable_amount'] = $net_payable_amount;
 
-                    //// support images
-                    $sql = " where support_id = :support_id";
-                    $sql_data = array(
-                        ":support_id" => $invoice_row_id,
-                    );
-                    $sql_columns = "support_images.*";
-                    $image_data = $this->common->retriever("support_images",$sql_columns,$sql,$sql_data,true);
-                    $invoice_data['support_images'] = $image_data;
-                    $support_image_available = 0;
-                    if ($image_data){
-                        $support_image_available = 1;
+                    if ($all_info){
+                        //// support images
+                        $sql = " where support_id = :support_id";
+                        $sql_data = array(
+                            ":support_id" => $invoice_row_id,
+                        );
+                        $sql_columns = "support_images.*";
+                        $image_data = $this->common->retriever("support_images",$sql_columns,$sql,$sql_data,true);
+                        $invoice_data['support_images'] = $image_data;
+                        $support_image_available = 0;
+                        if ($image_data){
+                            $support_image_available = 1;
+                        }
+                        $invoice_data['support_image_available'] = $support_image_available;
                     }
-                    $invoice_data['support_image_available'] = $support_image_available;
+
 
 
                 }
