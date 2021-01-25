@@ -354,23 +354,11 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
                 body.removeClass("login_page login_page_v2");
 
                 call_back();
-                let redirect_page = "/profile/"+member_id;
+                let redirect_page = "/";
                 if ($rootScope.logged_user_type === "customer_controller"){
-                    redirect_page = "/appointments";
-                    let page_name = Models.page_name($location);
-                    if (page_name === "login"){
-                        redirect_page = "/appointments";
-                    }
-
                     $(".sidebar_actions").addClass("uk-hidden");
-                    // window.location = "products/grid";
                 }
-                else if ($rootScope.logged_user_type === "seller"){
-                    redirect_page = "/service/prescription";
-                }
-
-                else{
-
+                if($rootScope.logged_user_type === "admin" || $rootScope.logged_user_type === "system_designer"){
                     if (data.last_routed_page){
                         redirect_page = data.last_routed_page;
                     }

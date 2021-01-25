@@ -1679,8 +1679,6 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 return date_string;
                             },
                         },
-
-
                         {
                             targets:0,
                             render:function (data,type,row) {
@@ -1688,8 +1686,22 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                 let template = Handlebars.compile(html)(row);
                                 return template;
                             },
-                            orderable:false
                         },
+                        {
+                            targets:3,
+                            render:function (data) {
+                                let result = "";
+                                if (data === 'delivered'){
+                                    result = "<span class='uk-badge uk-badge-success delivery-status'>Delivered</span>";
+                                }
+                                else{
+                                    result = "<span class='uk-badge uk-badge-danger delivery-status'>Delivered</span>";
+                                }
+
+                                return result;
+                            },
+                        },
+
 
 
                     ];
@@ -1700,7 +1712,15 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                         },
                         {
                             label:"receiver_name",
-                            name:"Patient"
+                            name:"Customer"
+                        },
+                        {
+                            label:"sender_name",
+                            name:"Vendor"
+                        },
+                        {
+                            label:"delivery_status",
+                            name:"Status"
                         },
 
                         {

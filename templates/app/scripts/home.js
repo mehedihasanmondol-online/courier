@@ -11,7 +11,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
     }
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user_type = Models.logged_user_type($rootScope);
-        if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer" || $scope.logged_user_type === "seller") {
+        if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer") {
             if (!$scope.preview){
                 $scope.dashboard = 1;
             }
@@ -28,26 +28,34 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
                         $timeout(function () {
                             let target_events = [
                                 {
-                                    name: "Prescription",
-                                    total: respopnse.total_prescription.total,
-                                    data: respopnse.total_prescription.data,
+                                    name: "Order",
+                                    total: respopnse.total_courier.total,
+                                    data: respopnse.total_courier.data,
                                     link: "#",
                                     card_type: "peity_visitors",
                                 },
                                 {
-                                    name: "Appointment request",
-                                    total: respopnse.total_appointment.total,
-                                    data: respopnse.total_appointment.data,
+                                    name: "Delivered",
+                                    total: respopnse.total_delivered.total,
+                                    data: respopnse.total_delivered.data,
                                     link: "#",
                                     card_type: "peity_visitors",
                                 },
                                 {
-                                    name: "Appointment done",
-                                    total: respopnse.total_done_appointment.total,
-                                    data: respopnse.total_done_appointment.data,
+                                    name: "Estimate earning",
+                                    total: respopnse.total_estimate_earning.total,
+                                    data: respopnse.total_estimate_earning.data,
                                     link: "#",
                                     card_type: "peity_visitors",
                                 },
+                                {
+                                    name: "Collection",
+                                    total: respopnse.total_collection.total,
+                                    data: respopnse.total_collection.data,
+                                    link: "#",
+                                    card_type: "peity_visitors",
+                                },
+
 
                             ];
                             let peity_chart = Models.peity_charts_init();
@@ -78,44 +86,51 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
         }
         else{
 
-            $scope.slider_init = function(){
-                Models.request_sender($http,"get","get_slider",function (slider) {
-                    $scope.slider_loaded = true;
+            if ($scope.logged_user_type === "vendor_controller" || $scope.logged_user_type === "worker") {
+                $location.path("/invoice/courier");
+            }
+            else{
+                $scope.slider_init = function(){
+                    Models.request_sender($http,"get","get_slider",function (slider) {
+                        $scope.slider_loaded = true;
 
-                    if (slider.id !== undefined){
-                        $scope.main_slider = slider;
-                    }
-                    else{
+                        if (slider.id !== undefined){
+                            $scope.main_slider = slider;
+                        }
+                        else{
 
-                    }
-                },["'main'"]);
+                        }
+                    },["'main'"]);
 
-            };
+                };
 
-            $scope.main_slider_uikit = function(){
-                $timeout(function () {
-                    Models.image_size_adjustment();
-                    UIkit.slideshow(".main-slider",{autoplay:true,animation:'swipe'});
-                });
-            };
-            $scope.section_slider_uikit = function(id){
-                $timeout(function () {
-                    let slider = $("#slider_"+id).closest(".section-slider");
-                    Models.image_size_adjustment();
-                    UIkit.slider(slider,{infinite:false,autoplayInterval: '5000'});
-                });
-            };
+                $scope.main_slider_uikit = function(){
+                    $timeout(function () {
+                        Models.image_size_adjustment();
+                        UIkit.slideshow(".main-slider",{autoplay:true,animation:'swipe'});
+                    });
+                };
+                $scope.section_slider_uikit = function(id){
+                    $timeout(function () {
+                        let slider = $("#slider_"+id).closest(".section-slider");
+                        Models.image_size_adjustment();
+                        UIkit.slider(slider,{infinite:false,autoplayInterval: '5000'});
+                    });
+                };
 
-            $scope.sections_init = function(){
-                Models.request_sender($http,"get","product_sections",function (section_data) {
-                    $scope.sections_loaded = true;
-                    // console.log(section_data);
-                    if (section_data.find_data !== undefined){
-                        $scope.sections = section_data.find_data;
-                    }
-                });
-            };
-            $scope.dashboard_switch = 1;
+                $scope.sections_init = function(){
+                    Models.request_sender($http,"get","product_sections",function (section_data) {
+                        $scope.sections_loaded = true;
+                        // console.log(section_data);
+                        if (section_data.find_data !== undefined){
+                            $scope.sections = section_data.find_data;
+                        }
+                    });
+                };
+                $scope.dashboard_switch = 1;
+            }
+
+
         }
     });
 
