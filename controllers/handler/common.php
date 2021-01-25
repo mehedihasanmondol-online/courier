@@ -5349,9 +5349,9 @@
                                                 "name" => "market_commission",
                                                 "amount" => $invoice_bill_info['total_commission'],
                                                 "source_id" => $invoice_bill_info['sender_id'],
-                                                "method" => $transaction_method,
-                                                "advance_source" => $request_bank_id,
-                                                "account_id" => $account_id,
+//                                                "method" => $transaction_method,
+//                                                "advance_source" => $request_bank_id,
+//                                                "account_id" => $account_id,
                                             );
                                         }
 
@@ -5360,9 +5360,9 @@
                                                 "name" => "worker_commission",
                                                 "amount" => $invoice_bill_info['total_charge'] * $invoice_bill_info['worker_commission_amount'] / 100,
                                                 "source_id" => $invoice_bill_info['sender_id'],
-                                                "method" => $transaction_method,
-                                                "advance_source" => $request_bank_id,
-                                                "account_id" => $account_id,
+//                                                "method" => $transaction_method,
+//                                                "advance_source" => $request_bank_id,
+//                                                "account_id" => $account_id,
                                             );
                                         }
                                     }

@@ -1011,7 +1011,7 @@
                 ),
                 array(
                     "id" => 103,
-                    "menu_name" => "Invoice status change",
+                    "menu_name" => "Invoice status",
                     "parent_id" => 100,
                     "link" => "invoice-status-change",
                     "icon" => "",
@@ -1104,22 +1104,22 @@
                     "system_designer" => 1
                 ),
 
-                array(
-                    "id" => 140,
-                    "menu_name" => "Courier",
-                    "parent_id" => 100,
-                    "link" => "couriers",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 140,
+//                    "menu_name" => "Courier",
+//                    "parent_id" => 100,
+//                    "link" => "couriers",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 1,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                ),
                 array(
                     "id" => 141,
-                    "menu_name" => "Courier pricing rule",
+                    "menu_name" => "Pricing rule",
                     "parent_id" => 100,
                     "link" => "courier-pricing-rules",
                     "icon" => "",
@@ -1132,7 +1132,7 @@
                 ),
                 array(
                     "id" => 142,
-                    "menu_name" => "Product sections",
+                    "menu_name" => "Sections",
                     "parent_id" => 100,
                     "link" => "product-sections",
                     "icon" => "",
