@@ -305,6 +305,9 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 this.removeOption("receipt_memo");
                                                 this.removeOption("one_time_service");
                                                 this.removeOption("recurring_service");
+                                                if (logged_user_type === "worker" || logged_user_type === "customer_controller"){
+                                                    this.removeOption("courier_request");
+                                                }
                                             }
                                             else{
                                                 Models.notify("Document type options undefined");
@@ -596,7 +599,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         $scope.default_actions();
                         let labels = [
                             {
-                                label:"Contact person",
+                                label:"Customer name",
                                 value:"receiver_name"
                             },
                             {
@@ -604,33 +607,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 value:"company_name"
                             },
                             {
-                                label:"Bangla company name",
-                                value:"bangla_company_name"
+                                label:"Rider",
+                                value:"coordinator_member_id"
                             },
-                            {
-                                label:"Sales person name",
-                                value:"sales_person_name"
-                            },
-                            {
-                                label:"Delivery id",
-                                value:"delivery_member_id"
-                            },
-                            {
-                                label:"Return id",
-                                value:"return_member_id"
-                            },
-                            {
-                                label:"Change id",
-                                value:"change_member_id"
-                            },
-                            {
-                                label:"Requisition id",
-                                value:"recognition_member_id"
-                            },
-                            {
-                                label:"Cancel id",
-                                value:"cancel_member_id"
-                            },
+
                             {
                                 label:"Memo number",
                                 value:"memo_number"
@@ -671,7 +651,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 let instance = this;
                                 instance.addItem("document_member_id","silent");
                                 instance.addItem("memo_number","silent");
-                                instance.addItem("company_name","silent");
+                                instance.addItem("receiver_name","silent");
 
                                 $(instance.$input).closest(".uk-button-dropdown").on("show.uk.dropdown",function (e) {
                                     Models.selectize_height_reinitialized(instance);
@@ -728,7 +708,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         document_save_process = 0;
                         $timeout(function () {
                             if ($routeParams.document_id === undefined){
-                                if ($scope.document_sub_type === "cash_sale" || $scope.document_sub_type === "cash_bill"){
+                                if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "cash_bill"){
                                     $(".search-label-helper").removeClass("uk-hidden");
                                 }
                                 else{

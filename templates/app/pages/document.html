@@ -61,7 +61,7 @@
                                         <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
                                     </div>
 
-                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_sale' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
+                                    <div class="uk-display-inline" ng-if="document.type_option === 'courier' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
                                         <span ng-if="document.delivery_status == 'undelivered'" class="uk-badge uk-badge-danger delivery-status">Undelivered</span>
                                         <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
                                         <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
@@ -148,7 +148,7 @@
                                     <span ng-if="document.payment_status == 'partial_paid'" class="uk-badge uk-badge-warning payment-status">Partial paid</span>
                                 </div>
 
-                                <div class="uk-display-inline" ng-if="document.type_option === 'cash_sale' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
+                                <div class="uk-display-inline" ng-if="document.type_option === 'courier' || document.type_option === 'undelivered_cash_sale' || document.type_option === 'customer_order'">
                                     <span ng-if="document.delivery_status == 'undelivered'" class="uk-badge uk-badge-danger delivery-status">Undelivered</span>
                                     <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
                                     <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>

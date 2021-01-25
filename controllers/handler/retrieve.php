@@ -3563,6 +3563,7 @@
                 "memo_number" => false,
                 "date_search" => false,
                 "document_member_id" => false,
+                "coordinator_member_id" => false,
             );
 
 
@@ -3586,7 +3587,7 @@
             //// search customization by keyword labels
             if (isset($_REQUEST['keyword_labels'])){
                 $request_keyword_labels = explode(",",$_REQUEST['keyword_labels']);
-                if ($type_option == "cash_sale" or $type_option == "cash_bill"){
+                if ($type_option == "courier" or $type_option == "cash_bill"){
                     foreach ($request_keyword_labels as $value){
                         $keyword_labels[$value] = true;
                     }
@@ -3773,8 +3774,9 @@
                     $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                 }
                 elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                    $sql .= " and invoice_bills.coordinator = :coordinator ";
+                    $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
                     $sql_data[':coordinator']= $common->logged_user_id();
+                    $sql_data[':delivery_status']= "delivered";
                 }
 
 
@@ -3793,11 +3795,15 @@
                             $like_lines[]= " customer_vendors.name like :receiver_name  ";
                             $sql_data[":receiver_name"] = "%".$keyword."%";
                         }
-
                         if ($keyword_labels['company_name']){
                             $like_lines[] = " vendor.company_name like :company_name  ";
                             $sql_data[":company_name"] = "%".$keyword."%";
                         }
+                        if ($keyword_labels['coordinator_member_id']){
+                            $like_lines[] = " controllers.member_id like :coordinator_member_id  ";
+                            $sql_data[":coordinator_member_id"] = "%".$keyword."%";
+                        }
+
 
                     }
                     elseif ($type_option == "sale_return"){
@@ -3945,8 +3951,9 @@
                                 $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
                             elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                                $sql .= " and invoice_bills.coordinator = :coordinator ";
+                                $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
                                 $sql_data[':coordinator']= $common->logged_user_id();
+                                $sql_data[':delivery_status']= "delivered";
                             }
 
 
@@ -4020,8 +4027,9 @@
                             $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
                         elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                            $sql .= " and invoice_bills.coordinator = :coordinator ";
+                            $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
                             $sql_data[':coordinator']= $common->logged_user_id();
+                            $sql_data[':delivery_status']= "delivered";
                         }
 
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);

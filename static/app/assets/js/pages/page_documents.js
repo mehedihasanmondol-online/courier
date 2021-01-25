@@ -1973,6 +1973,10 @@ altair_documents  = {
                 data.document_name = document_type;
                 data.current_document_type = $scope.doc_type;
                 data.current_document_sub_type = $scope.document_sub_type;
+                data.return_button = 0;
+                if (data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer') {
+                    data.return_button = 1;
+                }
                 console.log(data);
                 let $invoice_template = $('#document_template');
                 let template_ht = $invoice_template.html();
@@ -2058,10 +2062,8 @@ altair_documents  = {
                         }
                         else if (type === "return"){
                             $(".return-view-content").removeClass("uk-hidden");
-                            setTimeout(function () {
-                                altair_uikit.reinitialize_grid_margin();
-                                Models.init_requirement();
-                            },230);
+                            altair_uikit.reinitialize_grid_margin();
+                            Models.init_requirement();
 
                         }
 

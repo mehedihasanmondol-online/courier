@@ -2625,7 +2625,14 @@
                         ":active" => 1
                     ));
                     if ($save_review){
-                        $return_object[] = "Save successfully";
+                        if ($status == "delivered"){
+                            $update_document = $common->modifier("documents","delivery_status=:status where id = :id",array(
+                                ":id" => $document_row_id,
+                                ":status" => "delivered"
+                            ));
+                        }
+
+                        $return_object['messages'][] = "Save successfully";
                         $return_object['status'] = 1;
                         $return_object['assign'] = 1;
                     }
