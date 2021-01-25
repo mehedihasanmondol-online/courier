@@ -2420,6 +2420,15 @@
             return $result;
 
         }
+        function get_file_name($file_url){
+            $result = "";
+            $file_parts = explode("/",$file_url);
+            if ($file_parts){
+                $result = $file_parts[count($file_parts) - 1];
+            }
+            return $result;
+
+        }
         function document_creator($type,$type_option="",$branch_id="",$document_raw_info=array()){
             $result = false;
             $id_maker = $member_id_maker = "";

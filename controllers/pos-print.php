@@ -11,7 +11,7 @@ use Mike42\Escpos\PrintConnectors\DummyPrintConnector;
 use Mike42\Escpos\PrintConnectors\CupsPrintConnector;
 use Mike42\Escpos\PrintConnectors\NetworkPrintConnector;
 use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
-
+use \Gumlet\ImageResize;
 $return_object = array(
     "status" => 0,
     "messages" => array(),
@@ -87,6 +87,7 @@ if (isset($_REQUEST['document_id'])){
                 ),
             );
         }
+        $common->folder_maker("media/resize-images");
 
         $item_line_maker = new TableRowMaker($column_format);
         try{
@@ -141,10 +142,9 @@ if (isset($_REQUEST['document_id'])){
                     $items[] = $item_line_maker->item(array(
                         "sl" => $sl,
                         "name" => $order_item['name'],
-                        "rate" => $order_item['rate'],
-                        "charge" => $order_item['charge'],
                         "quantity" => $order_item['quantity'],
-                        "line_total" => $order_item['line_total'],
+                        "charge" => $order_item['charge'],
+                        "rate" => $order_item['rate'],
                     ));
                 }
                 else{
@@ -162,11 +162,20 @@ if (isset($_REQUEST['document_id'])){
 
 
             $printer = new Printer($connector);
-
-            if (file_exists(project_root.$software_info['pos_print_logo']['image'])){
+            $logged_user_id = $common->logged_user_id();
+            $logo_file_path = project_root.$software_info['pos_print_logo']['image'];
+            if (file_exists($logo_file_path)){
                 $printer -> setJustification(Printer::JUSTIFY_CENTER);
-                $logo = EscposImage::load(project_root.$software_info['pos_print_logo']['image'], false);
-                if ($software_info['pos_print_logo']['image'] and $software_info['pos_print_logo']['logo_switch']){
+                $logo = EscposImage::load($logo_file_path, false);
+                $file_name = $common->get_file_name($logo_file_path);
+                $new_file_path = project_root."media/resize-images/".$file_name;
+                if (!file_exists($new_file_path)){
+                    $image = new ImageResize($logo_file_path);
+                    $output = $image->resize(200, 200);
+                    $image->save($new_file_path);
+                }
+
+                if ($new_file_path and $software_info['pos_print_logo']['logo_switch']){
                     /* Print top logo */
                     if ($profile->getSupportsGraphics()) {
                         $printer->graphics($logo);
@@ -188,13 +197,6 @@ if (isset($_REQUEST['document_id'])){
 
             /// invoice and user info
             $printer->setJustification();
-            $printer -> text("Invoice no: ".$order_info['member_id']."\n");
-//        $printer -> text("Customer id: ".$order_info['receiver_member_id']."\n");
-//        $printer -> text("Customer name: ".$order_info['receiver_name']."\n");
-
-            $branch_id = $order_info['branch_id'];
-            $branch_info = $retriever->branch_info($branch_id);
-
 
             if ($software_info['multiple_branch']){
                 if ($branch_info){
@@ -202,10 +204,21 @@ if (isset($_REQUEST['document_id'])){
                 }
             }
 
-            if ($branch_info){
-                $printer -> text("Address: ".$branch_info['address']."\n");
-                $printer -> text("Phone: ".$branch_info['contact_number']."\n");
-            }
+            $printer -> text("Invoice no: ".$order_info['member_id']."\n");
+            $printer -> text("Customer: ".$order_info['receiver_name']."\n");
+            $printer -> text("Address : ".$order_info['receiver_address_line_1']."\n");
+            $printer -> text("Mobile : ".$order_info['receiver_mobile']."\n");
+
+            $branch_id = $order_info['branch_id'];
+            $branch_info = $retriever->branch_info($branch_id);
+
+
+
+
+//            if ($branch_info){
+//                $printer -> text("Address: ".$branch_info['address']."\n");
+//                $printer -> text("Phone: ".$branch_info['contact_number']."\n");
+//            }
 
             $printer -> feed();
 
@@ -223,10 +236,9 @@ if (isset($_REQUEST['document_id'])){
                 $items_heading_row = array(
                     "sl" => "SL",
                     "name" => "Item",
-                    "rate" => "Rate",
-                    "charge" => "Charge",
                     "quantity" => "QNT",
-                    "line_total" => "Amount",
+                    "charge" => "Charge",
+                    "rate" => "Rate",
                 );
             }
             else{
@@ -307,8 +319,17 @@ if (isset($_REQUEST['document_id'])){
 
             $printer -> feed();
 
-            if (file_exists(project_root.$order_info['qrcode'])){
-                $qrcode = EscposImage::load(project_root.$order_info['qrcode'], false);
+            $qrcode_file_path = project_root.$order_info['qrcode'];
+            if (file_exists($qrcode_file_path)){
+                $file_name = $common->get_file_name($qrcode_file_path);
+                $new_file_path = project_root."media/resize-images/".$file_name;
+                if (!file_exists($new_file_path)){
+                    $image = new ImageResize($qrcode_file_path);
+                    $output = $image->resize(200, 200);
+                    $image->save($new_file_path);
+                }
+
+                $qrcode = EscposImage::load($new_file_path, false);
                 $printer -> setJustification(Printer::JUSTIFY_CENTER);
                 /* Print qrcode */
                 if ($profile->getSupportsGraphics()) {
