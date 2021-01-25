@@ -7,9 +7,9 @@
 
 	class db{
 	    protected $db_host = "localhost";
-	    protected $db_name = "admin_niramoy";
-	    protected $db_user_name = "admin_niramoy";
-	    protected $db_password = "SyqwGNNNcP";
+	    protected $db_name = "admin_courier";
+	    protected $db_user_name = "admin_courier";
+	    protected $db_password = "rCxn7XtTb9";
     }
 
     class online_test_db{
@@ -29,9 +29,9 @@
     }
     class latest_db_for_schema_update{
 	    public $db_host = "localhost";
-	    public $db_name = "admin_niramoy_schema_updater";
-	    public $db_user_name = "admin_niramoy_su";
-	    public $db_password = "mrE5ndTZL9";
+	    public $db_name = "admin_courier_updater";
+	    public $db_user_name = "admin_courier_up";
+	    public $db_password = "RMSGxTraJT";
     }
 
     class format_db{
