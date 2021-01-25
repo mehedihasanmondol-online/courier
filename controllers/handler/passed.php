@@ -7809,475 +7809,87 @@
 
             }
             else {
+                $document_row_id = $_REQUEST['document_row_id'];
+                $amount = $_REQUEST['amount'];
+                $sql = "left join documents on documents.id = invoice_bills.document_row_id 
+                    left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
+                    where invoice_bills.document_row_id = :id";
+                $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
+                    case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
+                    invoice_bills.receiver_id,invoice_bills.sender_id
+                    ";
+                $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
+                        ":id" => $document_row_id
+                    ));
+                if ($invoice_info){
+                    if ($invoice_info['return_available'] == 'yes' or $invoice_info['total_return']){
+                        $return_object['messages'][] = "Return already available";
+                    }
+                    elseif ($invoice_info['delivery_status'] == "delivered"){
+                        $return_object['messages'][] = "Return not possible. Because invoice already delivered";
+                    }
+                    else{
+                        try{
+                            $columns = "document_row_id,amount,active,time,creator";
+                            $values = ":document_row_id,:amount,:active,:time,:creator";
+                            $save = $common->creator("invoice_bill_returns",$columns,$values,array(
+                                ":document_row_id" => $document_row_id,
+                                ":time" => $common->custom_time(),
+                                ":amount" => $amount,
+                                ":active" => 1,
+                                ":creator" => $common->logged_user_id(),
+                            ));
+                            if($save){
+                                $modify = $common->modifier("invoice_bills","total_return = :amount,net_payable_amount = net_payable_amount + :return_amount where document_row_id = :id",array(
+                                    ":id" => $document_row_id,
+                                    ":amount" => $amount,
+                                    ":return_amount" => $amount,
+                                ));
+                                $assign_payment_status = $common->assign_payment_status($document_row_id);
 
-                $sale_return_data = $validation['data'];
-                $sale_return_items = $validation['items'];
-                $sale_return_data['items'] = $sale_return_items;
-                $document_type = "";
-                $document_type_option = "";
-                if (!$sale_return_data){
-                    $return_object['errors'][] = "Return data not set";
-                }
-                else{
-                    // total calculation
-                    try{
-                        $total_calculation = $this->retriever->bill_invoice_return_total_calculation($sale_return_data);
-                        if (!$total_calculation){
-                            $return_object['errors'][] = "Total calculation failed";
-                        }
-                        else{
-                            $document_type = $total_calculation['document_type'];
-                            $document_type_option = $total_calculation['document_type_option'];
-                            /// check items stock for bill and put flat quantity in return items
-                            $item_ids_for_join = array();
-                            foreach ($sale_return_items as $item){
-                                $item_ids_for_join[] = $item[":item_id"];
-                            }
-                            $item_ids_join = join(",",$item_ids_for_join);
-                            //// all items units
-                            $item_units_sql = "where item_id in ($item_ids_join)";
-                            $item_units_sql_data = array();
-                            $item_units_data = $common->retriever("item_units","*",$item_units_sql,$item_units_sql_data,true);
+                                $status_columns = "document_row_id,status,note,time,active";
+                                $status_values = ":document_row_id,:status,:note,:time,:active";
+                                $status_change = $common->creator("invoice_status",$status_columns,$status_values,array(
+                                    ":document_row_id" => $document_row_id,
+                                    ":status" => "return",
+                                    ":note" => "",
+                                    ":time" => $common->custom_time(),
+                                    ":active" => 1
+                                ));
 
-                            // all items stock
-                            $branch_id = $common->logged_branch_id();
-                            $item_stock_sql = " left join items on items.item_id = branch_items.item_id 
-                            left join item_units on item_units.id = items.default_unit_id 
-                            where branch_items.item_id in ($item_ids_join) and branch_items.branch_id=:branch_id";
-                            $item_stock_sql_data = array(
-                                ":branch_id" => $branch_id
-                            );
-                            $item_stocks_data = $common->retriever("branch_items","branch_items.*,items.name,item_units.unit_name,items.stock_trace",$item_stock_sql,$item_stock_sql_data,true);
-
-                            $s_i = 0;
-                            foreach($sale_return_items as $item){
-                                $sl = $s_i + 1;
-                                $quantity = $item[":quantity"];
-                                $item_id = $item[":item_id"];
-                                $unit_id = $item[":unit_id"];
-                                $filter_keys = array(
-                                    "item_id" => $item_id
+                                $account_model = array(
+                                    "document_type" => "invoice",
+                                    "document_id" => $invoice_info['document_id'],
+                                    "source" => array()
                                 );
-                                $filter_units = $common->filter_in_array($item_units_data,$filter_keys);
-                                if (!$filter_units){
+                                $account_model['source'][] = array(
+                                    "name" => "courier_return_charge",
+                                    "amount" => $amount,
+                                    "source_id" => $invoice_info['receiver_id'],
+                                );
+                                $account_model['source'][] = array(
+                                    "name" => "vendor_courier_return_charge",
+                                    "amount" => $amount,
+                                    "source_id" => $invoice_info['sender_id'],
+                                );
+                                $accounts_assign = $common->account_manager($account_model);
+                                $return_object['status'] = 1;
 
-                                    $return_object['errors'][] = "Item units not found of $sl no. return item";
-                                }
-                                else{
-                                    $flat_quantity = $common->item_unit_quantity($quantity,$unit_id,$item_id,"default",$filter_units);
-                                    $sale_return_items[$s_i][':flat_quantity'] = $flat_quantity;
-                                    if ($document_type == "bill"){
-                                        $item_stock_info = $common->filter_in_array($item_stocks_data,$filter_keys,false);
-                                        if ($item_stock_info){
-                                            $this_stock = $item_stock_info['stock'];
-                                            $item_name = $item_stock_info['name'];
-                                            $unit_name = $item_stock_info['unit_name'];
 
-                                            if ($flat_quantity > $this_stock){
-                                                $return_object['errors'][] = "Quantity not more than $this_stock $unit_name of $item_name";
-                                            }
-                                        }
-                                        else{
-                                            $return_object['errors'][] = "Item stock info not found of $sl no. return item";
-                                        }
-                                    }
-                                }
-
-                                $s_i++;
                             }
-                            if ($common->error_in_object($return_object)){
-                                return $return_object;
+                            else{
+                                $return_object['errors'][] = "Return failed";
                             }
-                            $total_paid_amount = 0;
-
-                            $sale_return_data[':net_payable_amount'] = $total_calculation['net_payable_amount'];
-                            $sale_return_data[':total_policy_reduce'] = $total_calculation['total_policy_reduce'];
-                            $sale_return_data[':total_fine'] = $total_calculation['total_fine'];
-                            $sale_return_data[':grand_total'] = $total_calculation['grand_total'];
-                            $sale_return_data[':total_paid_amount'] = $total_paid_amount;
-                            $sale_return_data[':round_amount'] = $total_calculation['round_amount'];
-                            $sale_return_data[':paid_amount_of_root'] = $total_calculation['paid_amount_of_root'];
-                            $sale_return_data[':payment_modes'] = "";
-                            $sale_return_data[':bank_reconciliation'] = 0;
-                            $sale_return_data[':creator'] = $common->logged_user_id();
-                            $delivery_document_row_id = "";
-                            if (isset($_REQUEST['delivery_document_row_id'])){
-                                $delivery_document_row_id = $_REQUEST['delivery_document_row_id'];
-                            }
-                            $sale_return_data[':delivery_document_row_id'] = $delivery_document_row_id;
-
-                            try{
-                                $new_document_type_option = "sale_return";
-                                if ($document_type == "bill"){
-                                    $new_document_type_option = "bill_return";
-                                }
-                                $date_time = $common->custom_time();
-                                if (isset($_REQUEST['issue_date'])){
-                                    $time = $common->text_date_time("H:i:s",$date_time);
-                                    $date_time = $common->text_date_time("Y-m-d H:i:s",$_REQUEST['issue_date']." ".$time);
-                                }
-                                $sale_return_data[':time'] = $date_time;
-                                $document_creator = $common->document_creator($document_type,$new_document_type_option);
-                                if ($document_creator){
-                                    $document_row_id = $document_creator["row_id"];
-                                    $document_id = $document_creator["document_id"];
-                                    // push document row id in sale return data
-                                    $sale_return_data[':document_row_id'] = $document_row_id;
-                                    /// save data
-                                    $columns = "user_id,document_row_id,document_row_id_of,net_payable_amount,policy_reduce,
-                                    total_fine,active,time,note,issue_date,grand_total,total_policy_reduce,total_paid_amount,round_amount,paid_amount_of_root,
-                                    payment_modes,bank_reconciliation,creator,delivery_document_row_id";
-
-                                    $values = ":user_id,:document_row_id,:document_row_id_of,:net_payable_amount,:policy_reduce,
-                                    :total_fine,:active,:time,:note,:issue_date,:grand_total,:total_policy_reduce,:total_paid_amount,:round_amount,:paid_amount_of_root,
-                                    :payment_modes,:bank_reconciliation,:creator,:delivery_document_row_id";
-                                    $sale_return_sql_data = $sale_return_data;
-                                    unset($sale_return_sql_data['items']);
-                                    try{
-                                        $send = $common->creator("invoice_bill_returns",$columns,$values,$sale_return_sql_data);
-                                        if ($send){
-                                            // update total return amount of this root document
-                                            $update_document_sql = "total_return_amount= total_return_amount + :total_return_amount where document_row_id = :document_row_id";
-                                            $update_document_sql_data = array(
-                                                ":document_row_id" => $sale_return_data[':document_row_id_of'],
-                                                ":total_return_amount" => $sale_return_data[':net_payable_amount'],
-                                            );
-                                            try{
-                                                $update_document = $common->modifier("invoice_bills",$update_document_sql,$update_document_sql_data);
-                                                if (!$update_document){
-                                                    $return_object[][] = "Root document not update";
-                                                }
-                                                else{
-                                                    /// update payment status of root document
-                                                    try{
-                                                        $update_payment_status = $common->assign_payment_status($sale_return_data[':document_row_id_of']);
-                                                    }catch (Exception $exception){
-                                                        $return_object['errors'][] = $exception->getMessage();
-                                                    }
-                                                }
-                                            }catch (Exception $exception){
-                                                $return_object['errors'][] = $exception->getMessage();
-                                            }
-
-                                            // save return  items
-                                            $items = $sale_return_items;
-                                            $update_return_quantities = array();
-                                            $document_base_update_quantities = array();
-                                            $new_document_base_entries = array();
-                                            if ($items){
-                                                $i=0;
-                                                foreach ($items as $item){
-                                                    $items[$i][':time'] = $date_time;
-                                                    $items[$i][':document_row_id'] = $document_row_id;
-                                                    $items[$i][':document_row_id_of'] = $sale_return_data[':document_row_id_of'];
-                                                    $update_amount = $item[':flat_quantity'];
-                                                    if ($document_type == "bill"){
-                                                        $update_amount = $common->negative_number($update_amount);
-                                                    }
-
-                                                    //update return quantity of root document
-                                                    $update_return_quantities[] = array(
-                                                        ":update_quantity" => $item[":quantity"],
-                                                        ":item_id" => $item[':item_id'],
-                                                        ":document_row_id" => $sale_return_data[':document_row_id_of']
-                                                    );
-                                                    /// if bill remove document base quantities
-                                                    $document_base_update_quantities[] = array(
-                                                        "quantity" => $item[":flat_quantity"],
-                                                        "item_id" => $item[':item_id'],
-                                                        "document_row_id" => $sale_return_data[':document_row_id_of']
-                                                    );
-                                                    // if invoice add new document base quanities
-                                                    $new_document_base_entries[] = array(
-                                                        "quantity" => $item[':flat_quantity'],
-                                                        "rate" => $common->flat_price($item[':quantity'],$item[':rate'],$item[':flat_quantity']),
-                                                        "item_id" => $item[':item_id'],
-                                                        "document_row_id" => $document_row_id,
-                                                    );
-
-                                                    $i++;
-                                                };
-                                                $columns = "document_row_id,document_row_id_of,item_id,quantity,flat_quantity,unit_id,rate,line_total,active,time,remarks";
-                                                $values = ":document_row_id,:document_row_id_of,:item_id,:quantity,:flat_quantity,:unit_id,:rate,:line_total,:active,:time,:remarks";
-                                                try{
-                                                    $pass = $common->creator("invoice_bill_return_items",$columns,$values,$items,true);
-                                                    if ($pass){
-                                                        // update return quantity for root invoice/bill
-                                                        $update_return_quantity_sql = "return_quantity = return_quantity + :update_quantity where 
-                                                        document_row_id = :document_row_id and item_id = :item_id";
-                                                        try{
-                                                            $update_return_quantity = $common->modifier("invoice_bill_items",$update_return_quantity_sql,$update_return_quantities,true);
-                                                            if (!$update_return_quantity){
-                                                                $return_object['errors'][] = "Return quantity not update on root";
-                                                            }
-                                                        }catch (Exception $exception){
-                                                            $return_object['errors'][] = $exception->getMessage();
-                                                        }
-//                                                        if ($document_type == "bill"){
-//                                                            $document_base_update_stock_list = array(
-//                                                                array(
-//                                                                    "branch_id" => $branch_id,
-//                                                                    "items" => $document_base_update_quantities
-//                                                                )
-//                                                            );
-//                                                            $document_base_stocks_update_manager = new document_base_stocks_updates($document_base_update_stock_list,$common->connection);
-//                                                            $document_base_stock_update = $document_base_stocks_update_manager->action();
-//                                                            if (!$document_base_stock_update){
-//                                                                $return_object['errors'] = $document_base_stocks_update_manager->errors;
-//                                                                $return_object['errors'][] = "Document base stock updates failed";
-//
-//                                                            }
-//
-//                                                        }
-//                                                        else{
-//                                                            // if document type invoice
-//                                                            /// send document base stock data
-//                                                            $document_base_stocks_create_list = array(
-//                                                                array(
-//                                                                    "branch_id" => $branch_id,
-//                                                                    "items" => $new_document_base_entries
-//                                                                )
-//                                                            );
-//                                                            $document_base_stock_creator = new multiple_branches_document_base_stock_creator($document_base_stocks_create_list,$common->connection);
-//                                                            $create_document_base_stocks = $document_base_stock_creator->action();
-//                                                            if (!$create_document_base_stocks){
-//                                                                $return_object['errors'] = $document_base_stock_creator->errors;
-//                                                                $return_object['errors'][] = "Document base stock create failed";
-//
-//                                                            }
-//                                                        }
 
 
-                                                        $return_object['status'] = 1;
-
-                                                    }
-                                                    else{
-                                                        $return_object['errors'][] = "Return items not saved";
-                                                    }
-                                                }catch (Exception $exception){
-                                                    $return_object['errors'][] = $exception->getMessage();
-                                                }
-                                            }else{
-                                                $return_object['errors'][] = "Return items empty";
-                                            }
-
-                                            //update stock / account entry / update user account information / account balance
-                                            if (!$common->error_in_object($return_object)){
-                                                //// activities for stock in
-
-                                                //// entry for accounts
-                                                $account_model = array(
-                                                    "document_type" => $document_type,
-                                                    "document_id" => $document_id,
-                                                    "source" => array(
-                                                        array(
-                                                            "name" => "return_net_payable_amount",
-                                                            "amount" => $sale_return_data[':net_payable_amount'],
-                                                            "source_id" => $total_calculation['receiver_id']
-                                                        ),
-                                                        array(
-                                                            "name" => "return_fine",
-                                                            "amount" => $sale_return_data[':total_fine'],
-                                                            "source_id" => $total_calculation['receiver_id']
-                                                        ),
-                                                        array(
-                                                            "name" => "return_actual_total_amount",
-                                                            "amount" => $sale_return_data[':grand_total'],
-                                                            "source_id" => $total_calculation['receiver_id']
-                                                        ),
-                                                        array(
-                                                            "name" => "return_round_amount",
-                                                            "amount" => $sale_return_data[':round_amount'],
-                                                            "source_id" => $total_calculation['receiver_id']
-                                                        ),
-
-
-
-                                                    )
-                                                );
-
-
-                                                $branch_items_data_sql = "inner join map_sources on map_sources.dependency = branch_items.branch_item_id 
-                                                where branch_items.item_id in($item_ids_join) and branch_items.branch_id = :branch_id";
-                                                $branch_items_data = $common->retriever("branch_items","branch_items.*,map_sources.id as account_id,map_sources.advance_type",$branch_items_data_sql,array(
-                                                    ":branch_id" => $common->logged_branch_id()
-                                                ),true);
-
-                                                $logged_branch_id = $common->logged_branch_id();
-                                                /// accounts items base entries
-                                                foreach ($items as $item){
-                                                    $item_id = $item[':item_id'];
-                                                    $quantity = $item[':flat_quantity'];
-                                                    $line_total = $item[':line_total'];
-                                                    /// quantity object for account entry
-                                                    $new_object = array(
-                                                        "name" => "return_item",
-                                                        "amount" => $line_total,
-                                                        "source_id" => $total_calculation['receiver_id'],
-                                                        "advance_source" => $item_id,
-                                                    );
-                                                    $account_model['source'][] = $new_object;
-
-                                                    $filter_branch_item = $common->filter_in_array($branch_items_data,array(
-                                                        "item_id" => $item_id,
-                                                        "branch_id" =>$logged_branch_id,
-                                                        "advance_type" => "branch_item"
-                                                    ),false);
-                                                    if ($filter_branch_item){
-                                                        $account_model['source'][] = array(
-                                                            "name" => "return_stock_item",
-                                                            "amount" => $quantity,
-                                                            "source_id" => $total_calculation['receiver_id'],
-                                                            "account_id" => $filter_branch_item['account_id'],
-                                                            "advance_source" => $filter_branch_item['branch_item_id'],
-                                                        );
-                                                    }
-                                                    else{
-                                                        $return_object['errors'][] = "Branch item not found";
-                                                    }
-
-                                                }
-
-                                                //// record accounts data
-                                                try{
-                                                    $status = $common->account_manager($account_model);
-                                                    if (!$status){
-                                                        $return_object['errors'][] = "Accounts not adjust";
-                                                    }
-                                                    else{
-
-                                                        $total_transaction_amount = $sale_return_data[':net_payable_amount'];
-                                                        $total_paid_amount = $sale_return_data[':total_paid_amount'];
-                                                        $net_payable_amount =  $total_transaction_amount - $total_paid_amount;
-
-                                                    }
-                                                }catch (Exception $exception){
-                                                    $return_object['errors'][] = $exception->getMessage();
-                                                }
-
-                                                /// create automatically a receipt by customer or vendor withdrawal
-                                                // rules of withdrawal amount
-                                                /*
-                                                 withdrawal amount = net payable amount this return
-                                                 withdrawal amount possibility = paid amount of root - (net payable amount this return + total return amount of root)
-
-                                                 * */
-                                                $root_total_paid_amount = $total_calculation['paid_amount_of_root'];
-                                                $withdrawal_possibility = $root_total_paid_amount - ($total_calculation['total_return_amount_of_root'] + $total_calculation['total_cancel_amount_of_root']);
-                                                if ($withdrawal_possibility > 0){
-                                                    $withdrawal_amount = $total_calculation['net_payable_amount'];
-                                                    if ($withdrawal_possibility < $total_calculation['net_payable_amount']){
-                                                        $withdrawal_amount = $withdrawal_possibility;
-                                                    }
-
-                                                    $source_type = "customer_withdrawal";
-                                                    $withdrawal_sub_type = "payment";
-                                                    if ($document_type == "bill"){
-                                                        $source_type = "vendor_withdrawal";
-                                                        $withdrawal_sub_type = "collection";
-                                                    }
-                                                    $_REQUEST['issue_date'] = date("Y-m-d");
-                                                    $_REQUEST['source'][] = $source_type;
-                                                    $_REQUEST['category_name'][] = "";
-                                                    $_REQUEST['account_id'][] = "";
-                                                    $_REQUEST['amount'][] = $withdrawal_amount;
-                                                    $_REQUEST['receiver_id'] = $total_calculation['receiver_id'];
-                                                    $_REQUEST['note'] = "Auto withdrawal for return ";
-                                                    $_REQUEST['document_type'] = "receipt";
-                                                    $_REQUEST['document_sub_type'] = $withdrawal_sub_type;
-                                                    $_REQUEST['user_balance_adjustment'] = 1;
-                                                    $receipt_generate = $this->add_receipt();
-                                                    if (!$receipt_generate['status']){
-                                                        $receipt_errors = $receipt_generate['errors'];
-                                                        $receipt_messages = $receipt_generate['messages'];
-                                                        $return_object['errors'] = array_merge($return_object['errors'],$receipt_errors);
-                                                        $return_object['messages'] = array_merge($return_object['messages'],$receipt_messages);
-                                                    }
-                                                    else{
-                                                        $new_receipt_data = $receipt_generate['data'];
-                                                        $update_support_sql = "support_document_row_id = :support_id where document_row_id = :document_row_id";
-                                                        $update_support_sql_data = array(
-                                                            ":support_id" => $new_receipt_data['id'],
-                                                            ":document_row_id" => $document_row_id
-                                                        );
-                                                        try{
-                                                            $update = $common->modifier("invoice_bill_returns",$update_support_sql,$update_support_sql_data);
-                                                            if (!$update){
-                                                                $return_object['errors'][] = "Support document id not update";
-                                                            }
-                                                        }catch (Exception $exception){
-                                                            $return_object['errors'][] = $exception->getMessage();
-                                                        }
-                                                    }
-                                                }
-                                                else{
-                                                    /// if withdrawal amount is not available change payment status
-                                                    $update_support_sql = "payment_status = :status where id = :document_row_id";
-                                                    $update_support_sql_data = array(
-                                                        ":status" => "paid",
-                                                        ":document_row_id" => $document_row_id
-                                                    );
-                                                    try{
-                                                        $update = $common->modifier("documents",$update_support_sql,$update_support_sql_data);
-                                                        if (!$update){
-                                                            $return_object['errors'][] = "Payment status not update";
-                                                        }
-                                                    }catch (Exception $exception){
-                                                        $return_object['errors'][] = $exception->getMessage();
-                                                    }
-                                                }
-                                            }
-                                            // get sale data
-                                            $sql = " where documents.id=:document_row_id";
-
-                                            $columns = "documents.*,
-                                            concat(extract(day from documents.time),' ',MONTHNAME(documents.time)) as doc_time
-                                            ";
-                                            $sql_data = array(
-                                                ":document_row_id" => $document_row_id,
-                                            );
-                                            $find = $common->retriever("documents",$columns,$sql,$sql_data);
-                                            $return_object['data'] = $find;
-
-                                            /// record for activities this task
-                                            try{
-                                                $record = $common->add_activities("sale_return",$document_row_id);
-                                                if (!$record){
-                                                    $return_object['errors'][] = "Activity record failed";
-                                                }
-                                            }catch (Exception $exception){
-                                                $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                                            }
-
-                                            /// save note for last update by this logged user
-                                            try{
-                                                $helpers = array(
-                                                    "note" => $sale_return_data[':note'],
-                                                );
-                                                $update = $common->update_document_helpers($helpers,"invoice","sale_return");
-                                                if (!$update){
-                                                    $return_object['errors'][] = "Note not update";
-                                                }
-                                            }catch (Exception $exception){
-                                                $return_object['errors'][] = "Last note  not updated for ".$exception->getMessage();
-                                            }
-
-                                        }
-                                        else{
-                                            $return_object['errors'][] = "Return data save failed";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object['errors'][] = $exception->getMessage();
-                                    }
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = $exception->getMessage();
-                            }
+                        }catch (Exception $exception){
+                            $return_object['errors'][] = $exception->getMessage();
                         }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
                     }
 
+                }
+                else{
+                    $return_object['errors'][] = "Document not found $document_row_id";
                 }
 
             }
@@ -8797,8 +8409,8 @@
 
                         $payment_amount = $net_payable_amount - $total_paid_amount;
 
-                        if ($net_payable_amount != $amount ){
-                            $return_object['messages'][] = "Amount must be equivalent of $net_payable_amount";
+                        if ($payment_amount != $amount ){
+                            $return_object['messages'][] = "Amount must be equivalent of $payment_amount";
                         }
                         else{
 

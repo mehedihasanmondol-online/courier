@@ -1742,15 +1742,8 @@
                 "messages" => array()
             );
             $rules = [
-                'invoice' => 'required',
-                'issue_date' => 'required',
-                'item_id' => 'array|required',
-                'item_id.*' => 'required',
-                'rate' => 'array',
-                'rate.*' => 'required|numeric|positive_number',
-                'item_unit' => 'array',
-                'item_unit.*' => 'required',
-                'policy_reduce' => 'numeric|positive_number',
+                'document_row_id' => 'required',
+                'amount' => 'numeric|positive_number|required',
 
             ];
 
@@ -1758,67 +1751,6 @@
             if (!$validation->status) {
                 $return_object['messages'] = $validation->messages;
 
-            }
-            else{
-                $user_cookies = $this->common->user_cookies_data();
-                $logged_user_id = $user_cookies['logged_user_id'];
-                $data = array(
-                    ":user_id" => $logged_user_id,
-                    ":document_row_id_of" => $_REQUEST['invoice'],
-                    ":note" => $_REQUEST['note'],
-                    ":policy_reduce" => floatval($_REQUEST['policy_reduce']),
-                    ":active" => 1,
-                    ":issue_date" => $_REQUEST['issue_date'],
-                    ":time" => $this->common->custom_time(),
-                );
-                $items = array();
-                $item_ids = $_REQUEST['item_id'];
-                $i = 0;
-                foreach ($item_ids as $item_id){
-                    $sl = $i+1;
-//                    if (!$item_id){
-//                        $return_object['messages'][] = "Item $sl required";
-//                    }
-                    $unit_id = $_REQUEST['item_unit'][$i];
-                    $rate = 0;
-                    $return_rate = $_REQUEST['rate'][$i];
-                    if ($return_rate){
-                        $rate = $return_rate;
-                    }
-//                    if (!$rate){
-//                        $return_object['messages'][] = "Item rate required of $sl no. return item";
-//                    }
-
-                    $quantity = 0;
-                    $return_quantity = $_REQUEST['quantity'][$i];
-                    if ($return_quantity){
-                        $quantity = $return_quantity;
-                    }
-                    $remarks = "";
-                    if (isset($_REQUEST['remarks'][$i])){
-                        $remarks = $_REQUEST['remarks'][$i];
-                    }
-
-                    if ($quantity){
-                        $line_total = $this->common->amount($rate * $quantity);
-                        $items[] = array(
-                            ":item_id" => $item_id,
-                            ":active" => 1,
-                            ":quantity" => $quantity,
-                            ":unit_id" => $unit_id,
-                            ":rate" => $rate,
-                            ":line_total" => $line_total,
-                            ":remarks" => $remarks,
-                            ":time" => $this->common->custom_time()
-                        );
-                    }
-                    $i++;
-                }
-                if (!$items){
-                    $return_object['messages'][] = "At least 1 item required";
-                }
-                $return_object['data'] = $data;
-                $return_object['items'] = $items;
             }
             if (!$this->common->error_in_object($return_object)){
                 $return_object['status'] = 1;

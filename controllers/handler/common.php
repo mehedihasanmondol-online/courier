@@ -4858,14 +4858,7 @@
                 else{
                     $net_payable_amount = $modified_document_info['net_payable_amount'];
                     $total_paid_amount = $modified_document_info['total_paid_amount'];
-                    if ($document_sub_type == "sale_return" or $document_sub_type == "bill_return"){
-                        $policy_reduce = $modified_document_info['total_policy_reduce'];
-                        $root_payment_amount = $modified_document_info['paid_amount_of_root'];
-                        $net_payable_amount = $root_payment_amount + $policy_reduce;
-                    }
-                    if ($document_sub_type == "cash_sale" or $document_sub_type == "cash_bill"){
-                        $total_paid_amount = $total_paid_amount + $modified_document_info['total_return_amount'];
-                    }
+
                     if ($total_paid_amount < $net_payable_amount && $total_paid_amount != 0){
                         $result = "partial_paid";
                     }
@@ -5332,7 +5325,7 @@
 
 
                             if ($document_sub_type == "courier"){
-                                $invoice_bill_info = $this->retriever("invoice_bills","invoice_bills.sender_id,invoice_bills.total_commission,invoice_bills.total_charge,controllers.commission",
+                                $invoice_bill_info = $this->retriever("invoice_bills","invoice_bills.sender_id,invoice_bills.total_commission,invoice_bills.total_charge,controllers.worker_commission_amount",
                                     "left join controllers on controllers.user_id = invoice_bills.coordinator 
                                     where invoice_bills.document_row_id = :document_row_id",array(
                                         ":document_row_id" => $document_of
@@ -5347,26 +5340,33 @@
                                         "advance_source" => $request_bank_id,
                                         "account_id" => $account_id,
                                     );
-                                    if ($invoice_bill_info['total_commission']){
-                                        $account_model['source'][] = array(
-                                            "name" => "market_commission",
-                                            "amount" => $invoice_bill_info['total_commission'],
-                                            "source_id" => $invoice_bill_info['sender_id'],
-                                            "method" => $transaction_method,
-                                            "advance_source" => $request_bank_id,
-                                            "account_id" => $account_id,
-                                        );
+
+
+                                    /// if current payment is first payment
+                                    if (!$invoice_bill_info['payment_modes']){
+                                        if ($invoice_bill_info['total_commission']){
+                                            $account_model['source'][] = array(
+                                                "name" => "market_commission",
+                                                "amount" => $invoice_bill_info['total_commission'],
+                                                "source_id" => $invoice_bill_info['sender_id'],
+                                                "method" => $transaction_method,
+                                                "advance_source" => $request_bank_id,
+                                                "account_id" => $account_id,
+                                            );
+                                        }
+
+                                        if ($invoice_bill_info['total_charge'] and $invoice_bill_info['worker_commission_amount']){
+                                            $account_model['source'][] = array(
+                                                "name" => "worker_commission",
+                                                "amount" => $invoice_bill_info['total_charge'] * $invoice_bill_info['worker_commission_amount'] / 100,
+                                                "source_id" => $invoice_bill_info['sender_id'],
+                                                "method" => $transaction_method,
+                                                "advance_source" => $request_bank_id,
+                                                "account_id" => $account_id,
+                                            );
+                                        }
                                     }
-                                    if ($invoice_bill_info['total_charge'] and $invoice_bill_info['commission']){
-                                        $account_model['source'][] = array(
-                                            "name" => "worker_commission",
-                                            "amount" => $invoice_bill_info['total_charge'] * $invoice_bill_info['commission'] / 100,
-                                            "source_id" => $invoice_bill_info['sender_id'],
-                                            "method" => $transaction_method,
-                                            "advance_source" => $request_bank_id,
-                                            "account_id" => $account_id,
-                                        );
-                                    }
+
 
 
 

@@ -2165,6 +2165,16 @@
                             "name" => "Vendor courier item rate",
                             "label" => "vendor_courier_item_rate"
                         ),
+                        array(
+                            "name" => "Courier return charge",
+                            "label" => "courier_return_charge"
+                        ),
+                        array(
+                            "name" => "Vendor courier return charge",
+                            "label" => "vendor_courier_return_charge"
+                        ),
+
+
 
 
 

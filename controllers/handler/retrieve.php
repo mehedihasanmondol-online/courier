@@ -389,10 +389,10 @@
                         array("received","payment","shipped","confirm","return"),
                         array("received","payment","shipped","confirm"),
                     ),
-                    "return" => array(
-                        array("received","payment","shipped"),
-                        array("received","shipped"),
-                    ),
+//                    "return" => array(
+//                        array("received","payment","shipped"),
+//                        array("received","shipped"),
+//                    ),
                     "shipped" => array(
                         array("received","payment"),
                         array("received"),
@@ -5786,6 +5786,7 @@
             left join controllers as prepare on invoice_bills.creator_id=prepare.user_id 
             left join controllers as sales_coordinator_info on sales_coordinator_info.user_id = invoice_bills.coordinator 
             left join branches on branches.branch_id = documents.branch_id 
+            left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
             where documents.document_id=:document_id";
             $invoice_sql_data = array(
                 ":document_id" => $invoice_id,
@@ -5794,7 +5795,7 @@
             $columns = "invoice_bills.*,documents.member_id,documents.type as document_type,documents.type_option,documents.time as invoice_time,
             customer.name as receiver_name,customer.mobile as receiver_mobile,customer.address_line_1 as receiver_address_line_1,
             
-            customer.email as receiver_email,customer.image as receiver_image,
+            customer.email as receiver_email,customer.image as receiver_image,invoice_bill_returns.id as return_id,
            
             documents.check_status,documents.type as document_type,
             documents.payment_status,documents.delivery_status,documents.branch_id,documents.type_option as document_sub_type,
@@ -5923,6 +5924,7 @@
                     /// make 2 digit total info
                     $invoice_data['grand_total'] = $grand_total;
                     $invoice_data['round_amount'] = $round_amount;
+                    $invoice_data['total_return'] = $this->common->amount($invoice_data['total_return']);;
                     $invoice_data['net_payable_amount'] = $net_payable_amount;
 
                     //// support images

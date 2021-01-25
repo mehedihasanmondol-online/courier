@@ -137,11 +137,8 @@
                 </div>
                 {{/if}}
 
-
-            </div>
-            {{#ifCond current_document_sub_type '==' 'courier'}}
-            <div class="uk-width-medium-1-1 hidden-print uk-text-center uk-margin-top-remove">
-                <p class="uk-margin-top-remove uk-text-center uk-display-inline-block">
+                {{#ifCond current_document_sub_type '==' 'courier'}}
+                <p class="uk-margin-top uk-text-center uk-display-inline-block">
                     {{#ifCond payment_status '==' 'unpaid'}}
                     <span class="uk-badge uk-badge-danger uk-margin-top payment-status">Unpaid</span>
                     {{/ifCond}}
@@ -154,8 +151,14 @@
                     {{/ifCond}}
 
                 </p>
+                {{/ifCond}}
+                {{#if return_id}}
+                <span class="uk-badge uk-badge-success uk-margin-top">Return</span>
+                {{/if}}
+
+
             </div>
-            {{/ifCond}}
+
 
 
         </div>
@@ -167,6 +170,10 @@
                 <div class="md-btn-group uk-margin-small-top report-view-type" data-uk-button-radio="{target:'.md-btn'}">
                     <button class="md-btn md-btn-wave waves-effect waves-button uk-active md-btn-small" data-type="details">Details</button>
                     <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="status">Status</button>
+                    {{#if return_id}}
+                    {{else}}
+                    <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="return">Return</button>
+                    {{/if}}
                 </div>
             </div>
             <div class="uk-width-medium-4-10">
@@ -378,12 +385,20 @@
                             </tr>
 
 
+                            {{#ifCond total_return '>' 0}}
+                            <tr>
+                                <td>Return:</td>
+                                <td class="uk-text-right">{{total_return}} {{currency}}</td>
+                            </tr>
+                            {{/ifCond}}
+
                             {{#ifCond round_amount '>' 0}}
                             <tr>
                                 <td>Rounding:</td>
                                 <td class="uk-text-right">{{round_amount}} {{currency}}</td>
                             </tr>
                             {{/ifCond}}
+
                             <tr>
                                 <th>Net payable amount</th>
                                 <td class="uk-text-right uk-text-bold">{{net_payable_amount}} {{currency}}</td>
@@ -475,6 +490,27 @@
             </div>
 
         </div>
+        <div class="return-view-content uk-hidden">
+            {{#if return_id}}
+            {{else}}
+            <form>
+                <div class="uk-grid" data-uk-grid-margin="">
+                    <div class="uk-width-medium-1-2">
+                        <label>Return charge</label>
+                        <input class="md-input" type="tel" value="{{total_charge}}" name="amount">
+                    </div>
+                    <div class="uk-width-medium-1-1">
+                        <input type="hidden" value="{{document_row_id}}" name="document_row_id">
+                        <button class="md-btn md-btn-danger">Save</button>
+                    </div>
+
+                </div>
+            </form>
+            {{/if}}
+
+
+        </div>
+
     </div>
 </script>
 
