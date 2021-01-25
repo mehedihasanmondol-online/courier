@@ -2209,7 +2209,7 @@
                             "label" => "cs_total_purchase_price"
                         ),
                         array(
-                            "name" => "Collection",
+                            "name" => "Collection",   ///// with bank cash
                             "label" => "collection"
                         ),
                         array(
@@ -2218,12 +2218,12 @@
                         ),
 
                         array(
-                            "name" => "Self account collection",
+                            "name" => "Self account collection",/// with bank cash
                             "label" => "self_account_collection"
                         ),
                         array(
                             "name" => "Cash on delivery collection",
-                            "label" => "cash_on_delivery_collection"
+                            "label" => "cash_on_delivery_collection" ///// with back cash
                         ),
                         array(
                             "name" => "Cash on delivery vendor collection",
@@ -2359,11 +2359,11 @@
 
                         array(
                             "name" => "Payment",
-                            "label" => "payment"
+                            "label" => "payment" /// with bank cash
                         ),
                         array(
                             "name" => "Self account payment",
-                            "label" => "self_account_payment"
+                            "label" => "self_account_payment" /// with bank cash
                         ),
 
                         array(
@@ -2633,13 +2633,13 @@
                     "options" => array(
                         array(
                             "name" => "Collection",
-                            "label" => "collection",
+                            "label" => "collection", /// with bank cash
                             "type" => "in",
                             "category_name" => "Payment/collection"
                         ),
                         array(
                             "name" => "Payment",
-                            "label" => "payment",
+                            "label" => "payment", //// with bank cash
                             "type" => "out",
                             "category_name" => "Payment/collection"
                         ),
@@ -3948,6 +3948,14 @@
                     "table" => "documents",
                     "column" => "id,document_id",
                 ),
+                array(
+                    "name" => "Delete a courier document",
+                    "label" => "delete_courier",
+                    "icon" => "delete_forever",
+                    "table" => "documents",
+                    "column" => "id,document_id",
+                ),
+
                 array(
                     "name" => "Delete a prescription",
                     "label" => "delete_prescription",

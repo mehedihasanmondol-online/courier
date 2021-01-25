@@ -7874,11 +7874,14 @@
                                     "amount" => $amount,
                                     "source_id" => $invoice_info['receiver_id'],
                                 );
-                                $account_model['source'][] = array(
-                                    "name" => "vendor_courier_return_charge",
-                                    "amount" => $amount,
-                                    "source_id" => $invoice_info['sender_id'],
-                                );
+                                if ($invoice_info['sender_id']){
+                                    $account_model['source'][] = array(
+                                        "name" => "vendor_courier_return_charge",
+                                        "amount" => $amount,
+                                        "source_id" => $invoice_info['sender_id'],
+                                    );
+                                }
+
                                 $accounts_assign = $common->account_manager($account_model);
                                 $return_object['status'] = 1;
 

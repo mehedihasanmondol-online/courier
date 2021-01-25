@@ -709,7 +709,7 @@ class other{
                 "receipts","receipt_items","recognition_slips","recognition_slip_items","recognition_slip_item_adjustments",
                 "services","service_items","sms_recharges","support_images","transfer_bills","transfer_bill_items","transfer_bill_transports",
                 "user_sales_records","accounts","accounts_ending_balances","prescriptions","prescription_drugs","prescription_advices","prescription_complains",
-                "prescription_investigations","appointments","global_patients"
+                "prescription_investigations","appointments","global_patients","invoice_status"
                 );
             foreach ($clear_tables as $table_name){
                 $truncate_tables[] = "TRUNCATE `".$table_name."`";
@@ -717,13 +717,37 @@ class other{
             $truncate_sql = join(";",$truncate_tables);
             try{
                 $common->connection->exec($truncate_sql);
-                //// back cashes balance empty
-                $bank_balance_empty = $common->modifier("branch_items","stock = :stock",array(
+                //// stock balance empty
+                $zero = $common->modifier("branch_items","stock = :stock",array(
                     ":stock" => 0
                 ));
-                if (!$bank_balance_empty){
+                if (!$zero){
                     $return_object['errors'][] = "Branch items not update";
                 }
+                //// back cashes balance empty
+                $zero = $common->modifier("bank_cashes","balance = :balance",array(
+                    ":balance" => 0
+                ));
+                if (!$zero){
+                    $return_object['errors'][] = "Bank cashes not update";
+                }
+                //// back customer vendors balance empty
+                $zero = $common->modifier("customer_vendors","balance = :balance",array(
+                    ":balance" => 0
+                ));
+                if (!$zero){
+                    $return_object['errors'][] = "Customer vendor not update";
+                }
+                //// back controller balance empty
+                $zero = $common->modifier("controllers","balance = :balance",array(
+                    ":balance" => 0
+                ));
+                if (!$zero){
+                    $return_object['errors'][] = "Controllers not update";
+                }
+
+
+
             }catch (Exception $exception){
                 $return_object['errors'][] = $exception->getMessage();
             }

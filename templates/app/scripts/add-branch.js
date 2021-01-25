@@ -1,6 +1,6 @@
 // Add branch
 app.register.controller("add_branch",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
-    $scope.page_title = "Add new chamber";
+    $scope.page_title = "Add new branch";
     $timeout(function () {
         Models.init_requirement();
         //banner

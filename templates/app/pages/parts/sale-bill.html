@@ -236,7 +236,7 @@
                         {{#ifCond current_document_type '==' 'invoice'}}
                         {{#ifCond payment_amount '>' 0}}
                         <button class="md-btn md-btn-primary md-btn-mini hidden-print payment-button">{{adjustment_text}}</button>
-                        <div class="md-card uk-hidden payment-form uk-margin-top hidden-print">
+                        <div class="md-card uk-hidden payment-form uk-margin-top hidden-print uk-margin-bottom">
                             <div class="md-card-content">
                                 {{#ifCond bank_reconciliation '==' '0'}}
                                 <form class="">
@@ -545,7 +545,7 @@
             </div>
             <div class="uk-grid uk-grid-divider grid-block" data-uk-grid-margin>
                 <div class="uk-width-medium-5-10">
-                    <div data-uk-tooltip="" title="To User (Ctrl+Alt+A) related search">
+                    <div data-uk-tooltip="" title="To, Type keyword and press(Ctrl+Alt+N) for more">
 
                         <select class="customer-finder" name="receiver_id">
                             <option value="">To</option>
@@ -558,7 +558,7 @@
                     <div class="uk-text-center vendor-input-button">
                         <button type="button" class="md-btn md-btn-small"><i class="material-icons">control_point_duplicate</i> Vendor</button>
                     </div>
-                    <div class="uk-hidden" data-uk-tooltip="" title="From User (Ctrl+Alt+A) related search">
+                    <div class="uk-hidden" data-uk-tooltip="" title="From, Type keyword and press(Ctrl+Alt+N) for more">
                         <select class="vendor-finder" name="sender_id">
                             <option value="">From</option>
                         </select>

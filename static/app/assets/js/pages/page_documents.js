@@ -920,6 +920,10 @@ altair_documents  = {
                         onChange:function () {
                             $("#form_document_services").empty();
                             append_service();
+                            let customer_selector = Models.get_selectize_instance(".customer-finder");
+                            if (customer_selector){
+                                Models.selectize_height_reinitialized(customer_selector);
+                            }
                         }
                     });
                     $(".vendor-input-button button").click(function (e) {

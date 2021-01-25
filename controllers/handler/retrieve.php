@@ -147,6 +147,15 @@
             $all_info['branches'] = $branches;
 
             $last_branch = $this->common->get_last_update_value("activate_branch",$logged_user_id);
+
+            if ($last_branch){
+                $last_branch_info = $this->branch_info($last_branch);
+                if (!$last_branch_info){
+                    $last_branch = "";
+                }
+            }
+
+
             $all_info['last_activate_branch'] = $last_branch;
             if ($last_branch){
                 $_SESSION['logged_branch_id'] = $last_branch;
@@ -156,7 +165,6 @@
                 $all_info['last_activate_branch'] = $branches[0]['branch_id'];
 
             }
-
 
             if (!$controller_info){
                 unset($_SESSION['logged_branch_id']);

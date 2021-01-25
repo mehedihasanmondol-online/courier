@@ -1,6 +1,6 @@
 // branch edit
 app.register.controller("edit_branch",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
-    $scope.page_title = "Edit chamber";
+    $scope.page_title = "Edit branch";
     let latitude = 0;
     let longitude = 0;
     Models.get_basic_info($http,$rootScope,function () {
