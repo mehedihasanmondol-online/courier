@@ -2428,7 +2428,7 @@ altair_documents  = {
             }
 
         } else {
-            if ($invoice_add_btn.length){
+            if ($scope.document_add_permission){
                 // open form
                 $invoice_add_btn.trigger('click');
             }

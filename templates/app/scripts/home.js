@@ -9,6 +9,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
     if ($routeParams.preview !== undefined){
         $scope.preview = true;
     }
+
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user_type = Models.logged_user_type($rootScope);
         if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer") {

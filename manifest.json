@@ -1,6 +1,6 @@
 {
-  "name": "Niramoy",
-  "short_name": "Niramoy",
+  "name": "PDCourier",
+  "short_name": "pdcourier",
   "theme_color": "#2196f3",
   "background_color": "#ffffff",
   "display": "fullscreen",
@@ -8,42 +8,42 @@
   "start_url": "/",
   "icons": [
     {
-      "src": "/static/app/assets/icons/niramoy/icon-72x72.png",
+      "src": "/static/app/assets/icons/courier/icon-72x72.png",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-96x96.png",
+      "src": "/static/app/assets/icons/courier/icon-96x96.png",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-128x128.png",
+      "src": "/static/app/assets/icons/courier/icon-128x128.png",
       "sizes": "128x128",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-144x144.png",
+      "src": "/static/app/assets/icons/courier/icon-144x144.png",
       "sizes": "144x144",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-152x152.png",
+      "src": "/static/app/assets/icons/courier/icon-152x152.png",
       "sizes": "152x152",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-192x192.png",
+      "src": "/static/app/assets/icons/courier/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-384x384.png",
+      "src": "/static/app/assets/icons/courier/icon-384x384.png",
       "sizes": "384x384",
       "type": "image/png"
     },
     {
-      "src": "/static/app/assets/icons/niramoy/icon-512x512.png",
+      "src": "/static/app/assets/icons/courier/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

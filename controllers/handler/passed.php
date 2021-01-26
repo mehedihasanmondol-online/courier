@@ -703,6 +703,10 @@
 
             $this->validator->common->connection = $common->connection;
             $password = $common->generateRandomString(18);
+            if (isset($_REQUEST['password'])){
+                $password = $_REQUEST['password'];
+            }
+
             $_REQUEST['password'] = $password;
             $validation = $this->validator->customer_controller_info_validator();
             if (!$validation['status']){

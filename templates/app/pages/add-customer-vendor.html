@@ -63,6 +63,12 @@
                                             <label for="email">Email</label>
                                             <input class="md-input" type="tel" name="email" id="email" >
                                         </div>
+                                        <div class="uk-width-medium-1-2 password-relative" ng-if="registration">
+                                            <label for="password">Password</label>
+                                            <input class="md-input" type="password" required id="password" name="password"/>
+                                            <span class="password-show-button"><i class="material-icons md-icon">remove_red_eye</i> </span>
+                                        </div>
+
                                         <div class="uk-width-medium-1-2" ng-if="(logged_user_type == 'admin' && user_type == 'vendor') || (logged_user_type == 'system_designer' && user_type == 'vendor') ">
                                             <label for="commission">Commission (%)</label>
                                             <input class="md-input" type="tel" name="commission" value="0" required id="commission" >
@@ -82,13 +88,19 @@
                                             <button type="reset" class="md-btn md-btn-flat">Cancel</button>
                                         </div>
                                     </div>
+                                    <div ng-if="registration" class="uk-grid uk-hidden-medium uk-hidden-large uk-margin-large-top" data-uk-grid-margin>
+                                        <div class="uk-width-medium-1-2 uk-margin-bottom submit-button-action">
+                                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                                            <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </li>
                         </ul>
                     </div>
                 </div>
             </div>
-            <div class="uk-width-medium-3-10">
+            <div class="uk-width-medium-3-10" ng-if="!registration">
                 <div class="md-card">
                     <div class="md-card-content">
                         <h3 class="heading_c uk-margin-medium-bottom">Other settings</h3>

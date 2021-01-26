@@ -80,7 +80,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
             $(".camera-list a").eq($scope.active_camera).addClass("active");
         };
 
-        Models.script_load("static/app/assets/js/plugins/instascan-master/dist/instascan.min.js",function () {
+        Models.script_load("static/app/assets/js/plugins/instascan-master/src/instascan.min.js",function () {
             $scope.camera_message = "Scanner loading..";
 
             let scanner = new Instascan.Scanner({ video: document.getElementById('preview'),refractoryPeriod: 500, });

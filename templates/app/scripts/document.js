@@ -134,6 +134,9 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     }
 
 
+
+
+
                     if ($scope.customer_payments){
                         $scope.default_document_sub_type = "one_time_service";
                     }
@@ -210,7 +213,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         if (index === -1){
                             let permission = Models.permission_of_part(document_sub_type+"_add",$rootScope);
 
-                            if (logged_user_type === "vendor_controller"){
+                            if (logged_user_type === "vendor_controller" && document_sub_type === 'courier_request'){
                                 permission = 1;
                             }
                             if (permission){
@@ -223,6 +226,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         }
 
                     };
+                    if (logged_user_type === "vendor_controller"){
+                        $scope.default_document_sub_type = "courier_request";
+                    }
+
                     $scope.document_add_permission_checker($scope.default_document_sub_type);
                     if ($scope.default_document_sub_type === "cash_bill"){
                         $scope.document_add_permission = 1;
@@ -248,6 +255,9 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
 
                     }
+
+
+
                     $scope.document_type_selector = function (mini_sidebar=null) {
                         // $scope.document_type_option_name = Models.document_type_option_name($scope.doc_type,$scope.default_document_sub_type,$rootScope);
                         let basic_info = $rootScope.basic_info;
@@ -343,6 +353,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                         $(".md-list-outside-search").each(function () {
                                             $(this).find("#invoice-filtering").attr("placeholder","Search...");
                                         });
+                                        altair_documents.open_document($http,$scope);
 
                                     });
                                 }

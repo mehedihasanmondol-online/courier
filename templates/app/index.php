@@ -72,7 +72,7 @@
         <title><?php echo $software_title ?></title>
         <base href="<?php echo project_base;?>"/>
         <link rel="icon" href="<?php echo $software_favicon ?>">
-        <link rel="apple-touch-icon" href="static/app/assets/icons/niramoy/icon-192x192.png">
+        <link rel="apple-touch-icon" href="static/app/assets/icons/courier/icon-192x192.png">
         <style>
             #header_main .sSwitch .sSwitchIcon, #header_main .sSwitch .sSwitchIcon::before, #header_main .sSwitch .sSwitchIcon::after {
                 background: #3a2929;

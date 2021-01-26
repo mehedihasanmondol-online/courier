@@ -79,7 +79,8 @@ let urls = {
     sms:{"url":"/sms/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     manufacture:{"url":"/manufacture/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     recognition:{"url":"/recognition/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
-    add_vendor:{"url":"/add-vendor","page":"add-customer-vendor"},
+    add_vendor:{"url":"/add-vendor/:registration?","page":"add-customer-vendor"},
+    registration_success:{"url":"/registration-success","page":"registration-success"},
     add_customer:{"url":"/add-customer","page":"add-customer-vendor"},
     add_company:{"url":"/add-company/:referral_token?","page":"add-customer-vendor"},
     customer_registration:{"url":"/registration/:referral_token?","page":"add-customer-vendor"},
@@ -304,6 +305,7 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
 
    };
    $rootScope.branch_undo_switch = 0;
+   $rootScope.registration_success = false;
 
    $rootScope.login = function ($scope,page_content,elements,body,other_data=false,call_back = function () {},redirect=true) {
        let others = {
@@ -845,6 +847,9 @@ app.controller("basic",['$scope','$http','$rootScope','service','$location','$ro
         "appointments",
         "doctors",
         "doctor",
+        "vendor",
+        "add-vendor",
+        "registration-success",
     ];
     public_pages = public_pages.concat(non_requirement_pages);
     let branch_less_pages = [
