@@ -83,7 +83,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
         Models.script_load("static/app/assets/js/plugins/instascan-master/src/instascan.min.js",function () {
             $scope.camera_message = "Scanner loading..";
 
-            let scanner = new Instascan.Scanner({ video: document.getElementById('preview'),refractoryPeriod: 500, });
+            let scanner = new Instascan.Scanner({ video: document.getElementById('preview'),refractoryPeriod: 1000,mirror: false });
             current_scanner = scanner;
             Models.scanners.push(scanner);
             scanner.addListener('scan', function (content) {
