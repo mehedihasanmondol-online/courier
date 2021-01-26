@@ -301,8 +301,8 @@
                     if ($menus_ids[0] == "all"){
                         $active = 1;
                     }
-                    $first_stage_ids = array(1,7,27,40,59);
-                    $second_stage_ids = array(2,8,13,16,20,54,24,28,32,36,41,44);
+                    $first_stage_ids = array(1,7,27,40,59,60);
+                    $second_stage_ids = array(2,8,13,16,20,54,24,28,32,36,41,44,61);
                     $selected_first_stage_ids = array();
                     $selected_second_stage_ids = array();
                     $time = $this->common->custom_time();
