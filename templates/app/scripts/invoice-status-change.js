@@ -95,6 +95,9 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
             });
             Instascan.Camera.getCameras().then(function (cameras) {
                 let selected_camera = 0;
+                if (cameras.length > 1){
+                    selected_camera = 1;
+                }
                 $scope.$apply(function () {
                     $scope.cameras = cameras;
                 });

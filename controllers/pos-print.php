@@ -199,6 +199,8 @@ if (isset($_REQUEST['document_id'])){
             $printer->setJustification();
 
             if ($software_info['multiple_branch']){
+                $branch_id = $order_info['branch_id'];
+                $branch_info = $retriever->branch_info($branch_id);
                 if ($branch_info){
                     $printer -> text("Branch: ".$branch_info['name']."\n");
                 }
@@ -209,8 +211,7 @@ if (isset($_REQUEST['document_id'])){
             $printer -> text("Address : ".$order_info['receiver_address_line_1']."\n");
             $printer -> text("Mobile : ".$order_info['receiver_mobile']."\n");
 
-            $branch_id = $order_info['branch_id'];
-            $branch_info = $retriever->branch_info($branch_id);
+
 
 
 
@@ -338,6 +339,8 @@ if (isset($_REQUEST['document_id'])){
                 if ($profile->getSupportsBitImageRaster() && !$profile->getSupportsGraphics()) {
                     $printer->bitImage($qrcode);
                 }
+                $printer->feed();
+                $printer->feed();
                 $printer->feed();
             }
 

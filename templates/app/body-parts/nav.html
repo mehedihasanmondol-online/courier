@@ -21,7 +21,7 @@
         <li><a href="#" id="full_screen_toggle" data-uk-tooltip title="Full screen" class="allow-offline uk-visible-large"><i class="material-icons md-24 md-light">fullscreen</i></a></li>
 <!--        <li class="notification-signal" ng-if="notification_switch"><a  data-uk-tooltip="" title="Notifications" href="notifications" class="user_action_icon"><i class="material-icons md-24 md-light">&#xE7F4;</i><span class="uk-badge" ng-if="notification_signal">((total_notification))</span></a></li>-->
         <!--<li><a href="#" data-uk-tooltip title="Reports"><i class="material-icons md-24 md-light">receipt</i></a></li>-->
-        <!--<li><a href="#" data-uk-tooltip title="Settings"><i class="material-icons md-24 md-light">settings</i></a></li>-->
+        <li><a href="invoice-status-change" ng-if="logged_user_type == 'admin' || logged_user_type == 'system_designer' " data-uk-tooltip title="Invoice status"><i class="material-icons md-24 md-light">scanner</i></a></li>
         <li data-uk-dropdown="{mode:'click',pos:'bottom-right'}" ng-if="basic_info.logged_user_id">
             <a href="" class="user_action_image allow-offline"><img class="md-user-image" ng-src="((basic_info.logged_user.image))" alt="Account control"/></a>
             <div class="uk-dropdown uk-dropdown-small">
