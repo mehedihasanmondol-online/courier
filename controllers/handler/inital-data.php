@@ -1549,38 +1549,38 @@
 
 
                 //// Service
-//                array(
-//                    "name" => "Service",
-//                    "id" => 60,
-//                    "parent_id" => 0,//first stage
-//                    "label" => "service"
-//                ),
+               array(
+                   "name" => "Invoice",
+                   "id" => 60,
+                   "parent_id" => 0,//first stage
+                   "label" => "invoice"
+               ),
 
                 //sales invoice
                 array(
-                    "name" => "Prescription",
+                    "name" => "Invoice",
                     "id" => 61, // second stage
                     "parent_id" => 60,
-                    "label" => "prescription"
+                    "label" => "courier"
                 ),
 
                 array(
                     "name" => "Add",
                     "id" => 62,
                     "parent_id" => 61,
-                    "label" => "prescription_add"
+                    "label" => "courier_add"
                 ),
                 array(
                     "name" => "Edit",
                     "id" => 63,
                     "parent_id" => 61,
-                    "label" => "prescription_edit"
+                    "label" => "courier_edit"
                 ),
                 array(
                     "name" => "Delete",
                     "id" => 64,
                     "parent_id" => 61,
-                    "label" => "prescription_delete"
+                    "label" => "courier_delete"
                 ),
 
 
