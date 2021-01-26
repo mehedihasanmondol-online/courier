@@ -164,6 +164,7 @@
 
 
         </div>
+        {{#ifCond active '==' '1'}}
         <div class="uk-grid uk-margin-top uk-margin-bottom hidden-print" data-uk-grid-margin="">
             <div class="uk-width-medium-4-10">
                 <hr class="uk-grid-divider">
@@ -185,7 +186,7 @@
             </div>
 
         </div>
-
+        {{/ifCond}}
 
         <div class="uk-grid uk-margin-large-bottom details-view-content">
             <div class="uk-width-medium-1-1">
@@ -233,6 +234,7 @@
                             <span class="uk-display-block uk-text-bold amount-as-words">Amount in words: {{amount_as_words}}</span>
                         </p>
 
+                        {{#ifCond active '==' '1'}}
 
                         {{#if invoice_payment}}
                         {{#ifCond current_document_type '==' 'invoice'}}
@@ -351,6 +353,8 @@
                         </div>
                         {{/ifCond}}
                         {{/ifCond}}
+                        {{/ifCond}}
+
                         {{/ifCond}}
 
                         {{#if support_image_available}}
