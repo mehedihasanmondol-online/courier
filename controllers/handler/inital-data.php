@@ -1463,7 +1463,7 @@
                     "menu_type" => "single",
                     "admin" => 0,
                     "seller" => 0,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1
                 ),
 //                array(
