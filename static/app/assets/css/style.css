@@ -2482,8 +2482,9 @@ span.fancytree-title .uk-dropdown p {
 .status-view-content .wizard > .steps{
 	background: none;
 }
-.status-view-content .wizard > .steps li{
+.status-view-content .wizard > .steps li {
 	background: #2196f3;
+	margin-bottom: 5px;
 }
 .md-btn-group .md-btn {
 	margin-right: 0 !important;

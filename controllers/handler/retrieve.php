@@ -380,13 +380,14 @@
             $sql = "inner join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
             left join documents on documents.id = invoice_bills.document_row_id 
             where documents.member_id = :keyword and invoice_bills.active = :active and documents.active != :delete 
+            order by invoice_status.id desc 
             ";
             $sql_data = array(
                 ":keyword" => $keyword,
                 ":delete" => 2,
                 ":active" => 1,
             );
-            $columns = "invoice_status.status,invoice_status.document_row_id";
+            $columns = "invoice_status.status,invoice_status.document_row_id,invoice_bills.sender_id,invoice_bills.creator_id";
             $invoice_status = $this->common->retriever("invoice_status",$columns,$sql,$sql_data,true);
             $document_row_id = 0;
             $status = "";
@@ -401,7 +402,7 @@
 //                        array("received","payment","shipped"),
 //                        array("received","shipped"),
 //                    ),
-                    "shipped" => array(
+                    "picked" => array(
                         array("received","payment"),
                         array("received"),
                     ),
@@ -413,9 +414,16 @@
                         $total_list_keys = count($list_keys);
                         $count_available = 0;
                         foreach ($list_keys as $key){
-                            $index = $this->common->filter_in_array($invoice_status,array("status" => $key),false);
-                            if ($index){
-                                $count_available += 1;
+                            $filter = $this->common->filter_in_array($invoice_status,array("status" => $key),false);
+                            if ($filter){
+                                $creator_id_type = $this->common->id_type_name($filter['creator_id']);
+                                if ($creator_id_type != "vendor_controller" and $status_key == "picked"){
+
+                                }
+                                else{
+                                    $count_available += 1;
+                                }
+
                             }
                         }
                         if ($total_list_keys == $count_available){
@@ -429,8 +437,21 @@
                 }
             }
 
+            $last_status = "";
+            $delivered = 0;
+            if ($invoice_status){
+                $last_status = $invoice_status[0]['status'];
+            }
+            $filter = $this->common->filter_in_array($invoice_status,array(
+                "status" => "delivered"
+            ),false);
+            if ($filter){
+                $delivered = 1;
+            }
             return array(
                 "invoice_status" => $status,
+                "last_status" => $last_status,
+                "delivered" => $delivered,
                 "document_row_id" => $document_row_id
             );
         }
@@ -5898,6 +5919,10 @@
                             if ($item['label'] == "return"){
                                 unset($invoice_data['invoice_status_steps'][$index]);
                             }
+                            elseif ($item['label'] == "picked" and $this->common->id_type_name($invoice_data['creator_id']) != "vendor_controller"){
+                                unset($invoice_data['invoice_status_steps'][$index]);
+                            }
+
 
                         }
 

@@ -2006,13 +2006,38 @@
 
                                         $status_columns = "document_row_id,status,note,time,active";
                                         $status_values = ":document_row_id,:status,:note,:time,:active";
-                                        $common->creator("invoice_status",$status_columns,$status_values,array(
-                                            ":document_row_id" => $document_row_id,
-                                            ":status" => "received",
-                                            ":note" => "",
-                                            ":time" => $common->custom_time(),
-                                            ":active" => 1
-                                        ));
+                                        $status_entries = array(
+                                            array(
+                                                ":document_row_id" => $document_row_id,
+                                                ":status" => "received",
+                                                ":note" => "",
+                                                ":time" => $common->custom_time(),
+                                                ":active" => 1
+                                            )
+                                        );
+
+                                        if ($invoice_bill_sql_data[':coordinator']){
+                                            $status_entries[] = array(
+                                                ":document_row_id" => $document_row_id,
+                                                ":status" => "shipped",
+                                                ":note" => "",
+                                                ":time" => $common->custom_time(),
+                                                ":active" => 1
+                                            );
+                                            if ($common->id_type_name($invoice_bill_sql_data[':creator_id']) == "vendor_controller"){
+                                                $status_entries[] = array(
+                                                    ":document_row_id" => $document_row_id,
+                                                    ":status" => "picked",
+                                                    ":note" => "",
+                                                    ":time" => $common->custom_time(),
+                                                    ":active" => 1
+                                                );
+                                            }
+
+
+                                        }
+                                        $common->creator("invoice_status",$status_columns,$status_values,$status_entries,true);
+
                                     }
 
                                     //upload support  image
@@ -7827,11 +7852,11 @@
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id
+                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate
                     ";
                 $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
-                        ":id" => $document_row_id
-                    ));
+                    ":id" => $document_row_id
+                ));
                 if ($invoice_info){
                     if ($invoice_info['return_available'] == 'yes' or $invoice_info['total_return']){
                         $return_object['messages'][] = "Return already available";
@@ -7851,10 +7876,20 @@
                                 ":creator" => $common->logged_user_id(),
                             ));
                             if($save){
-                                $modify = $common->modifier("invoice_bills","total_return = :amount,net_payable_amount = net_payable_amount + :return_amount where document_row_id = :id",array(
+                                $total_rate = $invoice_info['total_rate'];
+                                $modify = $common->modifier("invoice_bills","total_return = :amount,net_payable_amount = net_payable_amount + :return_amount - :total_rate, 
+                                total_rate = :zero,grand_total= grand_total - :rate_1,total_commission = :commission where document_row_id = :id",array(
                                     ":id" => $document_row_id,
                                     ":amount" => $amount,
                                     ":return_amount" => $amount,
+                                    ":total_rate" => $total_rate,
+                                    ":rate_1" => $total_rate,
+                                    ":zero" => 0,
+                                    ":commission" => 0,
+                                ));
+                                $modify_items = $common->modifier("invoice_bill_items","cash_on_delivery = :status where document_row_id = :id",array(
+                                    ":id" => $document_row_id,
+                                    ":status" => 0
                                 ));
                                 $assign_payment_status = $common->assign_payment_status($document_row_id);
 

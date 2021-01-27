@@ -2001,9 +2001,16 @@
                 array(
                     "name" => "Received",
                     "label" => "received",
-                    "next" => ["shipped"],
+                    "next" => ["picked"],
                     "icon" => "add_task"
                 ),
+                array(
+                    "name" => "Picked",
+                    "label" => "picked",
+                    "next" => ["shipped"],
+                    "icon" => "pin_drop"
+                ),
+
                 array(
                     "name" => "Payment",
                     "label" => "payment",

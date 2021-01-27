@@ -6767,6 +6767,39 @@
                         $update = $common->modifier("invoice_bills",$sql,$data);
                         if ($update){
 
+                            if ($data[':coordinator']){
+                                $check_before_status = $common->retriever("invoice_status","id,creator_id","where document_row_id = :id and active != :delete and status = :status",array(
+                                    ":id" => $document_row_id,
+                                    ":delete" => 2,
+                                    ":status" => "shipped"
+                                ));
+                                if(!$check_before_status){
+                                    $status_columns = "document_row_id,status,note,time,active";
+                                    $status_values = ":document_row_id,:status,:note,:time,:active";
+                                    $status_entries = array(
+                                        array(
+                                            ":document_row_id" => $document_row_id,
+                                            ":status" => "shipped",
+                                            ":note" => "",
+                                            ":time" => $common->custom_time(),
+                                            ":active" => 1
+                                        )
+                                    );
+                                    if ($common->id_type_name($invoice_bill_info['creator_id']) == "vendor_controller"){
+                                        $status_entries[] = array(
+                                            ":document_row_id" => $document_row_id,
+                                            ":status" => "picked",
+                                            ":note" => "",
+                                            ":time" => $common->custom_time(),
+                                            ":active" => 1
+                                        );
+                                    }
+                                    $common->creator("invoice_status",$status_columns,$status_values,$status_entries,true);
+
+
+                                }
+                            }
+
                             //upload profile image
                             $support_document_files = $common->multiple_image_uploader("image",$_REQUEST['type_option']);
                             if ($support_document_files['status']){

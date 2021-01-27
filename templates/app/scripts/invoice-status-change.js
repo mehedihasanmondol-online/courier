@@ -19,7 +19,7 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
 
         });
         let invoice_status_list = Models.invoice_status_list($rootScope);
-        
+
         $scope.search = function(e=null){
             let process = false;
             if (e){
@@ -36,8 +36,9 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                 $scope.message = "Searching...";
 
                 Models.request_sender($http,"get","invoice_next_status",function (data) {
+                    console.log(data);
                     $scope.message = "";
-                    if (data.invoice_status !== undefined){
+                    if (data.document_row_id){
                         $scope.document_row_id = data.document_row_id;
                         $scope.message = "Invoice available";
                         let filter_status = Models.filter_in_array(invoice_status_list,{label:data.invoice_status});
@@ -46,11 +47,21 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                             $scope.status = data.invoice_status;
                             $("[name='name']").focus();
                         }
-                        else{
+                        else if (data.delivered){
                             $scope.button_name = "Search";
                             $scope.message = "All status assigned";
                             $scope.document_row_id = 0;
                             $scope.status = "";
+                        }
+
+                        else{
+                            let filter_status = Models.filter_in_array(invoice_status_list,{label:data.last_status});
+                            if (filter_status){
+                                $scope.button_name = "Search";
+                                $scope.message = "Last status "+filter_status.name;
+                                $scope.document_row_id = 0;
+                                $scope.status = "";
+                            }
                         }
                     }
                     else{
@@ -134,31 +145,36 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                 form_name:".invoice-status-change"
             };
 
-            $scope.rootScope = $rootScope;
-            Models.request_sender($http,"post","invoice_status_change",function (data) {
-                if (data.assign){
-                    if ($( '#dt_tableHeeshab' ).length){
-                        let table = $( '#dt_tableHeeshab' ).dataTable().api();
-                        table.draw();
+            if ($scope.document_row_id){
+                $scope.rootScope = $rootScope;
+                Models.request_sender($http,"post","invoice_status_change",function (data) {
+                    if (data.assign){
+                        if ($( '#dt_tableHeeshab' ).length){
+                            let table = $( '#dt_tableHeeshab' ).dataTable().api();
+                            table.draw();
+                        }
+
+                        $scope.keyword = "";
+                        $scope.message = "Assigned";
+                        $timeout(function () {
+                            $scope.message = "";
+                        },1000);
+
+                        $scope.document_row_id = 0;
+                        $scope.status = "";
+                        $scope.button_name = "Search";
+
+
+                        Models.init_requirement();
+
                     }
-
-                    $scope.keyword = "";
-                    $scope.message = "Assigned";
-                    $timeout(function () {
-                        $scope.message = "";
-                    },1000);
-
-                    $scope.document_row_id = 0;
-                    $scope.status = "";
-                    $scope.button_name = "Search";
-
-
-                    Models.init_requirement();
-
-                }
-                $scope.alternate_buttons = [];
-                // console.log(data);
-            },[],other,$scope);
+                    $scope.alternate_buttons = [];
+                    // console.log(data);
+                },[],other,$scope);
+            }
+            else{
+                $scope.search();
+            }
         };
     });
 

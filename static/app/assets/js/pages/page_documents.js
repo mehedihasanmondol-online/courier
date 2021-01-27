@@ -875,6 +875,8 @@ altair_documents  = {
                                 let template = $(".user-template").html();
                                 let compile = Handlebars.compile(template)(user_info);
                                 user_info_elem.html(compile);
+                                $("[name='shipping_address']").val(user_info.address_line_1);
+                                Models.init_requirement();
                             }
                             else{
                                 if (value !== ""){
