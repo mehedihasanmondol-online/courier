@@ -67,7 +67,7 @@
                 ),
                 array(
                     "id" => 34,
-                    "menu_name" => "Bank reconciliations",
+                    "menu_name" => "Bank",
                     "parent_id" => 146,
                     "link" => "bank-reconciliations",
                     "icon" => "",
@@ -1091,8 +1091,21 @@
 //                    "system_designer" => 1
 //                ),
                 array(
+                    "id" => 151,
+                    "menu_name" => "Invoice",
+                    "parent_id" => 146,
+                    "link" => "invoice/courier_request",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+                array(
                     "id" => 144,
-                    "menu_name" => "Withdrawal reconciliations",
+                    "menu_name" => "Withdrawal",
                     "parent_id" => 146,
                     "link" => "withdrawal-reconciliations",
                     "icon" => "",
@@ -1103,6 +1116,8 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
+
+
 
 //                array(
 //                    "id" => 140,
@@ -1532,7 +1547,7 @@
             return $list;
         }
         function admin_permission_parts(){
-            /// next id 65
+            /// next id 69
             $data = array(
                 array(
                     "name" => "Dashboard",
@@ -1582,6 +1597,33 @@
                     "parent_id" => 61,
                     "label" => "courier_delete"
                 ),
+                //invoice request
+                array(
+                    "name" => "Invoice request",
+                    "id" => 65, // second stage
+                    "parent_id" => 60,
+                    "label" => "courier_request"
+                ),
+
+                array(
+                    "name" => "Add",
+                    "id" => 66,
+                    "parent_id" => 65,
+                    "label" => "courier_request_add"
+                ),
+                array(
+                    "name" => "Edit",
+                    "id" => 67,
+                    "parent_id" => 65,
+                    "label" => "courier_request_edit"
+                ),
+                array(
+                    "name" => "Delete",
+                    "id" => 68,
+                    "parent_id" => 65,
+                    "label" => "courier_request_delete"
+                ),
+
 
 
             );

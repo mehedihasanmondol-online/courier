@@ -1,4 +1,4 @@
-let $document_card,
+var $document_card,
     $document_preview,
     $document_form,
     $document_edit_form,
@@ -1984,7 +1984,7 @@ altair_documents  = {
                 if (data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer') {
                     data.return_button = 1;
                 }
-                console.log(data);
+                // console.log(data);
                 let $invoice_template = $('#document_template');
                 let template_ht = $invoice_template.html();
 

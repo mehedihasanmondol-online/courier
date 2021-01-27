@@ -3629,6 +3629,9 @@ class other{
                 return $return_object;
             }
             try{
+                if ($document_sub_type == "courier_request"){
+                    $document_sub_type = "courier";
+                }
                 /// initiate document data deleter function of this document sub type f
                 ///
                 //clu: every sub type deleter perform action for new entry, which as like document send using negative

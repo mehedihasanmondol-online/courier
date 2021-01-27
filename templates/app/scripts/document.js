@@ -226,9 +226,6 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         }
 
                     };
-                    if (logged_user_type === "vendor_controller"){
-                        $scope.default_document_sub_type = "courier_request";
-                    }
 
                     $scope.document_add_permission_checker($scope.default_document_sub_type);
                     if ($scope.default_document_sub_type === "cash_bill"){
@@ -330,34 +327,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 }
                             },
                             onChange:function (value) {
-                                if ($routeParams.document_sub_type !== undefined){
-                                    let page_name = "/"+Models.page_name($location)+"/"+value;
-                                    $scope.$apply(function () {
-                                        $location.path(page_name);
-                                    });
-
-                                    return;
-                                }
+                                let page_name = "/"+Models.page_name($location)+"/"+value;
                                 $scope.$apply(function () {
-                                    $scope.document_sub_type = value;
+                                    $location.path(page_name);
                                 });
-
-                                let options = Models.get_list_from_selectize(this);
-                                let filter = Models.custom_filter(options,"value",value);
-
-                                if (filter !== undefined){
-                                    $scope.$apply(function () {
-                                        $scope.document_switch_on(value);
-                                        $scope.document_add_permission_checker(value);
-                                        $scope.document_type_option_name = filter.label;
-                                        $(".md-list-outside-search").each(function () {
-                                            $(this).find("#invoice-filtering").attr("placeholder","Search...");
-                                        });
-                                        altair_documents.open_document($http,$scope);
-
-                                    });
-                                }
-                                altair_secondary_sidebar.hide_sidebar();
                             }
                         });
 
@@ -832,7 +805,13 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                         if (data.status){
                                             $scope.initial_current_date = moment().format("YYYY-MM-DD");
                                             let new_document_data = data.data;
-                                            $scope.rows.unshift(new_document_data);
+
+                                            if ($scope.rows.length){
+                                                $scope.rows.unshift(new_document_data);
+                                            }
+                                            else{
+                                                $scope.rows.push(new_document_data);
+                                            }
                                             $timeout(function () {
                                                 if (button_name === "save"){
                                                     altair_documents.open_document($http,$scope);

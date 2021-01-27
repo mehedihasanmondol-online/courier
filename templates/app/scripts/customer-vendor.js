@@ -1,10 +1,10 @@
 // profile of customer / vendor
 app.register.controller("customer_vendor",['$scope','$http','$rootScope','service','$location','$route','$timeout','$routeParams',function ($scope,$http,$rootScope,service,$location,$route,$timeout,$routeParams) {
-    $scope.page_title = "Vendor profile";
+    $scope.page_title = "Merchant profile";
     let page_name = Models.page_name($location);
     let user_type = "vendor";
     if (page_name === "customer"){
-        $scope.page_title = "Patient profile";
+        $scope.page_title = "Customer profile";
         user_type = 'customer';
     }
     else if (page_name === "company"){

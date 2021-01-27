@@ -10,6 +10,9 @@ app.register.controller("edit_customer_vendor",['$scope','$http','$rootScope','s
     else if (page_name === "edit-customer"){
         $scope.page_title = "Edit patient";
     }
+    if (page_name === "edit-vendor"){
+        $scope.page_title = "Edit merchant";
+    }
 
     $scope.rootScope = $rootScope;
     Models.get_basic_info($http,$rootScope,function () {

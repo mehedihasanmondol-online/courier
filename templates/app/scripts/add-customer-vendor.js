@@ -5,12 +5,15 @@ app.register.controller("add_customer_vendor",['$scope','$http','$rootScope','se
     $scope.user_type = "vendor";
     $scope.referrer_field = false;
     $scope.is_main_domain = false;
-    $scope.page_title = "Add vendor";
+    $scope.page_title = "Add merchant";
     let page_name = Models.page_name($location);
     $scope.rootScope = $rootScope;
     $scope.registration = false;
     if ($routeParams.registration !== undefined){
         $scope.registration = true;
+    }
+    if($scope.registration){
+        $scope.page_title = "Merchant registration";
     }
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user_type = Models.logged_user_type($rootScope);

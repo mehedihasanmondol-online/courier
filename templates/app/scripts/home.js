@@ -88,7 +88,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
         else{
 
             if ($scope.logged_user_type === "vendor_controller" || $scope.logged_user_type === "worker") {
-                $location.path("/invoice/courier");
+                $location.path("/invoice/courier_request");
             }
             else{
                 $scope.slider_init = function(){
