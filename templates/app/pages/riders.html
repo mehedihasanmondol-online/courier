@@ -21,7 +21,6 @@
 
     <div class="uk-grid handlers" data-uk-grid-margin="">
         <div ng-repeat="user in rows" class="uk-width-small-1-2 uk-width-medium-1-3 uk-width-large-1-4 uk-width-xlarge-1-5 uk-margin-bottom">
-            <a href="rider/((user.member_id))">
             <div class="md-card md-card-hover ((user.user_id | activate_worker : 'active-worker'))">
                 <div class="md-card-head">
                     <div class="uk-text-center">
@@ -44,7 +43,6 @@
                     </ul>
                 </div>
             </div>
-            </a>
         </div>
 
 
