@@ -1185,33 +1185,33 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-//                array(
-//                    "id" => 105,
-//                    "menu_name" => "Reports",
-//                    "parent_id" => 0,
-//                    "link" => "#",
-//                    "icon" => "<i class='material-icons'>timeline</i>",
-//                    "active" => 1,
-//                    "menu_type" => "multiple",
-//                    "admin" => 1,
-//                    "seller" => 1,
-//                    "worker" => 1,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 105,
+                    "menu_name" => "Reports",
+                    "parent_id" => 0,
+                    "link" => "#",
+                    "icon" => "<i class='material-icons'>timeline</i>",
+                    "active" => 1,
+                    "menu_type" => "multiple",
+                    "admin" => 1,
+                    "seller" => 1,
+                    "worker" => 1,
+                    "system_designer" => 1
+                ),
 //
-//                array(
-//                    "id" => 107,
-//                    "menu_name" => "Available stock",
-//                    "parent_id" => 105,
-//                    "link" => "stock-report",
-//                    "icon" => "<i class='material-icons'>timeline</i>",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 1,
-//                    "seller" => 1,
-//                    "worker" => 1,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 107,
+                    "menu_name" => "Rider task",
+                    "parent_id" => 105,
+                    "link" => "rider-task-report",
+                    "icon" => "<i class='material-icons'>timeline</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 113,
 //                    "menu_name" => "Undelivered",

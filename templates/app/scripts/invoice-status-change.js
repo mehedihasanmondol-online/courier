@@ -123,9 +123,12 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                     $scope.$apply(function () {
                         $scope.camera_message = 'No cameras found.';
                     });
-                    console.error('No cameras found.');
+                    console.log('No cameras found.');
                 }
             }).catch(function (e) {
+                $scope.$apply(function () {
+                    $scope.camera_message = e;
+                });
                 console.error(e);
             });
 

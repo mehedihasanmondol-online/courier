@@ -10295,7 +10295,11 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         element:".controller-finder",
         controller_type:null,
         designation:null,
+        set_first:false,
         onChange:function () {
+
+        },
+        onInitialize:function () {
 
         }
     };
@@ -10347,7 +10351,8 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
                     item.value = item.user_id;
                     that.addOption(item);
                 }
-                call_back();
+
+                call_back(response.find_data);
 
             }
         },["'"+keyword+"'",skip,"'"+default_options.controller_type+"'"],other);
@@ -10374,10 +10379,16 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
                 if (default_value !== undefined){
                     search(that,"",function () {
                         that.setValue(default_value);
+                        default_options.onInitialize();
                     },default_value);
                 }
                 else{
-                    search(that,"");
+                    search(that,"",function (items) {
+                        if (default_options.set_first){
+                            that.setValue(items[0].user_id);
+                        }
+                        default_options.onInitialize();
+                    });
                 }
 
             }
@@ -10391,6 +10402,11 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
 
                     }
                 }
+
+                if (default_options.set_first){
+                    that.setValue(items[0].user_id);
+                }
+                default_options.onInitialize();
             }
 
             $(that.$wrapper).on("keyup","input",function (e) {

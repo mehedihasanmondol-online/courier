@@ -396,6 +396,7 @@
                 $status_checker_list = array(
                     "delivered" => array(
                         array("received","payment","shipped","confirm","return"),
+                        array("received","payment","shipped","return"),
                         array("received","payment","shipped","confirm"),
                     ),
 //                    "return" => array(
@@ -1649,13 +1650,6 @@
                                 $sql_data[':match_id'] = $common->id_type("system_designer")."%";
                             }
                         }
-                        if (isset($get_query_data['speciality'])){
-                            if ($get_query_data['speciality']){
-                                $sql .= " and specialities.speciality = :speciality ";
-                                $sql_data[':speciality'] = $get_query_data['speciality'];
-                            }
-
-                        }
                         if (isset($get_query_data['keyword'])){
                             if ($get_query_data['keyword']){
                                 $sql .= " and (controllers.name like :name or controllers.mobile like :mobile  or tags.tag like :designation) ";
@@ -1757,8 +1751,8 @@
 
 
 
-                        if ($table_name == "controllers" and isset($get_query_data['popular_doctors'])){
-                            $sql .= " order by controllers.total_prescription desc";
+                        if ($table_name == "controllers" and isset($get_query_data['popular_riders'])){
+                            $sql .= " order by controllers.total_delivered desc";
                         }
                         else{
                             $sql .= " order by $table_name.id desc";
@@ -15463,7 +15457,7 @@
             return $return_object;
         }
 
-        function stock_report($export=false){
+        function rider_task_report($export=false){
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
@@ -15471,7 +15465,7 @@
             );
             $common = $this->common;
             $validator = new data_validator($common->connection);
-            $validation = $validator->stock_report_info_validator();
+            $validation = $validator->rider_task_report_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
                 $errors = $validation['errors'];
@@ -15481,95 +15475,23 @@
             }
             else{
 
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-                $category = "";
-                if (isset($_REQUEST['category'])){
-                    $category = $_REQUEST['category'];
-                }
-                
-                $brand = "";
-                if (isset($_REQUEST['brand'])){
-                    $brand = $_REQUEST['brand'];
-                }
-
-                $group = "";
-                if (isset($_REQUEST['group'])){
-                    $group = $_REQUEST['group'];
-                }
-
-
-                $item_id = "";
-                if (isset($_REQUEST['item_id'])){
-                    $item_id = $_REQUEST['item_id'];
-                }
-
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
+                $rider_id = $_REQUEST['rider_id'];
+                $start_date = $_REQUEST['start_date'];
+                $end_date = $_REQUEST['end_date'];
+                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
+                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
+                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
+                $return_object['start_date'] = $start_date;
+                $return_object['end_date'] = $end_date;
 
                 $software_info = $this->software_info();
                 $company_name = $software_info['company_name'];
                 $report_info = "<h4>$company_name</h4>";
                 $report_info_array = array($company_name);
-                if ($branch_id){
-                    $branch_info = $this->branch_info($branch_id);
-                    $report_info .= "<p>Delivery center: ".$branch_info['name'];
-                    $report_info_array[] = "Delivery center: ".$branch_info['name'];
-                }
-                else{
-                    $report_info .= "<p>Delivery center: All";
-                    $report_info_array[] = "Delivery center: All";
-                }
-
-                if ($brand){
-                    $info_sql = "where tags.id = :id 
-                    ";
-                    $item_info = $common->retriever("tags","*",$info_sql,array(
-                        ":id" => $brand
-                    ));
-                    $report_info .= "<p>Brand: ".$item_info['tag'];
-                    $report_info_array[] = "Brand: ".$item_info['tag'];
-                }
-                if ($group){
-                    $info_sql = "where tags.id = :id 
-                    ";
-                    $item_info = $common->retriever("tags","*",$info_sql,array(
-                        ":id" => $group
-                    ));
-                    $report_info .= "<p>Group: ".$item_info['tag'];
-                    $report_info_array[] = "Group: ".$item_info['tag'];
-                }
-
-                if ($item_id){
-                    $info_sql = "left join tags on tags.id = items.brand 
-                    where items.item_id = :item_id 
-                    ";
-                    $item_info = $common->retriever("items","items.*,tags.tag as brand_name",$info_sql,array(
-                        ":item_id" => $item_id
-                    ));
-                    $report_info .= "<p>Item: ".$item_info['name']."<span class='uk-display-block uk-text-muted'>".$item_info['brand_name']."</span>";
-                    $report_info_array[] = "Item: ".$item_info['name']." ".$item_info['brand_name']."";
-                }
-                if ($category){
-                    $info_sql = "
-                    where categories.id = :id 
-                    ";
-                    $item_info = $common->retriever("categories","categories.*",$info_sql,array(
-                        ":id" => $category
-                    ));
-                    $report_info .= "<p>Category: ".$item_info['name'];
-                    $report_info_array[] = "Category: ".$item_info['name'];
-
+                if ($rider_id){
+                    $rider_info = $this->simple_controller_info($rider_id);
+                    $report_info .= "<p>Rider: ".$rider_info['name'];
+                    $report_info_array[] = "Rider: ".$rider_info['name'];
                 }
 
                 $return_object['report_info'] = $report_info;
@@ -15581,64 +15503,40 @@
                 $footer_text .= " - on ".date("M d,Y H:i:s A");
                 $return_object['print_time'] = $footer_text;
 
-                $stock_sql = "left join items on items.item_id = branch_items.item_id 
-                left join categories on categories.id = items.category 
-                left join tags as brand_info on brand_info.id = items.brand 
-                left join tags as group_info on group_info.id = items.group_id 
-                left join item_units on item_units.id = items.default_unit_id 
-                left join branches on branches.branch_id = branch_items.branch_id 
-                where branch_items.id > :initial and items.active != :delete";
+                $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
+                left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
+                left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
+                where documents.active != :delete and invoice_bills.active = :active and invoice_bill_returns.id is null and 
+                 documents.delivery_status != :done and invoice_bills.coordinator = :rider_id and 
+                 date(invoice_bills.time) BETWEEN :start_date and :end_date";
                 $stock_sql_data = array(
                     ":delete" => 2,
-                    ":initial" => 0,
+                    ":active" => 1,
+                    ":done" => "delivered",
+                    ":rider_id" => $rider_id,
+                    ":start_date" => $start_date,
+                    ":end_date" => $end_date,
                 );
-                if ($branch_id){
-                    $stock_sql .= " and branch_items.branch_id = :branch_id ";
-                    $stock_sql_data[':branch_id'] = $branch_id;
-                }
-                if ($brand){
-                    $stock_sql .= " and items.brand = :brand ";
-                    $stock_sql_data[':brand'] = $brand;
-                }
-                if ($group){
-                    $stock_sql .= " and items.group_id = :group_id ";
-                    $stock_sql_data[':group_id'] = $group;
-                }
-                if ($item_id){
-                    $stock_sql .= " and items.item_id = :item_id ";
-                    $stock_sql_data[':item_id'] = $item_id;
-                }
-                if ($category){
-                    $stock_sql .= " and items.category = :category ";
-                    $stock_sql_data[':category'] = $category;
-                }
-
-
-
-                $sales_columns = "branch_items.stock,item_units.unit_name,brand_info.tag as brand_name,group_info.tag as group_name,
-                categories.name as category_name,items.name as item_name,branches.name as branch_name,
-                case when categories.name is null then 'Uncategorized' else categories.name end as category_name,
-                items.model_number";
-                $sales_data = $common->retriever("branch_items",$sales_columns,$stock_sql,$stock_sql_data,true);
+                $sales_columns = "documents.member_id,documents.type,documents.type_option,customer_vendors.name as customer_name,invoice_bills.shipping_address,
+                customer_vendors.mobile as customer_mobile,invoice_bills.net_payable_amount";
+                $sales_data = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);
                 if (!$export) {
                     $return_object['rows'] = $sales_data;
                 }
-
-
 
                 $return_object['status'] = 1;
 
                 if ($export){
                     $excel_rows = array();
                     if ($sales_data){
-                        $excel_rows[] = array("simple_row" => "Stock report");
+                        $excel_rows[] = array("simple_row" => "Rider task report");
                         foreach ($report_info_array as $line){
                             $excel_rows[] = array("simple_row" => $line);
                         }
                         $excel_rows[] = $sales_data;
 
                         try{
-                            $result = $common->excel_file_maker_by_group($excel_rows,"stock report");
+                            $result = $common->excel_file_maker_by_group($excel_rows,"rider task report");
                             $return_object['status'] = 1;
                             $return_object = array_merge($return_object,$result);
                         }catch (Exception $exception){

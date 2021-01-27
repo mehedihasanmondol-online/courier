@@ -61,12 +61,12 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
         page_name = "home";
     }
 
-    if (page_name === "doctors" || page_name === "home"){
-        controller_type = "seller";
-        $scope.controller_type = "seller";
-        $scope.page_title = "Doctors";
+    if (page_name === "riders" || page_name === "home"){
+        controller_type = "worker";
+        $scope.controller_type = "worker";
+        $scope.page_title = "Riders";
         if (page_name === "home"){
-            $scope.page_title = "Popular doctors";
+            $scope.page_title = "Popular riders";
             $scope.more_link = 1;
         }
     }
@@ -76,35 +76,6 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
     $scope.specialities = [];
     Models.get_basic_info($http,$rootScope,function (data) {
         if (page_name !== "home"){
-            Models.request_sender($http,"get","specialities",function (response) {
-                if (response.find_data !== undefined){
-                    let specialities = response.find_data.sort((a, b)=> a.total - b.total);
-                    let i = 1;
-                    for (let item of specialities){
-                        $scope.top_specialities.push(item);
-                        if (i > 10){
-                            break;
-                        }
-                        i++;
-                    }
-                    for (let item of $scope.top_specialities){
-                        let index = Models.index_number(specialities,"id",item.id);
-                        if (index !== -1){
-                            specialities.splice(index,1);
-                        }
-                    }
-                    $scope.specialities = specialities;
-                }
-                $timeout(function () {
-                    if (page_name === "doctors"){
-                        if ($scope.speciality){
-                            $("#contact_list_filter li").removeClass("uk-active");
-                            $("#contact_list_filter li[data-id='"+$scope.speciality+"'").addClass("uk-active");
-                        }
-                    }
-                });
-
-            });
         }
         else{
             $(".doctors").addClass("uk-hidden")
@@ -119,8 +90,8 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
             $scope.limit = 10;
         }
 
-        if (page_name === "doctors" || page_name === "home"){
-            $scope.query_data.popular_doctors = true;
+        if (page_name === "riders" || page_name === "home"){
+            $scope.query_data.popular_riders = true;
         }
 
         $scope.contact_list_init = function(){

@@ -4540,7 +4540,7 @@
         }
 
 
-        function stock_report_info_validator()
+        function rider_task_report_info_validator()
         {
             $return_object = array(
                 "status" => 0,
@@ -4549,8 +4549,9 @@
             );
             $edit = false;
             $rules = [
-//                'start_date' => 'required|date',
-//                'end_date' => 'required|date',
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+                'rider_id' => 'required',
 //                'report_type' => 'required',
             ];
 

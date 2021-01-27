@@ -2645,20 +2645,40 @@
                     $return_object['messages'][] = "Already assigned";
                 }
                 try{
-                    $columns = "document_row_id,status,active,time";
-                    $values = ":document_row_id,:status,:active,:time";
+                    $note = "";
+                    $invoice_info = array();
+                    if ($status == "delivered"){
+                        $invoice_info = $common->retriever("invoice_bills","coordinator","where document_row_id = :id",array(
+                            ":id" => $document_row_id
+                        ));
+                        if ($invoice_info){
+                            $note = $invoice_info['coordinator'];
+                        }
+                    }
+                    $columns = "document_row_id,status,active,time,note";
+                    $values = ":document_row_id,:status,:active,:time,:note";
                     $save_review = $common->creator("invoice_status",$columns,$values,array(
                         ":document_row_id" => $document_row_id,
                         ":status" => $status,
+                        ":note" => $note,
                         ":time" => $common->custom_time(),
                         ":active" => 1
                     ));
+
                     if ($save_review){
                         if ($status == "delivered"){
                             $update_document = $common->modifier("documents","delivery_status=:status where id = :id",array(
                                 ":id" => $document_row_id,
                                 ":status" => "delivered"
                             ));
+                            if ($invoice_info and $invoice_info['coordinator']){
+                                $update_delivered = $common->modifier("controllers","total_delivered=total_delivered + :increment where user_id = :id",array(
+                                    ":id" => $invoice_info['coordinator'],
+                                    ":increment" => 1
+                                ));
+                            }
+
+
                         }
 
                         $return_object['messages'][] = "Save successfully";
@@ -7852,7 +7872,7 @@
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate
+                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.coordinator
                     ";
                 $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
                     ":id" => $document_row_id
@@ -7876,6 +7896,7 @@
                                 ":creator" => $common->logged_user_id(),
                             ));
                             if($save){
+
                                 $total_rate = $invoice_info['total_rate'];
                                 $modify = $common->modifier("invoice_bills","total_return = :amount,net_payable_amount = net_payable_amount + :return_amount - :total_rate, 
                                 total_rate = :zero,grand_total= grand_total - :rate_1,total_commission = :commission where document_row_id = :id",array(
