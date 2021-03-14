@@ -572,8 +572,8 @@ class other{
             $truncate_tables = array();
             $exclude_tables = array("accounts_maps","bank_cashes","controllers","devices","features",
                 "last_updates","mapping","map_sources","qna","settings","teams","business_categories",
-                "price_plans","accounts_categories",
-                "tags"
+                "price_plans","accounts_categories","sliders","slider_images",
+                "tags","product_sections","product_section_blocks"
                 );
             foreach ($db_schema as $table){
                 $table_name = $table['table_name'];
