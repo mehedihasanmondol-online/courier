@@ -207,12 +207,13 @@ section.stickyHeaderBag:hover {
     margin-top: 0px;
 }
 #sidebar_main .sidebar_main_header {
-	height: 130px;
+	height: auto;
 	border-bottom: 1px solid rgba(0,0,0,.12);
 	margin-bottom: 20px;
 	background-image: url(../img/sidebar_head_bg.png);
 	background-repeat: no-repeat;
 	background-position: -20px -124px;
+	padding-bottom: 10px;
 }
 .sidebar_logo img {
 	width: 200px;
@@ -2490,4 +2491,7 @@ span.fancytree-title .uk-dropdown p {
 }
 .md-btn-group .md-btn {
 	margin-right: 0 !important;
+}
+#sidebar_main .sidebar_main_header {
+	background-image: none;
 }
