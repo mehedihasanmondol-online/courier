@@ -1022,7 +1022,9 @@ ul.tree > li[class="child"] > .tree-user .exchange_action {
 }
 .company-heading .user_heading_avatar .thumbnail {
     border-radius: 0px;
+	width: 150px
 }
+
 .company-banner .dropify-render img {
     height: 100%;
 }

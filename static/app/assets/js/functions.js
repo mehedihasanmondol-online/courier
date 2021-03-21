@@ -14171,6 +14171,13 @@ Models.image_size_ratio = function(){
                 height: .6
             }
         },
+        mini_rectangular: {
+            width: 300,
+            ratio: {
+                width: 1,
+                height: .4
+            }
+        },
 
 
 

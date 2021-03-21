@@ -17,7 +17,7 @@ app.register.controller("add_branch",['$scope','$http','$rootScope','service','$
         $(".banner .image-messages .height").text(upload_image_size.height);
 
         //profile picture
-        upload_image_size = Models.get_upload_image_size("square");
+        upload_image_size = Models.get_upload_image_size("mini_rectangular");
 
         $(".profile-dropify")
             .attr("data-min-width",upload_image_size.width)
@@ -35,6 +35,7 @@ app.register.controller("add_branch",['$scope','$http','$rootScope','service','$
         Models.tag_chooser($http,$scope,function () {
 
         },tag_options);
+        Models.image_size_adjustment();
         altair_forms.dynamic_fields(null,true,false,function () {
             Models.init_requirement();
 
