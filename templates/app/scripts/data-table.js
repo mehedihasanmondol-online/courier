@@ -130,7 +130,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                             ":user_type": Models.id_type("vendor",$rootScope)+"%"
                         },
                     };
-                    $scope.page_title = "Vendors";
+                    $scope.page_title = "Merchants";
                     $scope.collection_name = "customer_vendors";
                     $scope.columnDefs = [
                         {

@@ -1053,7 +1053,7 @@
 
                 array(
                     "id" => 23,
-                    "menu_name" => "Vendor",
+                    "menu_name" => "Merchant",
                     "parent_id" => 100,
                     "link" => "vendors",
                     "icon" => "",
