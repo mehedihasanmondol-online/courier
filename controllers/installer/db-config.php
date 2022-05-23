@@ -7,9 +7,9 @@ $db_password = "";
 
 class db{
     protected $db_host = "localhost";
-    protected $db_name = "ccccccccc";
-    protected $db_user_name = "cccccccccccccc";
-    protected $db_password = "sIdWL46u9l";
+    protected $db_name = "admin_courier";
+    protected $db_user_name = "admin_courier";
+    protected $db_password = "rCxn7XtTb9";
 
     public function __construct()
     {
@@ -44,8 +44,8 @@ class local_db{
 
 class latest_db_for_schema_update{
     public $db_host = "localhost";
-    public $db_name = "eeeeeeeee";
-    public $db_user_name = "ddddddddddd";
+    public $db_name = "admin_courier_scm_updater";
+    public $db_user_name = "admin_cour_sc_up";
     public $db_password = "BwxP5A5nnx";
 }
 
