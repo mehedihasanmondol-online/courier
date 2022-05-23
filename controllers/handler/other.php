@@ -710,37 +710,7 @@
             $truncate_sql = join(";",$truncate_tables);
             try{
                 $common->connection->exec($truncate_sql);
-                //// stock balance empty
-                $zero = $common->modifier("branch_items","stock = :stock",array(
-                    ":stock" => 0
-                ));
-                if (!$zero){
-                    $return_object['errors'][] = "Branch items not update";
-                }
-                //// back cashes balance empty
-                $zero = $common->modifier("bank_cashes","balance = :balance",array(
-                    ":balance" => 0
-                ));
-                if (!$zero){
-                    $return_object['errors'][] = "Bank cashes not update";
-                }
-                //// back customer vendors balance empty
-                $zero = $common->modifier("customer_vendors","balance = :balance",array(
-                    ":balance" => 0
-                ));
-                if (!$zero){
-                    $return_object['errors'][] = "Customer vendor not update";
-                }
-                //// back controller balance empty
-                $zero = $common->modifier("controllers","balance = :balance",array(
-                    ":balance" => 0
-                ));
-                if (!$zero){
-                    $return_object['errors'][] = "Controllers not update";
-                }
-
-
-
+                
             }catch (Exception $exception){
                 $return_object['errors'][] = $exception->getMessage();
             }
