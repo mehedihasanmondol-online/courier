@@ -1,10 +1,12 @@
 <div id="page_content_inner" ng-controller="profit_and_loss_report">
-    <h3 class="uk-margin-bottom"> Profit and loss
-        <div class="uk-button-dropdown uk-float-right" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+    <h3 class="uk-margin-bottom"> Profit and loss report
+        <div class="uk-button-dropdown uk-float-right hidden-print" data-uk-dropdown="{mode:'click',pos:'left-top'}">
             <button class="md-btn"><i class="material-icons">get_app</i></button>
             <div class="uk-dropdown uk-dropdown-small">
                 <ul class="uk-nav uk-nav-dropdown">
-                    <li>CSV</li>
+                    <li><a href="#" onclick="print()"><i class="material-icons">print</i> Print</a></li>
+                    <li><a href="#" data-ng-click="export_as_excel()"><i class="material-icons">get_app</i>Excel Export</a></li>
+                    <li><a href="#" class="copy-report-content"><i class="material-icons">file_copy</i> Copy</a></li>
                 </ul>
             </div>
         </div>
@@ -12,51 +14,46 @@
 
     <div class="md-card">
         <div class="md-card-content">
-            <div class="customize-section">
+            <div class="customize-section hidden-print">
                 <form class="report-form" data-ng-submit="update_report()">
                     <div class="uk-grid" data-uk-grid-margin="">
 
+                        <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Branch">
+
+                            <select class="report-branch-selectize double-selectize-height" name="branch_id">
+                                <option value="">Branch</option>
+                            </select>
+                        </div>
                         <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Report type">
-                            <label>Report type</label>
-                            <select class="report-type-selectize" name="report_type">
-                                <option value="">Select report type</option>
-                            </select>
-                        </div>
-                        <div class="uk-width-medium-4-10" data-uk-tooltip="" title="Branch">
-                            <label>Branch</label>
-                            <select class="report-branch-selectize" name="branch_id">
-                                <option value="">Select branch</option>
-                            </select>
-                        </div>
 
-                        <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Shortcut range">
-                            <label>Date shortcut</label>
+                            <select class="report-type-selectize double-selectize-height" name="transaction_method">
+                                <option value="">Report type</option>
+                            </select>
+                        </div>
+                        <div class="uk-width-medium-1-1"></div>
+
+                        <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Shortcut range">
+
                             <select class="date-shortcut-selectize">
-                                <option value="">Select shortcut</option>
+                                <option value="">Shortcut</option>
                             </select>
                         </div>
 
-                        <div class="uk-width-medium-2-10">
+                        <div class="uk-width-medium-1-4">
                             <div class="uk-input-group" data-uk-tooltip="" title="To">
                                 <label>From</label>
-                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
-                                <span class="uk-input-group-addon">
-                                    <i class="material-icons md-24">date_range</i>
-                                </span>
+                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD',minDate:'((date_range_start_date))',maxDate:'((date_range_end_date))'}" value="" required>
+
                             </div>
                         </div>
-                        <div class="uk-width-medium-2-10">
+                        <div class="uk-width-medium-1-4">
                             <div class="uk-input-group" data-uk-tooltip="" title="To">
                                 <label>To</label>
-                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
-                                <span class="uk-input-group-addon">
-                                    <i class="material-icons md-24">date_range</i>
-                                </span>
+                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD',minDate:'((date_range_start_date))',maxDate:'((date_range_end_date))'}" value="" required>
+
                             </div>
                         </div>
-                        <div class="uk-width-medium-4-10 uk-text-right">
-                        </div>
-                        <div class="uk-width-medium-2-10 uk-text-right">
+                        <div class="uk-width-medium-1-4 uk-text-right">
                             <button class="md-btn md-btn-primary">Update report</button>
                         </div>
 
@@ -69,7 +66,7 @@
             <div class="uk-text-center md-bg-grey-100 uk-margin-top">
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom">Income</span>
-                    <span class="uk-display-block md-24">((currency))((equation.total_income))</span>
+                    <span class="uk-display-block md-24">((equation.total_income)) ((currency))</span>
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom"> </span>
@@ -77,7 +74,7 @@
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom">Cost of Goods Sold</span>
-                    <span class="uk-display-block md-24">((currency))((equation.total_cogs))</span>
+                    <span class="uk-display-block md-24">((equation.total_cogs)) ((currency))</span>
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom"> </span>
@@ -85,7 +82,7 @@
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom">Operating Expenses</span>
-                    <span class="uk-display-block md-24">((currency))((equation.total_operating_expense))</span>
+                    <span class="uk-display-block md-24">((equation.total_operating_expense)) ((currency))</span>
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom"> </span>
@@ -93,7 +90,7 @@
                 </div>
                 <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                     <span class="uk-display-block uk-margin-bottom">Net Profit</span>
-                    <span class="uk-display-block md-24">((currency))((equation.net_profit))</span>
+                    <span class="uk-display-block md-24">((equation.net_profit)) ((currency))</span>
                 </div>
 
 
@@ -113,6 +110,11 @@
                 </div>
             </div>
             <div class="" ng-if="report_switch">
+                <div >
+                    <div class="report-info uk-margin-bottom" ng-bind-html="((report_info))">
+
+                    </div>
+                </div>
                 <div class="summary report-view-table uk-hidden">
                     <table class="uk-table uk-table-hover">
                         <thead>
@@ -125,11 +127,11 @@
                         <tbody>
                         <tr>
                             <td>Income</td>
-                            <td class="uk-text-right">((currency)) ((equation.total_income))</td>
+                            <td class="uk-text-right">((equation.total_income)) ((currency)) </td>
                         </tr>
                         <tr>
                             <td>Cost of Goods Sold</td>
-                            <td class="uk-text-right">((currency)) ((equation.total_cogs))</td>
+                            <td class="uk-text-right">((equation.total_cogs)) ((currency)) </td>
                         </tr>
                         <tr class="report-heading-row">
                             <td>
@@ -137,13 +139,13 @@
                                 <span>As a percentage of Total Income</span>
                             </td>
                             <td class="uk-text-right">
-                                <span class="uk-display-block uk-text-bold">((currency)) ((equation.gross_profit))</span>
+                                <span class="uk-display-block uk-text-bold">((equation.gross_profit)) ((currency)) </span>
                                 <span>((equation.gross_profit_percent))</span>
                             </td>
                         </tr>
                         <tr>
                             <td>Operating Expenses</td>
-                            <td class="uk-text-right">((currency)) ((equation.total_operating_expense))</td>
+                            <td class="uk-text-right">((equation.total_operating_expense)) ((currency)) </td>
                         </tr>
                         <tr class="report-heading-row">
                             <td>
@@ -151,7 +153,7 @@
                                 <span>As a percentage of Total Income</span>
                             </td>
                             <td class="uk-text-right">
-                                <span class="uk-display-block uk-text-bold">((currency)) ((equation.net_profit))</span>
+                                <span class="uk-display-block uk-text-bold">((equation.net_profit)) ((currency)) </span>
                                 <span>((equation.net_profit_percent))</span>
                             </td>
                         </tr>
@@ -159,6 +161,7 @@
 
                     </table>
                 </div>
+
                 <div class="details report-view-table uk-hidden">
                     <table class="uk-table uk-table-hover">
                         <thead>
@@ -178,7 +181,7 @@
                             <td>
                                 <a target="_blank" href="transactions-report/((report_type))/all/((start_date))/((end_date))/((item.id))/((branch_id))"><span class="uk-text-bold">((item.name))</span> <i class="material-icons">call_made</i> </a>
                             </td>
-                            <td class="uk-text-right">((currency)) ((item.amount))</td>
+                            <td class="uk-text-right">((item.amount)) ((currency)) </td>
                         </tr>
                         <tr class="empty-row">
                             <td class=""> </td>
@@ -189,7 +192,7 @@
                             <td class="uk-text-bold">
                                 Total Income
                             </td>
-                            <td class="uk-text-right uk-text-bold">((currency))((equation.total_income))</td>
+                            <td class="uk-text-right uk-text-bold">((equation.total_income)) ((currency))</td>
                         </tr>
                         <tr class="empty-row">
                             <td class=""> </td>
@@ -204,7 +207,7 @@
                             <td>
                                 <a target="_blank" href="transactions-report/((report_type))/all/((start_date))/((end_date))/((item.id))/((branch_id))"><span class="uk-text-bold">((item.name))</span> <i class="material-icons">call_made</i> </a>
                             </td>
-                            <td class="uk-text-right">((currency)) ((item.amount))</td>
+                            <td class="uk-text-right">((item.amount)) ((currency)) </td>
                         </tr>
                         <tr class="empty-row">
                             <td> </td>
@@ -214,7 +217,7 @@
                             <td class="uk-text-bold">
                                 Total Cost of Goods Sold
                             </td>
-                            <td class="uk-text-right uk-text-bold">((currency)) ((equation.total_cogs))</td>
+                            <td class="uk-text-right uk-text-bold">((equation.total_cogs)) ((currency)) </td>
                         </tr>
                         <tr class="empty-row">
                             <td> </td>
@@ -227,7 +230,7 @@
                                 <span>As a percentage of Total Income</span>
                             </td>
                             <td class="uk-text-right">
-                                <span class="uk-display-block uk-text-bold">((currency)) ((equation.gross_profit))</span>
+                                <span class="uk-display-block uk-text-bold">((equation.gross_profit)) ((currency)) </span>
                                 <span>((equation.gross_profit_percent))</span>
                             </td>
                         </tr>
@@ -243,11 +246,11 @@
                             <td>
                                 <a target="_blank" href="transactions-report/((report_type))/all/((start_date))/((end_date))/((item.id))/((branch_id))"><span class="uk-text-bold">((item.name))</span> <i class="material-icons">call_made</i> </a>
                             </td>
-                            <td class="uk-text-right">((currency)) ((item.amount))</td>
+                            <td class="uk-text-right">((item.amount)) ((currency)) </td>
                         </tr>
                         <tr class="report-heading-row">
                             <td class="uk-text-bold">Total Operating Expenses</td>
-                            <td class="uk-text-right">((currency)) ((equation.total_operating_expense))</td>
+                            <td class="uk-text-right">((equation.total_operating_expense)) ((currency)) </td>
                         </tr>
                         <tr class="empty-row">
                             <td> </td>
@@ -259,7 +262,7 @@
                                 <span>As a percentage of Total Income</span>
                             </td>
                             <td class="uk-text-right">
-                                <span class="uk-display-block uk-text-bold">((currency)) ((equation.net_profit))</span>
+                                <span class="uk-display-block uk-text-bold">((equation.net_profit)) ((currency)) </span>
                                 <span>((equation.net_profit_percent))</span>
                             </td>
                         </tr>
@@ -268,6 +271,8 @@
 
                     </table>
                 </div>
+                <div class="report-footer-info uk-text-right uk-margin-top uk-text-small uk-text-muted ng-binding" ng-bind-html="((print_time))"></div>
+
             </div>
             <div ng-if="!report_switch">
                 <h3 class="uk-text-center">Loading...</h3>

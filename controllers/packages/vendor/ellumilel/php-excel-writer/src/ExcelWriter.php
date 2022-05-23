@@ -384,7 +384,6 @@ class ExcelWriter
         );
         $column_count = 0;
         $sheetColumns = $sheet->getColumns();
-
         foreach ($row as $k => $v) {
             $this->writeCell(
                 $sheet->getWriter(),

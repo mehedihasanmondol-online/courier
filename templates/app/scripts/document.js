@@ -1837,109 +1837,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                                 let selectize = $(".payment-method-selectize").get(0).selectize;
                                 if (selectize === undefined){
-                                    Models.custom_selectize(".payment-method-selectize",{
-                                        onInitialize: function () {
-                                            selectize = this;
-                                            let branch_id = null;
-                                            let customer_payments = false;
-                                            if ($scope.customer_payments){
-                                                let document_data = $("#document_preview").data();
-                                                branch_id = document_data.branch_id;
-                                                $(".bank-details p,.mobile-bank-details p").addClass("uk-hidden");
-                                                customer_payments = true;
-                                            }
-                                            if ($scope.public_view){
-                                                let document_data = $("#document_preview").data();
-                                                branch_id = document_data.branch_id;
-                                                $(".bank-details p,.mobile-bank-details p").addClass("uk-hidden");
-                                            }
-                                            if ($scope.from_main_db){
-                                                customer_payments = true;
-                                            }
-
-                                            Models.get_bank_cashes($http,$rootScope,function (data) {
-
-                                                for (let item of data){
-                                                    let new_object = new Object();
-                                                    Object.assign(new_object,item);
-                                                    if (!item.account_number){
-                                                        item.account_number = '';
-                                                    }
-                                                    if (item.type === "cash"){
-                                                        new_object.account_number = "";
-                                                    }
-                                                    else{
-                                                        new_object.account_number = "Ac: "+item.account_number;
-                                                    }
-
-                                                    new_object.label = item.name;
-                                                    new_object.value = item.bank_id;
-
-                                                    if (Models.logged_user_type($rootScope) === "seller"){
-                                                        if (new_object.type === "cash_on_delivery"){
-                                                            selectize.addOption(new_object);
-                                                        }
-                                                    }
-                                                    else{
-                                                        if (item.type !== "self"){
-                                                            if ($scope.customer_payments){
-                                                                if (new_object.type !== "cash"){
-                                                                    selectize.addOption(new_object);
-                                                                }
-                                                            }
-                                                            else{
-                                                                selectize.addOption(new_object);
-                                                            }
-                                                        }
-                                                    }
-
-
-                                                }
-                                            },branch_id,customer_payments);
-
-                                        },
-                                        onChange:function (value) {
-                                            let bank_reconciliation_checkbox = $("#bank_reconciliation");
-                                            let mobile_bank_reconciliation_checkbox = $("#mobile_bank_reconciliation");
-                                            mobile_bank_reconciliation_checkbox.iCheck("uncheck");
-                                            bank_reconciliation_checkbox.iCheck("uncheck");
-                                            let reconciliation_required = false;
-                                            if ($scope.customer_payments){
-                                                reconciliation_required = true;
-                                            }
-                                            else if ($scope.public_view){
-                                                reconciliation_required = true;
-                                            }
-
-                                            let bank_id_selectize = this;
-                                            let options = Models.get_list_from_selectize(bank_id_selectize);
-                                            let bank_id = bank_id_selectize.getValue();
-                                            // get this bank info
-                                            let bank_info = Models.custom_filter(options,"value",bank_id);
-                                            if (bank_info !== undefined){
-                                                let type_name = bank_info.type;
-                                                Models.payment_details_switch(type_name,reconciliation_required);
-                                            }
-                                            else{
-                                                // Models.notify("Bank type undefined");
-                                            }
-
-                                        },
-                                        render: {
-                                            option: function(data, escape) {
-                                                return  '<div class="option">' +
-                                                    '' + escape(data.name) +
-                                                    '<span class="uk-display-block account-number">' + escape(data.account_number) + '</span>' +
-                                                    '</div>';
-                                            },
-                                            item: function(data, escape) {
-                                                return '<div class="item">' +
-                                                    '' + escape(data.name) +
-                                                    '<span class="uk-display-block account-number">' + escape(data.account_number) + '</span>' +
-                                                    '</div>';
-                                            }
-                                        },
-                                    });
+                                    Models.payment_selectize($http,$rootScope,{});
                                 }
 
                                 if($scope.document_sub_type === "distributed_bill" || $scope.document_sub_type === "transferred_bill"){
@@ -2048,7 +1946,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             // get this bank info
                             let bank_info = Models.custom_filter(options,"value",bank_id);
                             if (bank_info !== undefined){
-                                let type_name = bank_info.type;
+                                let type_name = bank_info.bank_type;
                                 other.data.bank_type = type_name;
                                 other.data.payment_mode = type_name;
                             }

@@ -6841,7 +6841,8 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
         multiple:false,
         onAdd:function () {},
         onDelete:function () {},
-        onChange:function () {}
+        onChange:function () {},
+        onInitialize:function () {},
     };
     Object.assign(default_options,options);
     let multiple = default_options.multiple;
@@ -6913,6 +6914,8 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
 
                         }
                         call_back(instance);
+                        default_options.onInitialize(instance);
+
                     })
                 }
                 else{
@@ -6928,6 +6931,7 @@ Models.tag_chooser = function ($http,$scope,call_back,options,$rootScope=null) {
 
                     }
                     call_back(this);
+                    default_options.onInitialize(instance);
                 }
 
 
@@ -9103,8 +9107,8 @@ Models.get_bank_cashes = function ($http,$rootScope,call_back,branch_id=null,cus
             }
         };
         Models.request_sender($http,"get","bank_cashes",function (data) {
-            if (data.find_data !== undefined){
-                let bank_cashes = data.find_data;
+            if (data.data !== undefined){
+                let bank_cashes = data.data;
                 if (!self_account){
                     let new_bank_cashes = [];
                     for (let item of bank_cashes){
@@ -9129,8 +9133,8 @@ Models.get_bank_cashes = function ($http,$rootScope,call_back,branch_id=null,cus
         }
         else{
             Models.request_sender($http,"get","bank_cashes",function (data) {
-                if (data.find_data !== undefined){
-                    let bank_cashes = data.find_data;
+                if (data.data !== undefined){
+                    let bank_cashes = data.data;
 
                     if (!self_account){
                         let new_bank_cashes = [];
@@ -9170,7 +9174,79 @@ Models.get_bank_cashes_by_mode = function ($http,$rootScope,mode,call_back) {
         call_back(list);
     })
 };
+Models.payment_selectize = function($http,$rootScope,options={}){
+    let default_options = {
+        onInitialize:function () {
 
+        },
+        element:".payment-method-selectize"
+    };
+
+    Object.assign(default_options,options);
+
+    if (Models.connection){
+        $(".reconciliation-box").removeClass("hidden");
+    }
+    else{
+        $(".reconciliation-box").addClass("hidden");
+    }
+
+    Models.custom_selectize(default_options.element,{
+        onInitialize: function () {
+            let instance = this;
+            Models.get_bank_cashes($http,$rootScope,function (bank_cashes) {
+                for (let bank of bank_cashes){
+                    bank.label = bank.name;
+                    bank.value = bank.id;
+                    bank.account_number = bank.description;
+                    if (bank.bank_type === "cash"){
+                        bank.account_number = "";
+                    }
+                    instance.addOption(bank);
+                }
+
+                altair_uikit.reinitialize_grid_margin();
+                Models.init_requirement();
+                altair_md.checkbox_radio();
+                default_options.onInitialize(instance);
+            })
+
+        },
+        onChange:function (value) {
+            let payment_form = $(this).closest(".payment-form");
+            let bank_reconciliation_checkbox = payment_form.find("#bank_reconciliation");
+            bank_reconciliation_checkbox.iCheck("uncheck");
+            let reconciliation_required = false;
+
+            let bank_id_selectize = this;
+            let options = Models.get_list_from_selectize(bank_id_selectize);
+            let bank_id = bank_id_selectize.getValue();
+            // get this bank info
+            let bank_info = Models.custom_filter(options,"value",bank_id);
+            let type_name = "";
+            if (bank_info !== undefined){
+                type_name = bank_info.bank_type;
+            }
+
+            Models.payment_details_switch(type_name,reconciliation_required);
+
+        },
+        render: {
+            option: function(data, escape) {
+                return  '<div class="option">' +
+                    '' + escape(data.name) +
+                    '<span class="uk-display-block account-number">' + escape(data.account_number) + '</span>' +
+                    '</div>';
+            },
+            item: function(data, escape) {
+                return '<div class="item">' +
+                    '' + escape(data.name) +
+                    '<span class="uk-display-block account-number">' + escape(data.account_number) + '</span>' +
+                    '</div>';
+            }
+        },
+    });
+};
 Models.get_branches = function ($http,$rootScope,call_back) {
     if ($rootScope.branches !== undefined){
         call_back($rootScope.branches);
@@ -10295,6 +10371,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         element:".controller-finder",
         controller_type:null,
         designation:null,
+        department:null,
         set_first:false,
         onChange:function () {
 
@@ -10329,6 +10406,11 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         if (default_options.designation){
             other.data.designation = default_options.designation;
         }
+
+        if (default_options.department){
+            other.data.department = default_options.department;
+        }
+        
 
 
 
@@ -10471,13 +10553,35 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
     let default_options = {
         key_name:"document_customer",
         element:".customer-finder",
-        user_type:"customer",
+        user_type:null,
         create:false,
         onChange:function () {
 
         },
         onInitialize:function () {
 
+        },
+        add_options:function (instance,options) {
+            let groups = [];
+            if (this.user_type){
+                options = Models.filter_in_array(options,{
+                    user_type:this.user_type == 'customer' ? 'customer' : 'marchent'
+                },true);
+            }
+
+            for (let item of options){
+                item.label = item.name;
+                item.value = item.user_id;
+                instance.addOption(item);
+                groups.push(item.user_type);
+            }
+            groups = Models.unique_array(groups);
+            for (let group_name of groups){
+                instance.addOptionGroup(group_name,{
+                    value:group_name,
+                    label:Models.readable_text(group_name),
+                });
+            }
         }
     };
     Object.assign(default_options,options);
@@ -10503,6 +10607,10 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
         if (default_user_id){
             other.data.user_ids = default_user_id;
         }
+        if (default_options.user_type){
+            other.data.user_type = default_options.user_type;
+        }
+
 
         Models.request_sender($http,"get","estimate_customer_vendors",function (response) {
             if (response.find_data !== undefined){
@@ -10518,15 +10626,12 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
 
                 key_data.items = key_data.items.concat(response.find_data);
 
-                for (let item of response.find_data){
-                    item.label = item.name;
-                    item.value = item.user_id;
-                    that.addOption(item);
-                }
+                default_options.add_options(that,response.find_data);
+
                 call_back();
 
             }
-        },["'"+keyword+"'",skip,"'"+default_options.user_type+"'"],other);
+        },["'"+keyword+"'",skip],other);
     }
 
     let create = false;
@@ -10542,6 +10647,7 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
     }
     Models.custom_selectize(default_options.element,{
         create: create,
+        optgroupField:"user_type",
         onChange:function(value){
             default_options.onChange(value,this);
             Models.selectize_height_reinitialized(this);
@@ -10562,15 +10668,8 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
 
             }
             else{
-                for (let item of items){
-                    item.label = item.name;
-                    item.value = item.user_id;
-                    that.addOption(item);
-                    if (item.user_id === default_value){
-                        that.setValue(item.user_id);
-
-                    }
-                }
+                default_options.add_options(that,items);
+                that.setValue(default_value);
             }
 
             $(that.$wrapper).on("keyup","input",function (e) {
@@ -13431,14 +13530,34 @@ Models.document_delete_in_offline_by_response = function (document_row_id,$rootS
         });
     }
 };
-Models.date_shortcut_of_report = function(call_back=function () {},default_option = null){
-    let start_year = 2020;
+
+Models.date_shortcut_of_report = function(call_back=function () {},options = {}){
+    let default_options = {
+        default_value:null,
+        start_date:moment().format("YYYY-MM-DD"),
+        end_date:this.start_date,
+    };
+
+
+
+    Object.assign(default_options,options);
+    let start_year = Number(moment(default_options.start_date).format("YYYY"));
+
     let end_year = Number(moment().format("YYYY"));
     let current_date = moment().format("YYYY-MM-DD");
     let date_options = [];
     for (let i = start_year; i <= end_year; i++){
         let start_date_of_year = i+"-01-01";
         let end_date_of_year = moment(i+"-12-01").endOf('month').format("YYYY-MM-DD");
+        if (Number(moment(start_date_of_year).format('x')) < Number(moment(default_options.start_date).format('x')) ){
+            start_date_of_year = default_options.start_date;
+        }
+
+        if (Number(moment(end_date_of_year).format('x')) > Number(moment(default_options.end_date).format('x')) ){
+            end_date_of_year = default_options.end_date;
+        }
+
+
         date_options.push({
             label:i,
             value:i,
@@ -13447,27 +13566,42 @@ Models.date_shortcut_of_report = function(call_back=function () {},default_optio
         });
     }
 
+
+    let start_date_of_month = moment().startOf('month').format("YYYY-MM-DD");
+    let end_date_of_month = moment().endOf('month').format("YYYY-MM-DD");
+
+    if (Number(moment(start_date_of_month).format('x')) < Number(moment(default_options.start_date).format('x')) ){
+        start_date_of_month = default_options.start_date;
+    }
+
+    if (Number(moment(end_date_of_month).format('x')) > Number(moment(default_options.end_date).format('x')) ){
+        end_date_of_month = default_options.end_date;
+    }
+
     /// this month shortcut
     date_options.push({
         label:'This month',
         value:'This month',
-        start_date:moment().startOf('month').format("YYYY-MM-DD"),
-        end_date:moment().endOf('month').format("YYYY-MM-DD"),
+        start_date:start_date_of_month,
+        end_date:end_date_of_month,
     });
+
 
     /// today shortcut
     date_options.push({
-        label:'Today',
+        label:'Last data',
         value:'Today',
-        start_date:current_date,
-        end_date:current_date,
+        start_date:default_options.end_date ,
+        end_date:default_options.end_date ,
+
     });
+
     /// custom shortcut
     date_options.push({
         label:'Custom',
         value:'Custom',
-        start_date:current_date,
-        end_date:current_date,
+        start_date:default_options.start_date ,
+        end_date:default_options.end_date ,
     });
 
     Models.custom_selectize(".date-shortcut-selectize",{
@@ -13486,25 +13620,36 @@ Models.date_shortcut_of_report = function(call_back=function () {},default_optio
             }
         },
         onInitialize:function () {
-            if (default_option){
-                this.setValue(default_option);
+            if (default_options.default_value){
+                this.setValue(default_options.default_value);
             }
             else{
                 this.setValue("Today");
             }
 
-            call_back();
+            call_back(this);
         }
     });
 };
-Models.transaction_methods = function () {
-    let transaction_methods = {
-        accural_paid_unpaid: 0,
-        cash_equivalent: 1,
-    };
-    return transaction_methods;
-};
 
+
+Models.transaction_methods = function () {
+
+    return [
+        {
+            label:"Accural",
+            value:"accural"
+        },
+        {
+            label:"Cash equivalent",
+            value:"cash_equivalent"
+        },
+        {
+            label:"Cash",
+            value:"cash"
+        },
+    ];
+};
 Models.transaction_method_adjustment = function($http,accounts_map_id){
     let transactions_methods = Models.transaction_methods();
     Models.custom_selectize(".transaction-method-selectize",{
@@ -14437,8 +14582,415 @@ Models.get_selectize_instance = function(element){
     return result;
 
 };
+Models.get_document_types_data = function ($http,$rootScope,call_back,business_type_id=null) {
+    Models.request_sender($http,"other","document_types",function (response) {
+        if (response.data !== undefined){
+            call_back(response.data);
+        }
+        else{
+            call_back([]);
+        }
+    },[],{
+        data:{
+            business_type_id
+        }
+    });
+};
+Models.get_document_types = function ($http,$rootScope,call_back,business_type_id=null,from_live=false) {
+    if (from_live){
+        Models.get_document_types_data($http,$rootScope,function (response) {
+            call_back(response);
+        },business_type_id);
+    }
+    else{
+        if ($rootScope.document_types !== undefined){
+            call_back($rootScope.document_types);
+        }
+        else{
+            Models.get_document_types_data($http,$rootScope,function (response) {
+                $rootScope.document_types = response.data;
+                call_back(response);
+            },business_type_id)
+
+        }
+    }
+
+};
+Models.accounts_selectize = function(options){
+    let default_options = {
+        element:".account-head-selectize",
+        data:[],
+        secondary_accounts:[],
+        multiple:false,
+        dropDownAnimation:true,
+        onChange:function () {
+
+        },
+        addOptions:function (options,secondary_accounts,instance,accounts_selection_type) {
+            let that = instance;
+
+            let groups = [];
+            let option_list = options;
+            if (accounts_selection_type === 'secondary_account'){
+                option_list = secondary_accounts;
+            }
+
+            for (let item_info of option_list){
+                let group_name =  "";
+                if (accounts_selection_type === 'accounts_head'){
+                    group_name += item_info.grand_parent_name+" -> ";
+                    group_name +=  item_info.parent_name;
+                }
+                else{
+                    group_name = item_info.parent_name;
+                }
+
+                let new_option = {
+                    label:item_info.name,
+                    name:item_info.name,
+                    value:item_info.id,
+                    grand_parent_name:group_name,
+
+                };
+                that.addOption(new_option);
+                groups.push(group_name);
+
+            }
 
 
+
+            groups = Models.unique_array(groups);
+            for (let group_name of groups){
+                that.addOptionGroup(group_name,{
+                    value:group_name,
+                    label:group_name,
+                });
+            }
+        }
+    };
+    Object.assign(default_options,options);
+    let plugins = {};
+    if (default_options.multiple){
+        plugins = {
+            'remove_button': {
+                label: ''
+            }
+        };
+    }
+
+    Models.custom_selectize(default_options.element,{
+        optgroupField:"grand_parent_name",
+        searchField:["label","grand_parent_name"],
+        dropDownAnimation:default_options.dropDownAnimation,
+        options:[
+
+        ],
+        plugins,
+        onInitialize:function () {
+            this.custom_options = default_options;
+            let that = this;
+            let default_account_id = $(that.$input).attr("data-default-value");
+            let accounts_selection_type = $(that.$input).attr('data-selection-type');
+
+            default_options.addOptions(default_options.data,default_options.secondary_accounts,that,accounts_selection_type);
+
+            if (default_account_id !== undefined){
+                for(let account_id of default_account_id.split(",")){
+                    that.addItem(account_id);
+                }
+            }
+        },
+        onChange:function(value){
+            Models.selectize_height_reinitialized(this);
+            default_options.onChange(value,this);
+        },
+        render: {
+            option: function(data, escape) {
+                let template = '<div class="option">';
+                template += escape(data.name);
+                template += '</div>';
+                return template;
+
+            },
+            item: function(data, escape) {
+                let template = '<div class="item">';
+                template += "<span class='uk-display-block uk-text-small uk-text-muted'>"+escape(data.grand_parent_name)+"</span>";
+
+                template += escape(data.name);
+
+                template += '</div>';
+                return template;
+            }
+        },
+    });
+};
+Models.branch_finder = function ($http,$rootScope,options = {}) {
+    let default_options = {
+        key_name:"branch_"+this.type,
+        element:".branch-finder",
+        type:"",
+        create:false,
+        set_first:false,
+        multiple:false,
+        initial_load:true,
+        address_view:true,
+        onChange:function () {
+
+        },
+        onInitialize:function () {
+
+        },
+        setDefaultValue:function (instance) {
+            let default_value_string = $(instance.$input).attr("data-default-value") || '';
+            let default_values = default_value_string.split(',').filter(function (item) {
+                return item.length;
+            });
+
+            if (default_values.length > 1){
+                for(let df_value of default_values){
+                    instance.addItem(df_value);
+                }
+            }
+            else{
+                instance.setValue(default_value_string);
+            }
+        },
+        add_options:function (instance,options) {
+            let groups = [];
+            for (let item of options){
+                item.label = item.name;
+                item.value = item.branch_id;
+                instance.addOption(item);
+                groups.push(item.type);
+            }
+            groups = Models.unique_array(groups);
+            for (let group_name of groups){
+                instance.addOptionGroup(group_name,{
+                    value:group_name,
+                    label:Models.readable_text(group_name),
+                });
+            }
+        }
+    };
+    Object.assign(default_options,options);
+    if ($rootScope[default_options.key_name] === undefined){
+        $rootScope[default_options.key_name] = {
+            items:[],
+            skip:[]
+        };
+    }
+    function search(that,keyword,call_back=function () {},default_branch_id=null){
+        let skip = 0;
+        let key_data = $rootScope[default_options.key_name];
+        let skip_data = key_data.skip;
+        let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+        if (keyword_index !== -1){
+            skip = skip_data[keyword_index].amount;
+        }
+
+        let other = {
+            data:{}
+        };
+        if (default_branch_id){
+            other.data.branch_ids = default_branch_id;
+        }
+
+        Models.request_sender($http,"get","estimate_branches",function (response) {
+            if (response.data !== undefined){
+                let key_data = $rootScope[default_options.key_name];
+
+                if (response.limit_action){
+                    let skip_data = key_data.skip;
+                    let keyword_index = Models.index_number(key_data.skip,"keyword",keyword);
+                    if (keyword_index !== -1){
+                        skip_data[keyword_index].amount += response.data.length;
+                    }
+                    else{
+                        skip_data.push({keyword:keyword,amount:response.data.length});
+                    }
+                }
+
+                key_data.items = key_data.items.concat(response.data);
+
+                default_options.add_options(that,response.data);
+
+                if (response.limit_action && keyword.length){
+                    that.refreshOptions();
+                }
+
+                call_back();
+
+            }
+        },["'"+keyword+"'",skip,"'"+default_options.type+"'"],other);
+    }
+
+    let create = false;
+    let plugins = {};
+    if (default_options.multiple){
+        plugins = {
+            'remove_button': {
+                label: ''
+            }
+        };
+    }
+
+
+    Models.custom_selectize(default_options.element,{
+        create: create,
+        plugins,
+        searchField:["label",'name','type'],
+        optgroupField:"type",
+        onChange:function(value){
+            default_options.onChange(value,this);
+            Models.selectize_height_reinitialized(this);
+        },
+        onInitialize:function () {
+            let that = this;
+            if (default_options.initial_load){
+                let default_value = $(that.$input).attr("data-default-value");
+                let items  = $rootScope[default_options.key_name].items;
+                if (!items.length){
+
+                    if (default_value !== undefined){
+                        search(that,"",function () {
+                            default_options.setDefaultValue(that);
+
+                            default_options.onInitialize(that);
+                        },default_value);
+                    }
+                    else{
+                        search(that,"",function (items) {
+                            if (default_options.set_first){
+                                that.setValue(items[0].branch_id);
+                            }
+                            default_options.onInitialize(that);
+                        });
+                    }
+
+
+                }
+                else{
+                    let branch_ids = [];
+                    let default_values = (default_value || '').split(',').filter(function (item) {
+                        return item.length;
+                    });
+
+                    let groups = [];
+
+                    for (let item of items){
+                        item.label = item.name;
+                        item.value = item.branch_id;
+                        that.addOption(item);
+                        branch_ids.push(item.branch_id);
+                        groups.push(item.type);
+                    }
+
+                    groups = Models.unique_array(groups);
+                    for (let group_name of groups){
+                        that.addOptionGroup(group_name,{
+                            value:group_name,
+                            label:Models.readable_text(group_name),
+                        });
+                    }
+
+
+                    let default_item_available = branch_ids.filter(function (value) {
+                        let status = false;
+                        if (default_values.indexOf(value) !== -1){
+                            status = true;
+                        }
+                        return status;
+                    });
+
+                    if (default_item_available.length === default_values.length){
+                        default_options.setDefaultValue(that);
+                    }
+                    else{
+                        search(that,"",function () {
+                            default_options.setDefaultValue(that);
+                            default_options.onInitialize(that);
+                        },default_value);
+                    }
+
+
+                    if (default_options.set_first){
+                        that.setValue(items[0].branch_id);
+                    }
+                    default_options.onInitialize(that);
+                }
+            }
+            else{
+                default_options.onInitialize(that);
+            }
+            Models.selectize_height_reinitialized(this);
+
+
+            $(that.$wrapper).on("keyup","input",function (e) {
+                let keyCode = e.keyCode || e.which;
+                if ($(this).val() !== ''){
+                    if (e.ctrlKey && keyCode === 32) {
+                        e.preventDefault();
+                        search(that,$(this).val());
+                        // Ctrl+Space pressed
+                        return false;
+                    }
+                }
+
+            });
+
+        },
+        onType:function (value) {
+            let that = this;
+            if (!that.currentResults.total){
+                search(that,value);
+            }
+
+        },
+        render: {
+            option: function(data, escape) {
+                let template = '<div class="option">';
+                template += escape(data.name);
+                if (default_options.address_view){
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.address) ;
+                }
+
+
+                template += '</span>';
+                template += '</div>';
+                return template;
+
+            },
+            item: function(data, escape) {
+                let template = '<div class="item">';
+                template += escape(data.name);
+                if (default_options.address_view){
+                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.address) ;
+                }
+
+
+                template += '</span>';
+                template += '</div>';
+                return template;
+            }
+        },
+    });
+};
+
+Models.is_manufacture_switch_on = function($rootScope){
+    return false;
+};
+Models.handlebars_resource = function(call_back){
+    Models.multiple_script_loader([
+        "static/app/bower_components/handlebars/handlebars.min.js",
+        "static/app/assets/js/custom/handlebars_helpers.min.js",
+    ],function () {
+        call_back();
+    });
+};
+Models.item_resource = function(call_back){
+    call_back();
+
+};
 /******* if you are avoid offline feature comment out bellow two line*************/
 Models.offline_switch = 0;
 Models.connection = 1;

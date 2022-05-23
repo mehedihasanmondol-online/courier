@@ -1,11 +1,10 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
     use MatthiasMullie\Minify;
     use Rah\Danpu\Dump;
     use Rah\Danpu\Export;
     use Ifsnop\Mysqldump as IMysqldump;
 
-class other{
+    class other extends accounts_other {
         public $common;
         public $validator;
         public $retriever;
@@ -85,30 +84,30 @@ class other{
             );
 
             $css_source_list = array(
-                project_root."static/app/bower_components/uikit/css/uikit.almost-flat.min.css",
-                project_root."static/app/assets/skins/dropify/css/dropify.css",
-                project_root."static/app/assets/css/main.css",
-                project_root."static/app/assets/css/themes/themes_combined.min.css",
-                project_root."static/app/assets/css/login_page.min.css",
-                project_root."static/app/assets/css/print.css",
-                project_root."static/app/assets/css/style.css"
+                PROJECT_ROOT."static/app/bower_components/uikit/css/uikit.almost-flat.min.css",
+                PROJECT_ROOT."static/app/assets/skins/dropify/css/dropify.css",
+                PROJECT_ROOT."static/app/assets/css/main.css",
+                PROJECT_ROOT."static/app/assets/css/themes/themes_combined.min.css",
+                PROJECT_ROOT."static/app/assets/css/login_page.min.css",
+                PROJECT_ROOT."static/app/assets/css/print.css",
+                PROJECT_ROOT."static/app/assets/css/style.css"
             );
             $js_source_list = array(
-                project_root."static/app/assets/js/angular.min.js",
-                project_root."static/app/assets/js/angular-route.min.js",
-                project_root."static/app/assets/js/angular-sanitize.min.js",
-                project_root."static/app/assets/js/common.min.js",
-                project_root."static/app/assets/js/uikit_custom.js",
-                project_root."static/app/assets/js/altair_admin_common.js",
-                project_root."static/app/assets/js/custom/uikit_fileinput.min.js",
-                project_root."static/app/bower_components/dropify/dist/js/dropify.min.js",
-                project_root."static/app/bower_components/jquery-ui/jquery-ui.min.js",
+                PROJECT_ROOT."static/app/assets/js/angular.min.js",
+                PROJECT_ROOT."static/app/assets/js/angular-route.min.js",
+                PROJECT_ROOT."static/app/assets/js/angular-sanitize.min.js",
+                PROJECT_ROOT."static/app/assets/js/common.min.js",
+                PROJECT_ROOT."static/app/assets/js/uikit_custom.js",
+                PROJECT_ROOT."static/app/assets/js/altair_admin_common.js",
+                PROJECT_ROOT."static/app/assets/js/custom/uikit_fileinput.min.js",
+                PROJECT_ROOT."static/app/bower_components/dropify/dist/js/dropify.min.js",
+                PROJECT_ROOT."static/app/bower_components/jquery-ui/jquery-ui.min.js",
 
-                project_root."static/app/bower_components/handlebars/handlebars.min.js",
-                project_root."static/app/assets/js/custom/handlebars_helpers.min.js",
-                project_root."static/app/assets/js/functions.js",
-                project_root."static/app/assets/js/custom.js",
-                project_root."static/app/assets/js/app.js",
+                PROJECT_ROOT."static/app/bower_components/handlebars/handlebars.min.js",
+                PROJECT_ROOT."static/app/assets/js/custom/handlebars_helpers.min.js",
+                PROJECT_ROOT."static/app/assets/js/functions.js",
+                PROJECT_ROOT."static/app/assets/js/custom.js",
+                PROJECT_ROOT."static/app/assets/js/app.js",
             );
             // Css compress
             // Start with first css element
@@ -118,7 +117,7 @@ class other{
             foreach ($css_source_list as $item){
                 $css_minifier->add($item);
             }
-            $css_save_path = project_root."static/app/assets/css/compress.min.css";
+            $css_save_path = PROJECT_ROOT."static/app/assets/css/compress.min.css";
             $status = $css_minifier->minify($css_save_path);
             if ($status){
                 $return_object['messages'][] = "Css compress done";
@@ -135,7 +134,7 @@ class other{
             foreach ($js_source_list as $item){
                 $js_minifier->add($item);
             }
-            $js_save_path = project_root."static/app/assets/js/compress.min.js";
+            $js_save_path = PROJECT_ROOT."static/app/assets/js/compress.min.js";
             $status = $js_minifier->minify($js_save_path);
             if ($status){
                 $return_object['messages'][] = "Js compress done";
@@ -498,7 +497,7 @@ class other{
                         $db_user_name = $requirement['old_db']['db_user_name'];
                         $db_password = $requirement['old_db']['db_password'];
                         $dump = new IMysqldump\Mysqldump("$db_engine:host=$db_host;dbname=$db_name", $db_user_name, $db_password);
-                        $backup_url = project_root.'initializer/customer-db/blank_heeshab_db.sql';
+                        $backup_url = PROJECT_ROOT.'initializer/customer-db/blank_heeshab_db.sql';
                         if (!$common->file_deleter($backup_url)){
                             $return_object['errors'][] = "Before file not deleted";
                         }
@@ -540,7 +539,7 @@ class other{
                     $db_user_name = $db_info['db_user_name'];
                     $db_password = $db_info['db_password'];
                     $dump = new IMysqldump\Mysqldump("$db_engine:host=$db_host;dbname=$db_name", $db_user_name, $db_password);
-                    $backup_url = project_root.'initializer/courier.sql';
+                    $backup_url = PROJECT_ROOT.'initializer/courier.sql';
                     if (!$common->file_deleter($backup_url)){
                         $return_object['errors'][] = "Before file not deleted";
                     }
@@ -708,7 +707,9 @@ class other{
                 "invoice_bill_return_items","invoice_bill_transports","manufactures","manufacture_items","payments","payment_requests",
                 "receipts","receipt_items","recognition_slips","recognition_slip_items","recognition_slip_item_adjustments",
                 "services","service_items","sms_recharges","support_images","transfer_bills","transfer_bill_items","transfer_bill_transports",
-                "user_sales_records","accounts","accounts_ending_balances","prescriptions","prescription_drugs","prescription_advices","prescription_complains",
+                "user_sales_records",
+                "accounts","accounts_ending_balances","accounts_last_updates","document_element_transactions",
+                "prescriptions","prescription_drugs","prescription_advices","prescription_complains",
                 "prescription_investigations","appointments","global_patients","invoice_status"
                 );
             foreach ($clear_tables as $table_name){
@@ -758,6 +759,7 @@ class other{
             }
             return $return_object;
         }
+
 
         function db_table_data($connection,$table_name){
             $sql = "";
@@ -3624,7 +3626,7 @@ class other{
             );
             $common = $this->common;
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -5147,4 +5149,27 @@ class other{
             return $return_object;
         }
 
+    }
+    class accounts_other{
+        function remove_default_map($map_id){
+            return (new AccountsDefaultMap())->remove_default_map($map_id)->conclusion();
+        }
+        function remove_map($map_id){
+            return (new AccountHeadMap())->remove_map($map_id)->conclusion();
+        }
+        function document_type_options(){
+            $debugger = new Debugger();
+            $debugger->status = 1;
+            $debugger->data = (new DocumentType())->get_type_options();
+            return $debugger->conclusion();
+        }
+        function document_types(){
+            $debugger = new Debugger();
+            $debugger->status = 1;
+            $debugger->data = (new DocumentType())->document_types;
+            return $debugger->conclusion();
+        }
+        function accounts_requirement_backup(){
+            return (new ExportAccountsRequirement())->export()->conclusion();
+        }
     }

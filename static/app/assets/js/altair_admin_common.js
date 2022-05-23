@@ -638,6 +638,63 @@
                 priority: 256
             };
         },
+        dynamic_fields_updated: function(parent,resize,fields_on_load,on_add=function () {}) {
+            function add_fields(wrapper,template,index,data={}) {
+
+                var source   = $("#"+template).html(),
+                    tmpl = Handlebars.compile(source),
+                    theCompiledHtml = tmpl(Object.assign({
+                        index: index ? index : 0,
+                        counter:  index ? '__' + index : '__' + 0
+                    },data));
+
+                wrapper.append(theCompiledHtml);
+                on_add(wrapper.find(".form_section:last-child"));
+
+            }
+            var $dynamic_fields = parent ? $(parent).find('[data-dynamic-fields]') : $('[data-dynamic-fields]');
+            $dynamic_fields.each(function () {
+                var $this = $(this).attr('dynamic-fields-counter',0),
+                    this_template = $this.data('dynamicFields'),
+                    json_data = $this.data('jsonString') || {};
+
+                if(!fields_on_load) {
+                    add_fields($this,this_template,0,json_data);
+                }
+                else{
+                    $dynamic_fields.find(".form_section").each(function () {
+                        on_add(this);
+                    })
+                }
+
+
+                $this
+                // add section
+                    .on('click','.btnSectionClone',function (e) {
+                        e.preventDefault();
+                        $this.find('.btnSectionClone').replaceWith('<a href="#" class="btnSectionRemove"><i class="material-icons md-24">&#xE872;</i></a>');
+
+                        var index = parseInt($this.attr('dynamic-fields-counter')) + 1;
+                        $this.attr('dynamic-fields-counter',index);
+
+                        add_fields($this,this_template,index,json_data);
+
+                        if(resize) {
+                            $window.resize();
+                        }
+                    })
+                    // remove section
+                    .on('click', '.btnSectionRemove', function(e) {
+                        e.preventDefault();
+                        var $this = $(this);
+                        $this.closest('.form_section').next('.form_hr').remove().end().remove();
+                        if(resize) {
+                            $window.resize();
+                        }
+                    });
+
+            });
+        },
         dynamic_fields: function(parent,resize,fields_on_load,onAdd=function () {},onRemove=function () {},remove_dependency=false) {
             function add_fields(wrapper,template,index) {
 

@@ -128,6 +128,11 @@
                                             <label for="commission">Commission (%)</label>
                                             <input class="md-input" type="text" id="commission" name="commission" value="60">
                                         </div>
+
+                                        <div class="uk-width-medium-1-2 return-commission-field" ng-if="controller_type == 'worker'" >
+                                            <label for="return_commission">Return return commission (%)</label>
+                                            <input class="md-input" type="text" id="return_commission" name="return_commission" value="((user.return_commission))">
+                                        </div>
                                         
                                         <div class="uk-width-medium-1-2">
                                             <div class="uk-form-row login-schedule">

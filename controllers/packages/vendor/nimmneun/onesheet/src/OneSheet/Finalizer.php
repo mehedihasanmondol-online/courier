@@ -55,7 +55,7 @@ class Finalizer
      */
     public function finalize($output)
     {
-        $zipFileUrl = project_root."initializer/tmp" . '/' . uniqid();
+        $zipFileUrl = sys_get_temp_dir() . '/' . uniqid();
 
         $this->fillZipWithFileContents($zipFileUrl);
         if (!$this->zip->close()) {

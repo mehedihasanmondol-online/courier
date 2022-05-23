@@ -41,19 +41,14 @@ app.register.controller("invoice_status_change",['$scope','$http','$rootScope','
                     if (data.document_row_id){
                         $scope.document_row_id = data.document_row_id;
                         $scope.message = "Invoice available";
-                        let filter_status = Models.filter_in_array(invoice_status_list,{label:data.invoice_status});
+                        let filter_status = Models.filter_in_array(invoice_status_list,{label:data.next_status});
                         if (filter_status){
-                            $scope.button_name = filter_status.name;
-                            $scope.status = data.invoice_status;
+                            $scope.button_name = "Confirm "+Models.readable_text(filter_status.name);
+                            $scope.status = data.next_status;
+
+
                             $("[name='name']").focus();
                         }
-                        else if (data.delivered){
-                            $scope.button_name = "Search";
-                            $scope.message = "All status assigned";
-                            $scope.document_row_id = 0;
-                            $scope.status = "";
-                        }
-
                         else{
                             let filter_status = Models.filter_in_array(invoice_status_list,{label:data.last_status});
                             if (filter_status){

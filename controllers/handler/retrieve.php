@@ -1,6 +1,5 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
-    class retrieve{
+    class retrieve extends  accounts_retrieve {
         public $connection_status;
         public $common;
         public $initial_data;
@@ -12,6 +11,13 @@
             $this->initial_data = $initial;
             $this->connection_status = $common->connection_status;
         }
+        public function get_all_business_types(){
+            $debugger = new Debugger();
+            $debugger->data = (new BusinessType())->get_all_business_types();
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
 
         function basic_info(){
             $return_object = array(
@@ -38,18 +44,8 @@
             $all_info['site_protocol'] = $this->common->site_protocol();
             $all_info['sub_domain'] = $sub_domain;
             $all_info['company_balance'] = -1;
-            $accounts_map_info = $this->accounts_map_info($software_info['accounts_map']);
-
-            if ($accounts_map_info){
-                $all_info['accounts_map'] = $accounts_map_info['id'];
-                $all_info['accounts_category'] = $accounts_map_info['accounts_category'];
-
-                $_SESSION['accounts_map'] = $accounts_map_info['id'];
-                $_SESSION['accounts_category'] = $accounts_map_info['accounts_category'];
-            }
 
             $all_info['company_balance'] = -1;
-            $all_info['sales_taxes_category_id'] = $this->sales_taxes_category_id();
             if (!$is_main_domain){
                 $sub_domain_info = $this->sub_domain_info($sub_domain);
                 if ($sub_domain_info){
@@ -266,113 +262,91 @@
 
                 /// get territory if the user type is worker
                 if ($user_id_type_name == "worker"){
-                    $sql = "left join tags on tags.id = worker_territories.territory_id  
-                    where worker_territories.worker_id=:worker_id";
-                    $sql_data = array(
-                        ":worker_id" => $user_id
-                    );
-                    $columns = '*,worker_territories.id';
-                    $territories = $this->common->retriever("worker_territories",$columns,$sql,$sql_data,true);
-                    $territory_ids = array();
-                    $territory_names = array();
-                    foreach ($territories as $territory){
-                        $territory_ids[] = $territory['territory_id'];
-                        $territory_names[] = $territory['tag'];
-                    }
-                    $user_info['territory_ids'] = $territory_ids;
-                    $user_info['territory_names'] = join(", ",$territory_names);
-                    $user_info['territories'] = $territories;
+//                    $sql = "left join tags on tags.id = worker_territories.territory_id
+//                    where worker_territories.worker_id=:worker_id";
+//                    $sql_data = array(
+//                        ":worker_id" => $user_id
+//                    );
+//                    $columns = '*,worker_territories.id';
+//                    $territories = $this->common->retriever("worker_territories",$columns,$sql,$sql_data,true);
+//                    $territory_ids = array();
+//                    $territory_names = array();
+//                    foreach ($territories as $territory){
+//                        $territory_ids[] = $territory['territory_id'];
+//                        $territory_names[] = $territory['tag'];
+//                    }
+//                    $user_info['territory_ids'] = $territory_ids;
+//                    $user_info['territory_names'] = join(", ",$territory_names);
+//                    $user_info['territories'] = $territories;
                 }
                 elseif($user_id_type_name == "customer_controller" || $user_id_type_name == "vendor_controller"){
-                    $customer_info = $this->common->retriever("customer_vendors","member_id,user_id,commission","where controller_id = :user_id",array(
-                        ":user_id" => $user_id
+                    $customer_info = $this->common->retriever("customer_vendors","customer_vendors.member_id,customer_vendors.user_id,customer_vendors.commission, balance_update.accural_balance as balance",
+                        "
+                        left join accounts_last_updates as balance_update on balance_update.user_id = customer_vendors.user_id and 
+                        balance_update.account_id = :receivable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+                        balance_update.additional_service_id = '' and balance_update.connector_id = ''   
+                        
+                        where controller_id = :user_id",array(
+                        ":user_id" => $user_id,
+                        ":receivable_account_id" => (new AccountsMask($this->common->connection))->get_receivable_account()
                     ));
+
+
 
                     if ($customer_info){
                         $user_info['customer_member_id'] = $customer_info['member_id'];
                         $user_info['customer_id'] = $customer_info['user_id'];
                         $user_info['commission'] = $customer_info['commission'];
+                        $number_instance = new NumberAction();
+                        $user_info['balance'] = $number_instance->negative_number($number_instance->amount($customer_info['balance']));
                     }
                 }
-                elseif($user_id_type_name == "seller"){
-                    if ($permission_branches){
-                        $first_branch_id = $permission_branches[0]['value'];
-
-                        $user_info['store_id'] = $first_branch_id;
-                        $branch_info = $this->branch_info($first_branch_id);
-                        if ($branch_info){
-                            $user_info['store_member_id'] = $branch_info['member_id'];
-                        }
-                    }
-                    $sql = " left join tags on tags.id = specialities.speciality 
-                    where specialities.user_id = :user_id and specialities.active != :delete";
-                    $specialities = $this->common->retriever("specialities","specialities.*,tags.tag as speciality_name",$sql,array(
+                elseif($user_id_type_name == "worker"){
+                    $balance_info = $this->common->retriever("accounts_last_updates as balance_update on balance_update",
+                        "balance_update.accural_balance as balance",
+                        "
+                         balance_update.account_id = :payable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+                         balance_update.additional_service_id = '' and balance_update.connector_id = ''   
+                        
+                        where user_id = :user_id",array(
                         ":user_id" => $user_id,
-                        ":delete" => 2
-                    ),true);
-                    $user_info['specialities'] = $specialities;
-                    $speciality_data = array();
-                    foreach($specialities as $item){
-                        $speciality_data[] = $item['speciality_name'];
+                        ":payable_account_id" => (new AccountsMask($this->common->connection))->get_payable_account()
+                    ));
+
+
+                    if ($balance_info){
+                        $number_instance = new NumberAction();
+                        $user_info['balance'] = $number_instance->amount($balance_info['balance']);
                     }
-                    $user_info['speciality'] = join(", ",$speciality_data);
-                    $branch_ids = array();
-                    foreach ($user_info['permission_branches'] as $branch){
-                        $branch_ids[] = $branch['value'];
-                    }
-                    $join_branch_ids = $this->common->sql_in_maker($branch_ids);
-                    $branches = $this->common->retriever("branches","branch_id,name,address,contact_number,banner,logo","where branch_id in($join_branch_ids) and active = :active",array(
-                        ":active" => 1
-                    ),true);
-                    $service_times = $this->common->retriever("branch_service_times","*","where branch_id in($join_branch_ids) and user_id = :user_id and active != :delete order by start_time asc",array(
-                        ":delete" => 2,
-                        ":user_id" => $user_id
-                    ),true);
-                    foreach ($service_times as $index => $time_info){
-                        $service_times[$index]['start_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
-                        $service_times[$index]['end_time_12_format'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
-
-                        //// check appointment availability
-                        $_REQUEST['user_id'] = $time_info['user_id'];
-                        $_REQUEST['branch_id'] = $time_info['branch_id'];
-                        $_REQUEST['time_range'] = $time_info['start_time']."to".$time_info['end_time'];
-                        $get_times = $this->get_appointment_frequencies();
-                        $available = 0;
-                        if (isset($get_times['find_data'])){
-                            if ($get_times['find_data']){
-                                $available = 1;
-                            }
-
-                        }
-                        if (isset($get_times['booking_time'])){
-                            $service_times[$index]['booking_time'] = $get_times['booking_time'];
-                        }
-
-                        $service_times[$index]['available'] = $available;
-                    }
-                    $_REQUEST = [];
-
-                    foreach ($branches as $index => $branch){
-                        $branches[$index]['service_times'] = $this->common->filter_in_array($service_times,array(
-                            "branch_id" => $branch['branch_id']
-                        ));
-                    }
-
-                    $user_info['branches'] = $branches;
-
                 }
+
+
 
 
                 return $user_info;
             }
             return array();
         }
+
         function simple_controller_info($user_id,$columns="*"){
-            $sql = "where user_id = :user_id";
+            $sql = "
+             left join accounts_last_updates as balance_update on balance_update.user_id = controllers.user_id and 
+             balance_update.account_id = :payable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+             balance_update.additional_service_id = '' and balance_update.connector_id = ''   
+             
+            where controllers.user_id = :user_id";
             $sql_data = array(
-                ":user_id" => $user_id
+                ":user_id" => $user_id,
+                ":payable_account_id" => (new AccountsMask($this->common->connection))->get_payable_account(),
             );
+            if ($columns == "*"){
+                $columns = "controllers.*";
+            }
+            $columns .= ",balance_update.accural_balance as balance";
             $user = $this->common->retriever("controllers",$columns,$sql,$sql_data);
+            if ($user){
+                $user['balance'] = (new NumberAction())->amount($user['balance']);
+            }
             return $user;
         }
 
@@ -380,7 +354,7 @@
             $sql = "inner join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
             left join documents on documents.id = invoice_bills.document_row_id 
             where documents.member_id = :keyword and invoice_bills.active = :active and documents.active != :delete 
-            order by invoice_status.id desc 
+             order by invoice_status.id desc 
             ";
             $sql_data = array(
                 ":keyword" => $keyword,
@@ -388,71 +362,14 @@
                 ":active" => 1,
             );
             $columns = "invoice_status.status,invoice_status.document_row_id,invoice_bills.sender_id,invoice_bills.creator_id";
-            $invoice_status = $this->common->retriever("invoice_status",$columns,$sql,$sql_data,true);
-            $document_row_id = 0;
-            $status = "";
-            if ($invoice_status){
-                $document_row_id = $invoice_status[0]['document_row_id'];
-                $status_checker_list = array(
-                    "delivered" => array(
-                        array("received","payment","shipped","confirm","return"),
-                        array("received","payment","shipped","return"),
-                        array("received","payment","shipped","confirm"),
-                    ),
-//                    "return" => array(
-//                        array("received","payment","shipped"),
-//                        array("received","shipped"),
-//                    ),
-                    "picked" => array(
-                        array("received","payment"),
-                        array("received"),
-                    ),
+            $invoice_status = $this->common->retriever("invoice_status",$columns,$sql,$sql_data);
+            $document_row_id = $invoice_status['document_row_id'] ?? 0;
+            $status = $invoice_status['status'] ?? "";
+            $status_info = $this->initial_data->invoice_status($status);
 
-
-                );
-                foreach ($status_checker_list as $status_key => $list){
-                    foreach ($list as $list_keys){
-                        $total_list_keys = count($list_keys);
-                        $count_available = 0;
-                        foreach ($list_keys as $key){
-                            $filter = $this->common->filter_in_array($invoice_status,array("status" => $key),false);
-                            if ($filter){
-                                $creator_id_type = $this->common->id_type_name($filter['creator_id']);
-                                if ($creator_id_type != "vendor_controller" and $status_key == "picked"){
-
-                                }
-                                else{
-                                    $count_available += 1;
-                                }
-
-                            }
-                        }
-                        if ($total_list_keys == $count_available){
-                            $status = $status_key;
-                            break;
-                        }
-                    }
-                    if ($status){
-                        break;
-                    }
-                }
-            }
-
-            $last_status = "";
-            $delivered = 0;
-            if ($invoice_status){
-                $last_status = $invoice_status[0]['status'];
-            }
-            $filter = $this->common->filter_in_array($invoice_status,array(
-                "status" => "delivered"
-            ),false);
-            if ($filter){
-                $delivered = 1;
-            }
             return array(
-                "invoice_status" => $status,
-                "last_status" => $last_status,
-                "delivered" => $delivered,
+                "next_status" => $status_info['next'] ?? '',
+                "last_status" => $status,
                 "document_row_id" => $document_row_id
             );
         }
@@ -694,24 +611,10 @@
             }
             return $customer;
         }
-        function bank_cash_info($bank_id){
 
-            $sql = " 
-             where bank_cashes.bank_id = :bank_id";
-            $data = array(
-                ":bank_id" => $bank_id,
-            );
-            $columns = "bank_cashes.*";
-            $bank_info = $this->common->retriever("bank_cashes",$columns,$sql,$data);
-            if ($bank_info){
-                $type = $bank_info['type'];
-                $bank_cash_type = $this->initial_data->bank_cash_types($type);
-                if ($bank_info){
-                    $bank_info['type_name'] = $bank_cash_type['name'];
-                }
-                return $bank_info;
-            }
-            return array();
+        function bank_cash_info($bank_id){
+            return (new AccountHead($this->common->connection))->bank_type_head($bank_id);
+
         }
         function initiate(){
             $return_object = array(
@@ -1180,6 +1083,13 @@
                     $sql_data[":delete_active"] = 2;
                     // if data table on
                     if (isset($get_query_data['data_table'])){
+
+                        if ($table_name == "bank_cashes"){
+                            $request_instance = new AccountHead();
+                            return $request_instance->data_table_format_bank_cash_list()->data;
+                        }
+
+
                         $skip = $_REQUEST['start'];
                         $limit = $_REQUEST['length'];
                         $search_key = $_REQUEST['search']['value'];
@@ -2292,49 +2202,6 @@
             return $return_object;
         }
 
-        function map_sources($source_type,$exclude_map=false,$accounts_category=null,$include_advance_type=true){
-
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            if (!$source_type){
-                $return_object['errors'][] = "Source type undefined";
-                return $return_object;
-            }
-            try{
-                $exclude_join = "";
-                $exclude_null = "";
-                if ($exclude_map){
-                    $exclude_join = "left join mapping on mapping.document_source=map_sources.id";
-                    $exclude_null = " and mapping.id is null";
-                }
-                $sql = "$exclude_join where map_sources.active=:active and map_sources.source_type=:source_type $exclude_null";
-                $sql_data = array(
-                    ":active" => 1,
-                    ":source_type" => $source_type,
-                );
-                if ($accounts_category){
-                    $sql .= " and map_sources.category_id = :category_id ";
-                    $sql_data[':category_id'] = $accounts_category;
-                }
-//                if ($source_type == "document"){
-                if (!$include_advance_type){
-                    $sql .= " and (map_sources.advance_type=:empty or map_sources.advance_type is null) ";
-                    $sql_data[':empty'] = "";
-                }
-
-                $columns = "map_sources.id,map_sources.name,map_sources.comment,map_sources.transaction_type,map_sources.source_type,
-                map_sources.parent_id,map_sources.source_icon,map_sources.advance_type,map_sources.additional_name";
-                $data = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-                $return_object['status'] = 1;
-                $return_object['find_data'] = $data;
-            }catch (Exception $exception){
-                $return_object['errors'][] = "Map source data error for ".$exception->getMessage();
-            }
-            return $return_object;
-        }
 
         function item_info($item_id,$barcode=false,$enroll_info=false,$branch_id=null,$promotion_info=false,$rating_info=false){
             $sql = "left join categories on items.category=categories.id 
@@ -2677,22 +2544,6 @@
             return array();
 
         }
-
-        function accounts_map_info($id){
-            $sql = "
-             where id = :id";
-            $sql_data = array(
-                ":id" => $id,
-            );
-
-            $columns = "*";
-            $result = $this->common->retriever("accounts_maps",$columns,$sql,$sql_data);
-            if ($result){
-                return $result;
-            }
-            return array();
-        }
-
         function category_info($id){
             $sql = "
              where id = :id";
@@ -2708,25 +2559,6 @@
             return array();
         }
 
-
-        function session_accounts_map_info(){
-            return $this->common->session_accounts_map_info();
-        }
-
-        function accounts_category_info($id){
-            $sql = "
-             where id = :id";
-            $sql_data = array(
-                ":id" => $id,
-            );
-
-            $columns = "*";
-            $result = $this->common->retriever("accounts_categories",$columns,$sql,$sql_data);
-            if ($result){
-                return $result;
-            }
-            return array();
-        }
         function dynamic_page_info($id,$label = false,$with_delete = false){
             $sql = " where id > :start";
             $sql_data = array(
@@ -2770,28 +2602,6 @@
             return array();
         }
 
-        function self_payment_bank_cash(){
-            $account_map_info = $this->session_accounts_map_info();
-            $accounts_category = $account_map_info['accounts_category'];
-
-            $sql = "inner join map_sources on map_sources.dependency = bank_cashes.bank_id and map_sources.active = :account_active 
-             where bank_cashes.type = :bank_cash_type and bank_cashes.active  = :active and map_sources.category_id = :category";
-            $sql_data = array(
-                ":bank_cash_type" => "self",
-                ":active" => 1,
-                ":account_active" => 1,
-                ":category" => $accounts_category,
-            );
-            $columns = "bank_cashes.*,map_sources.id as account_id";
-            $result = $this->common->retriever("bank_cashes",$columns,$sql,$sql_data);
-            if ($result){
-                return $result;
-            }
-            return array();
-        }
-
-
-
 
         function software_info($model=false,$customer_id=false,$need=array(),$just_sql_data=false,$without_error=false,$connection_object=null){
             $return_object = array(
@@ -2831,6 +2641,7 @@
                 ),
 
                 "https" => 0,
+                "business_type_id" => 0,
                 "host_manager" => "vesta",
                 "sub_domain_company_id" => "",
                 "sub_domain_company_address" => "",
@@ -3062,7 +2873,7 @@
                     "title","currency","time_zone","time_format","logo","login_banner","favicon","email","company_name",
                     "construction_mode","https","is_main_domain","company_db_prefix","sub_domain_company_id",
                     "multiple_branch","invoice_bill_options","required_documents","document_authorization",
-                    "pos","sub_domain_company_address","offline","accounts_map","host_manager"
+                    "pos","sub_domain_company_address","offline","accounts_map","host_manager","business_type_id"
                 ),
                 "referral_bonus" => array(
                     "referral_bonus"
@@ -3371,52 +3182,6 @@
             }
             return $return_object;
         }
-        function before_map($document_source_id,$accounts_map){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            if (!$document_source_id){
-                $return_object['errors'][] = "Document source id undefined";
-            }
-            else{
-                try{
-                    $child_sql = " as child inner join mapping as map on map.document_source = child.id 
-                    where child.parent_id=:parent_id and map.accounts_map = :child_accounts_map and 
-                    child.active=:child_active and child.transaction_type in(:debit_transaction,:credit_transaction) and 
-                    child.source_type=:source_type";
-                    $childes = "(select child.id from map_sources $child_sql )";
-                    $sql = "left join map_sources on map_sources.id=mapping.account_source 
-                    where mapping.document_source in $childes and mapping.accounts_map = :accounts_map order by mapping.account_source asc ";
-                    $columns = "mapping.account_source,mapping.document_source,mapping.transaction_method";
-                    $sql_data = array(
-                        ":parent_id" => $document_source_id,
-                        ":debit_transaction" => "debit",
-                        ":credit_transaction" => "credit",
-                        ":source_type" => "document",
-                        ":child_active" => 1,
-                        ":accounts_map" => $accounts_map,
-                        ":child_accounts_map" => $accounts_map,
-                    );
-                    $find_data = $this->common->retriever("mapping",$columns,$sql,$sql_data,true);
-                    $return_object['find_data'] = $find_data;
-
-                    unset($sql_data[':accounts_map']);
-//
-                    //get childes info
-                    $columns = "child.id,child.name,child.comment,child.transaction_type,child.source_type,child.parent_id,child.source_icon,child.advance_type";
-//                    $columns = "*";
-                    $find_child = $this->common->retriever("map_sources",$columns,$child_sql,$sql_data,true);
-                    $return_object['find_child'] = $find_child;
-
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-            return $return_object;
-        }
         function items(){
             $return_object = array(
                 "status" => 0,
@@ -3651,12 +3416,15 @@
                 if (strlen($index_of_memo)){
                     $memo = 1;
                 }
+
                 if ($type_option == "courier"){
+
                     $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id ";
                     $sql .= " left join customer_vendors on  customer_vendors.user_id = invoice_bills.receiver_id ";
                     $sql .= " left join customer_vendors as vendor on  vendor.user_id = invoice_bills.sender_id ";
-                    $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  
-                    ";
+                    $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  ";
+                    $sql .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped'  ";
+
 
                     if ($keyword){
 //                        $sql .= " left join delivery_challans on delivery_challans.document_row_id_of = invoice_bills.document_row_id ";
@@ -3809,9 +3577,23 @@
                     $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                 }
                 elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                    $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
-                    $sql_data[':coordinator']= $common->logged_user_id();
-                    $sql_data[':delivery_status']= "delivered";
+                    $department_name = $this->get_profile_department($common->logged_user_id());
+                    if ($department_name == 'Delivery'){
+                        $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
+                                (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
+                        $sql_data[':coordinator']= $common->logged_user_id();
+                        $sql_data[':delivery_status']= "delivered";
+                        $sql_data[':pickup_status']= "picked_up";
+                        $sql_data[':instant_receive']= 1;
+
+                    }
+                    elseif ($department_name == 'Pickup'){
+                        $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
+                        $sql_data[':coordinator']= $common->logged_user_id();
+                        $sql_data[':pickup_status']= "picked_up";
+                    }
+
+
                 }
 
 
@@ -3922,7 +3704,9 @@
                     if (isset($_REQUEST['check_next_query_date'])){
                         $initial_data = array();
                         if (isset($_REQUEST['current_search_date'])){
-                            $sql = " where documents.type = :type and documents.type_option = :type_option and date(documents.time) < :current_date
+
+                            $sql = "  left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                             where documents.type = :type and documents.type_option = :type_option and date(documents.time) < :current_date
                             and documents.active != :delete ";
                             $sql_data = array(
                                 ":type_option" => $type_option,
@@ -3986,14 +3770,28 @@
                                 $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
                             elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                                $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
-                                $sql_data[':coordinator']= $common->logged_user_id();
-                                $sql_data[':delivery_status']= "delivered";
+                                $department_name = $this->get_profile_department($common->logged_user_id());
+                                if ($department_name == 'Delivery'){
+                                    $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
+                                (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
+                                    $sql_data[':coordinator']= $common->logged_user_id();
+                                    $sql_data[':delivery_status']= "delivered";
+                                    $sql_data[':pickup_status']= "picked_up";
+                                    $sql_data[':instant_receive']= 1;
+                                }
+                                elseif ($department_name == 'Pickup'){
+                                    $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
+                                    $sql_data[':coordinator']= $common->logged_user_id();
+                                    $sql_data[':pickup_status']= "picked_up";
+                                }
+
+
                             }
 
 
 
                             $sql .= " order by documents.time desc ";
+
                             $next_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
                             if ($next_data){
                                 $initial_data['next_query_date'] = $next_data['date'];
@@ -4007,7 +3805,8 @@
                         return $initial_data;
                     }
                     else{
-                        $sql = " where documents.type = :type and documents.type_option = :type_option and documents.active != :delete ";
+                        $sql = " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                         where documents.type = :type and documents.type_option = :type_option and documents.active != :delete ";
                         $sql_data = array(
                             ":delete" => 2,
                             ":type_option" => $type_option,
@@ -4062,9 +3861,22 @@
                             $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
                         elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                            $sql .= " and invoice_bills.coordinator = :coordinator and documents.delivery_status != :delivery_status ";
-                            $sql_data[':coordinator']= $common->logged_user_id();
-                            $sql_data[':delivery_status']= "delivered";
+                            $department_name = $this->get_profile_department($common->logged_user_id());
+                            if ($department_name == 'Delivery'){
+                                $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
+                                (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
+                                $sql_data[':coordinator']= $common->logged_user_id();
+                                $sql_data[':delivery_status']= "delivered";
+                                $sql_data[':pickup_status']= "picked_up";
+                                $sql_data[':instant_receive']= 1;
+                            }
+                            elseif ($department_name == 'Pickup'){
+                                $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
+                                $sql_data[':coordinator']= $common->logged_user_id();
+                                $sql_data[':pickup_status']= "picked_up";
+                            }
+
+
                         }
 
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
@@ -4123,6 +3935,7 @@
 //                print_r($sql_data);
                     if ($count){
                         try{
+
                             $count_data = $common->data_counter("documents",$columns,$sql,$sql_data);
                             $return_object['total'] = $count_data;
                             $return_object['sql'] = $sql;
@@ -4165,6 +3978,22 @@
             return $return_object;
         }
 
+        function get_profile_department($user_id){
+            $result = "";
+            $query_result = $this->common->retriever("controllers","tags.tag as department_name",
+                "left join tags on tags.id = controllers.department 
+                where controllers.user_id = :user_id",
+                array(
+                    ":user_id" => $user_id
+                )
+            );
+
+            if ($query_result){
+                $result = $query_result['department_name'];
+            }
+            return $result;
+
+        }
 
         function invoice_bill_items($invoice_row_id, $json=false,$stock=false){
             $return_object = array(
@@ -5816,6 +5645,7 @@
             
             return $links;
         }
+
         function invoice_bill_info($invoice_id,$all_info=true){
 
             $invoice_data = array();
@@ -5827,7 +5657,8 @@
             left join checked_documents on checked_documents.document_row_id=invoice_bills.document_row_id 
             left join controllers as check_user on checked_documents.user_id=check_user.user_id 
             left join controllers as prepare on invoice_bills.creator_id=prepare.user_id 
-            left join controllers as sales_coordinator_info on sales_coordinator_info.user_id = invoice_bills.coordinator 
+            left join controllers as sales_delivery_agent_info on sales_delivery_agent_info.user_id = invoice_bills.delivery_agent 
+            left join controllers as sales_pickup_agent_info on sales_pickup_agent_info.user_id = invoice_bills.pickup_agent 
             left join branches on branches.branch_id = documents.branch_id 
             left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
             where documents.document_id=:document_id";
@@ -5841,7 +5672,7 @@
             customer.email as receiver_email,customer.image as receiver_image,invoice_bill_returns.id as return_id,
            
             documents.check_status,documents.type as document_type,
-            documents.payment_status,documents.delivery_status,documents.branch_id,documents.type_option as document_sub_type,
+            documents.payment_status,documents.delivery_status,documents.pickup_status,documents.branch_id,documents.type_option as document_sub_type,
             
             case when prepare.id is null then '' else prepare.name end as prepare_user_name,
             case when prepare.id is null then '' else prepare.signature end as prepare_signature,
@@ -5853,18 +5684,28 @@
             case when check_user.id is null then 0 else checked_documents.status end as check_status_text,
             
             invoice_bills.net_payable_amount as total_amount,vendor.name as sender_name,
-            sales_coordinator_info.name as sales_coordinator_name,branches.name as branch_name,branches.address as branch_address,
-            sales_coordinator_info.mobile as coordinator_mobile,documents.qrcode
+            sales_delivery_agent_info.name as sales_delivery_agent_name,
+            sales_pickup_agent_info.name as sales_pickup_agent_name,
+            branches.name as branch_name,branches.address as branch_address,
+            sales_delivery_agent_info.mobile as delivery_agent_mobile,documents.qrcode
             ";
             $find = $this->common->retriever("invoice_bills",$columns,$invoice_sql,$invoice_sql_data);
             if ($find){
                 $invoice_data = $find;
+                $invoice_data['return_delivery_possible'] = 0;
                 $invoice_time = $find['issue_date'];
                 $document_type = $find['document_type'];
                 $print_date = $this->common->text_date_time();
                 $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
                 $invoice_data['print_date'] = $print_date;
                 $invoice_row_id = $invoice_data['document_row_id'];
+
+                if (($this->common->logged_user_type() == "admin" or $this->common->logged_user_type() == "system_designer") and $invoice_data['return_id']){
+                    $invoice_data['return_delivery_possible'] = 1;
+                }
+
+
+
                 if ($all_info){
                     $confirm_code_available = false;
                     if ($invoice_data['confirmation_expire'] > $this->common->custom_time()){
@@ -5900,6 +5741,7 @@
                             $this_invoice_status[$index]['name'] = $filter['name'];
                         }
                     }
+
                     $invoice_data['invoice_status'] = $this_invoice_status;
                     foreach ($invoice_data['invoice_status_steps'] as $index => $item){
                         $filter = $this->common->filter_in_array($this_invoice_status,array(
@@ -5913,13 +5755,18 @@
                             if ($item['label'] == "return"){
                                 unset($invoice_data['invoice_status_steps'][$index]);
                             }
-                            elseif ($item['label'] == "picked" and $this->common->id_type_name($invoice_data['creator_id']) != "vendor_controller"){
-                                unset($invoice_data['invoice_status_steps'][$index]);
-                            }
-
-
+                        }
+                        /// payment step not need to show
+                        if ($item['label'] == 'payment'){
+                            unset($invoice_data['invoice_status_steps'][$index]);
                         }
 
+                    }
+
+                    if ($invoice_data['instant_receive']){
+                        unset($invoice_data['invoice_status_steps'][0]);
+                        unset($invoice_data['invoice_status_steps'][1]);
+                        $invoice_data['invoice_status_steps'] = array_values($invoice_data['invoice_status_steps']);
                     }
                 }
 
@@ -7227,77 +7074,6 @@
 
             return $document_info;
         }
-        function bank_cashes($branch_id=""){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $common = $this->common;
-            $customer_payments = false;
-            if (isset($_REQUEST['customer_payments'])){
-                $customer_payments = true;
-            }
-            $original_connection = $common->connection;
-
-            $account_map_info = $this->session_accounts_map_info();
-            $accounts_category = $account_map_info['accounts_category'];
-
-            if ($customer_payments){
-                $common->connection = $common->main_domain_connection;
-                $software_info = $this->software_info_without_error($this->settings_need_false_keys(array(
-                    "basic" => true
-                )),$common->connection);
-                $accounts_map_info = $this->accounts_map_info($software_info['accounts_map']);
-                if ($accounts_map_info){
-                    $accounts_category = $accounts_map_info['accounts_category'];
-                }
-                else{
-                    $return_object['errors'][] = "Main domain accounts info not found";
-                }
-            }
-
-            if ($accounts_category){
-                if ($customer_payments){
-                    if ($branch_id == "first_branch"){
-                        // get first branch
-                        $first_branch_sql = "where active != :active";
-                        $first_branch_sql_data = array(
-                            ":active" => 2
-                        );
-                        $first_branch = $common->retriever("branches","*",$first_branch_sql,$first_branch_sql_data,false,$common->main_domain_connection);
-                        if ($first_branch){
-                            $branch_id = $first_branch['branch_id'];
-                        }
-                    }
-                }
-
-                $sql = " inner join map_sources on map_sources.dependency = bank_cashes.bank_id 
-                where bank_cashes.active = :bank_cash_active and map_sources.active = :map_source_active and map_sources.category_id = :category";
-                $sql_data = array(
-                    ":bank_cash_active" => 1,
-                    ":map_source_active" => 1,
-                    ":category" => $accounts_category,
-                );
-
-
-                $columns = "bank_cashes.*";
-                try{
-                    $find = $common->retriever("bank_cashes",$columns,$sql,$sql_data,true);
-
-                    $return_object['find_data'] = $find;
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-            else{
-                $return_object['errors'][] = "Accounts category not found";
-            }
-            $common->connection = $original_connection;
-
-            return $return_object;
-        }
         function bill_invoice_return_total_calculation($sale_return_data){
             $result = false;
             if ($sale_return_data){
@@ -7495,13 +7271,22 @@
         }
 
         function get_customer_by_controller($controller_id){
-            $sql = " where controller_id = :id ";
+            $sql = "
+             left join accounts_last_updates as balance_update on balance_update.user_id = customer_vendors.user_id and 
+             balance_update.account_id = :receivable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+             balance_update.additional_service_id = '' and balance_update.connector_id = ''   
+                
+             where controller_id = :id ";
             $data = array(
                 ":id" => $controller_id,
+                ":receivable_account_id" => (new AccountsMask($this->common->connection))->get_receivable_account()
             );
-            $columns = "*";
+            $columns = "customer_vendors.*,balance_update.accural_balance as balance";
             $customer_info = $this->common->retriever("customer_vendors",$columns,$sql,$data);
             if ($customer_info){
+                $number_instance = new NumberAction();
+
+                $customer_info['balance'] = $number_instance->negative_number($number_instance->amount($customer_info['balance']));
                 return $customer_info;
             }
             return array();
@@ -8849,6 +8634,7 @@
                 $sql = " left join specialities on specialities.user_id = controllers.user_id 
                 left join tags on tags.id = specialities.speciality  
                 left join tags as designation_info on designation_info.id = controllers.designation 
+                left join tags as department_info on department_info.id = controllers.department 
                  where controllers.active = :active and 
                 (
                 controllers.name like :name_keyword or 
@@ -8885,6 +8671,13 @@
                     $sql .= " and designation_info.tag = :designation ";
                     $sql_data[':designation'] = $designation;
                 }
+                
+                $department = isset($_REQUEST['department']) ? $_REQUEST['department'] : "";
+                if ($department){
+                    $sql .= " and department_info.tag = :department ";
+                    $sql_data[':department'] = $department;
+                }
+                
 
 
                 $limit = 100;
@@ -8931,7 +8724,7 @@
                 "messages" => array()
             );
             try{
-                $id_type = $this->common->id_type($user_type);
+
                 $sql = " 
                      where customer_vendors.active = :active and 
                     (
@@ -8945,8 +8738,15 @@
                     ":name_keyword" => "%".$keyword."%",
                     ":mobile_keyword" => "%".$keyword."%",
                 );
-                $sql .= " and customer_vendors.user_id like :user_id ";
-                $sql_data[':user_id'] = $id_type."%";
+//                echo "<pre>";
+//                print_r($_REQUEST);
+                $user_type = $_REQUEST['user_type'] ?? $user_type;
+                if ($user_type){
+                    $id_type = $this->common->id_type($user_type);
+                    $sql .= " and customer_vendors.user_id like :user_id ";
+                    $sql_data[':user_id'] = $id_type."%";
+                }
+
 
 
                 if (isset($_REQUEST['user_ids'])){
@@ -8967,7 +8767,7 @@
                 foreach($customer_vendors as $user){
                     $user_id = $user['user_id'];
                     $id_type = $this->common->id_type_name($user_id);
-                    $customer_vendors[$i]["user_type"] = $id_type;
+                    $customer_vendors[$i]["user_type"] = $id_type == "customer" ? $id_type : "marchent";
                     $i++;
                 }
                 $return_object['find_data'] = $customer_vendors;
@@ -9295,122 +9095,7 @@
 
         }
 
-        function account_source_parents($accounts_map){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sql = " inner join accounts_maps on accounts_maps.accounts_category = map_sources.category_id 
-                 where map_sources.active != :active and map_sources.source_type = :source_type and map_sources.parent_id = :parent_id and accounts_maps.id = :accounts_map";
-                $sql_data = array(
-                    ":active" => 2,
-                    ":parent_id" => 0,
-                    ":source_type" => "account",
-                    ":accounts_map" => $accounts_map,
-                );
-                $columns = "map_sources.*";
-                $branches = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $branches;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
 
-
-        }
-        function account_source_childes($parent_id,$extra_type=null){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sub_sql = "(select accounts.time from accounts 
-                left join documents on documents.document_id = accounts.document_id and documents.active = '1' 
-                where accounts.account_source = map_sources.id order by accounts.id limit 1 )
-                ";
-                $sql = "
-                left join map_sources as parent_source on parent_source.id = map_sources.parent_id 
-                 where map_sources.active != :active and map_sources.source_type = :source_type and map_sources.parent_id = :parent_id 
-                 ";
-                $sql_data = array(
-                    ":active" => 2,
-                    ":parent_id" => $parent_id,
-                    ":source_type" => "account"
-                );
-                $columns = "map_sources.*,map_sources.comment as description,parent_source.name as parent_name,
-                case when $sub_sql is not null then $sub_sql else '0' end as last_transaction
-                ";
-                $accounts = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-                foreach ($accounts as $index => $account_info){
-                    if ($account_info['last_transaction']){
-                        $new_time = $this->common->text_date_time("F d,Y H:i A",$account_info['last_transaction']);
-                        $accounts[$index]['last_transaction'] = "Last transaction on ".$new_time;
-                    }
-                    else{
-                        $accounts[$index]['last_transaction'] = "Currently haven't any transaction";
-                    }
-                }
-                $return_object['find_data'] = $accounts;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
-        }
-        function account_source_info($id){
-            $sql = "
-            left join map_sources as parent_source on parent_source.id = map_sources.parent_id 
-            left join map_sources as grand_parent_source on grand_parent_source.id = parent_source.parent_id 
-             where map_sources.active != :active and map_sources.source_type = :source_type and map_sources.id = :id";
-            $sql_data = array(
-                ":active" => 2,
-                ":id" => $id,
-                ":source_type" => "account"
-            );
-            $columns = "map_sources.*,map_sources.comment as description,parent_source.name as parent_name,
-            grand_parent_source.name as grand_parent_name";
-            $find = $this->common->retriever("map_sources",$columns,$sql,$sql_data);
-            if (!$find){
-                return array();
-            }
-            else{
-                if ($find['parent_name'] == "Bank and cash"){
-                    $bank_info = $this->bank_cash_info($find['dependency']);
-                    if($bank_info){
-                        $find['bank_type'] = $bank_info['type'];
-                        $find['bank_account_number'] = $bank_info['account_number'];
-                    }
-                }
-            }
-            return $find;
-        }
-
-
-        function map_source_comments($type){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sql = " where active != :active and type = :type";
-                $sql_data = array(
-                    ":active" => 2,
-                    ":type" => $type
-                );
-                $columns = "*";
-                $finds = $this->common->retriever("tags",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $finds;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
-        }
         function dynamic_report_templates(){
             $return_object = array(
                 "status" => 0,
@@ -9983,9 +9668,9 @@
             $account_info = $this->get_customer_by_controller($logged_user_id);
             if ($account_info){
                 $info['balance'] = $account_info['balance'];
-                $sql = "where vendor_withdrawals.user_id = :user_id and vendor_withdrawals.active = :pending";
-                $columns = "vendor_withdrawals.id";
-                $reconciliation_data = $this->common->retriever("vendor_withdrawals",$columns,$sql,array(
+                $sql = "where withdrawals.user_id = :user_id and withdrawals.active = :pending";
+                $columns = "withdrawals.id";
+                $reconciliation_data = $this->common->retriever("withdrawals",$columns,$sql,array(
                     ":user_id" => $account_info['user_id'],
                     ":pending" => 0,
                 ));
@@ -10048,95 +9733,6 @@
 
             return $info;
         }
-
-
-        function wallet_recharge_account_id(){
-            $account_id = 0;
-            if (isset($_SESSION['wallet_recharge_account_id'])){
-                $account_id = $_SESSION['wallet_recharge_account_id'];
-            }
-            else{
-                $accounts_types_data = $this->accounts_types_data(false);
-                if (isset($accounts_types_data['find_data'])){
-                    foreach ($accounts_types_data['find_data'] as $account){
-                        if (strtolower($account['grand_parent_name']) == 'income' and strtolower($account['parent_name']) == 'advance collection' and strtolower($account['name']) == 'wallet recharge'){
-                            $account_id = $account['id'];
-                            $_SESSION['wallet_recharge_account_id'] = $account_id;
-                            break;
-                        }
-                    }
-                }
-
-            }
-
-            return $account_id;
-        }
-        function vendor_withdrawal_account_id(){
-            $account_id = 0;
-            if (isset($_SESSION['vendor_withdrawal_account_id'])){
-                $account_id = $_SESSION['vendor_withdrawal_account_id'];
-            }
-            else{
-                $accounts_types_data = $this->accounts_types_data(false);
-                if (isset($accounts_types_data['find_data'])){
-                    foreach ($accounts_types_data['find_data'] as $account){
-                        if (strtolower($account['grand_parent_name']) == 'expenses' and strtolower($account['parent_name']) == 'withdrawal' and strtolower($account['name']) == 'vendor withdrawal'){
-                            $account_id = $account['id'];
-                            $_SESSION['vendor_withdrawal_account_id'] = $account_id;
-                            break;
-                        }
-                    }
-                }
-
-            }
-
-            return $account_id;
-        }
-        function worker_withdrawal_account_id(){
-            $account_id = 0;
-            if (isset($_SESSION['worker_withdrawal_account_id'])){
-                $account_id = $_SESSION['worker_withdrawal_account_id'];
-            }
-            else{
-                $accounts_types_data = $this->accounts_types_data(false);
-                if (isset($accounts_types_data['find_data'])){
-                    foreach ($accounts_types_data['find_data'] as $account){
-                        if (strtolower($account['grand_parent_name']) == 'expenses' and strtolower($account['parent_name']) == 'withdrawal' and strtolower($account['name']) == 'worker withdrawal'){
-                            $account_id = $account['id'];
-                            $_SESSION['worker_withdrawal_account_id'] = $account_id;
-                            break;
-                        }
-                    }
-                }
-
-            }
-
-            return $account_id;
-        }
-
-
-        function account_receivable_account_id(){
-            $account_id = 0;
-            if (isset($_SESSION['account_receivable_account_id'])){
-                $account_id = $_SESSION['account_receivable_account_id'];
-            }
-            else{
-                $accounts_types_data = $this->accounts_types_data(false);
-                if (isset($accounts_types_data['find_data'])){
-                    foreach ($accounts_types_data['find_data'] as $account){
-                        if (strtolower($account['grand_parent_name']) == 'assets' and strtolower($account['parent_name']) == 'expected payments from customers' and strtolower($account['name']) == 'accounts receivable'){
-                            $account_id = $account['id'];
-                            $_SESSION['account_receivable_account_id'] = $account_id;
-                            break;
-                        }
-                    }
-                }
-
-            }
-
-            return $account_id;
-        }
-
 
 
         function other_total_unread_notification(){
@@ -10398,70 +9994,6 @@
         }
 
 
-        function business_categories(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sql = "where active = :active";
-                $sql_data = array(
-                    ":active" => 1,
-                );
-                $columns = "id,name,accounts_map";
-                $finds = $this->common->retriever("business_categories",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $finds;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
-        }
-        function accounts_maps(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sql = "where active = :active";
-                $sql_data = array(
-                    ":active" => 1,
-                );
-                $columns = "id,name";
-                $finds = $this->common->retriever("accounts_maps",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $finds;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
-        }
-
-        function accounts_categories(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            try{
-                $sql = "where active = :active";
-                $sql_data = array(
-                    ":active" => 1,
-                );
-                $columns = "*";
-                $finds = $this->common->retriever("accounts_categories",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $finds;
-                $return_object['status'] = 1;
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-            return $return_object;
-        }
-
-
-
         function about_page_data(){
             $return_object = array(
                 "status" => 0,
@@ -10506,506 +10038,12 @@
 
         }
 
-        function accounts_types_data($with_quantity_accounts = true){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-
-            $accounts_map_info = $this->common->session_accounts_map_info();
-            $accounts_map = $accounts_map_info['accounts_map'];
-            if (!$accounts_map){
-                $return_object['errors'][] = "Accounts map not set";
-            }
-            else{
-                $sql = " left join map_sources as parent on parent.id = map_sources.parent_id and parent.active = :parent_active 
-                left join map_sources as grand_parent on grand_parent.id = parent.parent_id and grand_parent.active = :grand_parent_active 
-                left join accounts_categories on accounts_categories.id = map_sources.category_id 
-                left join accounts_maps on accounts_maps.accounts_category = accounts_categories.id 
-                where grand_parent.parent_id = :empty_parent and map_sources.active = :active and accounts_maps.id = :accounts_map and 
-                map_sources.source_type = :source_type 
-                ";
-                $sql_data = array(
-                    ":parent_active" => 1,
-                    ":grand_parent_active" => 1,
-                    ":active" => 1,
-                    ":empty_parent" => 0,
-                    ":accounts_map" => $accounts_map,
-                    ":source_type" => "account",
-                );
-                $columns = "map_sources.*,parent.name as parent_name,grand_parent.name as grand_parent_name";
-                $accounts_data = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-                if (!$with_quantity_accounts){
-                    $customize_data = array();
-                    foreach ($accounts_data as $account){
-                        $grand_parent_name = $account['grand_parent_name'];
-                        $parent_name = $account['parent_name'];
-                        $possibility = 1;
-                        if (strtolower($grand_parent_name) == 'assets' and strtolower($parent_name) == 'stock'){
-                            $possibility = 0;
-                        }
-                        elseif (strtolower($grand_parent_name) == 'liabilities' and strtolower($parent_name) == 'sms'){
-                            $possibility = 0;
-                        }
-
-                        if ($possibility){
-                            $customize_data[] = $account;
-                        }
-
-                    }
-                    $accounts_data = $customize_data;
-                }
-                $return_object['find_data'] = $accounts_data;
-            }
-            if (!$this->common->error_in_object($return_object)){
-                $return_object['status'] = 1;
-            }
-            return $return_object;
-
-        }
-        function map_source_by_id($id){
-            $sql = " left join map_sources as  parent on parent.id = map_sources.parent_id 
-            left join map_sources as grand_parent on grand_parent.id = parent.parent_id 
-            where map_sources.id = :id
-                ";
-            $sql_data = array(
-                ":id" => $id,
-            );
-            $columns = "map_sources.*,parent.name as parent_name,grand_parent.name as grand_parent_name";
-            $find = $this->common->retriever("map_sources",$columns,$sql,$sql_data);
-            return $find;
-
-        }
-        function map_source_by_dependency($dependency){
-            $sql = " left join map_sources as  parent on parent.id = map_sources.parent_id 
-            left join map_sources as grand_parent on grand_parent.id = parent.parent_id 
-            where map_sources.dependency = :dependency
-                ";
-            $sql_data = array(
-                ":dependency" => $dependency,
-            );
-            $columns = "map_sources.*,parent.name as parent_name,grand_parent.name as grand_parent_name";
-            $find = $this->common->retriever("map_sources",$columns,$sql,$sql_data);
-            return $find;
-
-        }
-
-
-        function accounts_sub_categories_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-
-            $accounts_map_info = $this->common->session_accounts_map_info();
-            $accounts_map = $accounts_map_info['accounts_map'];
-            if (!$accounts_map){
-                $return_object['errors'][] = "Accounts map not set";
-            }
-            else{
-                $sql = " left join map_sources as parent on parent.id = map_sources.parent_id and parent.active = :parent_active 
-                left join accounts_categories on accounts_categories.id = map_sources.category_id 
-                left join accounts_maps on accounts_maps.accounts_category = accounts_categories.id 
-                where parent.parent_id = :empty_parent and map_sources.active = :active and accounts_maps.id = :accounts_map and 
-                map_sources.source_type = :source_type 
-                ";
-                $sql_data = array(
-                    ":parent_active" => 1,
-                    ":active" => 1,
-                    ":empty_parent" => 0,
-                    ":accounts_map" => $accounts_map,
-                    ":source_type" => "account",
-                );
-                $columns = "map_sources.*,parent.name as parent_name";
-                $accounts_data = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-                $return_object['find_data'] = $accounts_data;
-            }
-            if (!$this->common->error_in_object($return_object)){
-                $return_object['status'] = 1;
-            }
-            return $return_object;
-
-        }
-        function sales_taxes_category_id(){
-            $id = 0;
-            $accounts_sub_categories = $this->accounts_sub_categories_data();
-            if (isset($accounts_sub_categories['find_data'])){
-                $accounts_sub_categories = $accounts_sub_categories['find_data'];
-                foreach ($accounts_sub_categories as $category){
-                    if (strtolower($category['name']) == 'sales taxes' and strtolower($category['parent_name']) == 'liabilities'){
-                        $id = $category['id'];
-                        break;
-                    }
-                }
-            }
-
-            return $id;
-        }
-        function stock_category_id(){
-            $id = 0;
-            $accounts_sub_categories = $this->accounts_sub_categories_data();
-            if (isset($accounts_sub_categories['find_data'])){
-                $accounts_sub_categories = $accounts_sub_categories['find_data'];
-                foreach ($accounts_sub_categories as $category){
-                    if (strtolower($category['name']) == 'stock' and strtolower($category['parent_name']) == 'assets'){
-                        $id = $category['id'];
-                        break;
-                    }
-                }
-            }
-
-            return $id;
-        }
-        function reserve_stock_category_id(){
-            $id = 0;
-            $accounts_sub_categories = $this->accounts_sub_categories_data();
-            if (isset($accounts_sub_categories['find_data'])){
-                $accounts_sub_categories = $accounts_sub_categories['find_data'];
-                foreach ($accounts_sub_categories as $category){
-                    if (strtolower($category['name']) == 'reserve stock' and strtolower($category['parent_name']) == 'assets'){
-                        $id = $category['id'];
-                        break;
-                    }
-                }
-            }
-
-            return $id;
-        }
-
-
-
-
-        function settings_business_category($id){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-                "software_info" => array(),
-            );
-            $software_info = $this->software_info(true);
-            $sql = "where id = :id";
-            $sql_data = array(
-                ":id" => $id,
-            );
-            $business_category = $this->common->retriever("business_categories","*",$sql,$sql_data);
-            if ($business_category){
-                $software_info = array_merge($software_info,json_decode($business_category['settings'],true));
-                $return_object['software_info'] = $software_info;
-                $return_object['name'] = $business_category['name'];
-                $return_object['accounts_map'] = $business_category['accounts_map'];
-                $return_object['status'] = 1;
-            }
-            return $return_object;
-        }
 
         function software_info_without_error($need = array(),$connection_object=null){
             $software_info = $this->software_info(false,false,$need,false,true,$connection_object);
             return $software_info;
         }
-        function accounts_ids_info($ids){
-            $join_ids = $this->common->sql_in_maker($ids);
-            $sql = " left join map_sources as parent on parent.id = map_sources.parent_id 
-            left join map_sources as grand_parent on grand_parent.id = parent.parent_id 
-            where map_sources.id in($join_ids) 
-            ";
-            $sql_data = array();
-            $columns = "map_sources.*,parent.name as parent_name,grand_parent.name as grand_parent_name";
-            $accounts = $this->common->retriever("map_sources",$columns,$sql,$sql_data,true);
-            return $accounts;
-        }
-        function report_data_by_account_param($account_names,$start_date,$end_date,$account_ids=false,$names_is_parents=false,$branch_id="",$amount_as_negative=true,$user_id="",$options=array(),$report_type=""){
-            $result = array();
-            $default_options = array(
-                "start_time" => "",
-                "end_time" => "",
-                "by_time" => false,
-                "document_id" => null,
-                "ending_balance_calculate" => true,
-            );
-            $options = array_merge($default_options,$options);
-            $sql = " inner join documents on documents.document_id = accounts.document_id and documents.active = '1' 
-                
-                left join map_sources on accounts.account_source = map_sources.id and map_sources.active = '1' 
-                left join map_sources as parent on parent.id = map_sources.parent_id 
-                left join map_sources as grand_parent on grand_parent.id = parent.parent_id 
-                left join map_sources as document_sources on accounts.document_source  = document_sources.id 
-                left join map_sources as document_source_parent on document_sources.parent_id  = document_source_parent.id 
-                
-                where accounts.id > :initial_id and accounts.amount != :empty_amount 
-                
-                ";
 
-            $sql_data = array(
-                ":initial_id" => 0,
-                ":empty_amount" => 0,
-            );
-            if ($report_type){
-                $sql .= " and accounts.method = :method ";
-                $sql_data[':method'] = $report_type;
-            }
-
-            if ($branch_id){
-                $sql .= " and accounts.branch_id = :branch_id ";
-                $sql_data[':branch_id'] = $branch_id;
-            }
-            if ($names_is_parents){
-                if ($account_ids){
-                    $join_names = $this->common->sql_in_maker($account_names);
-                    $sql .= " and parent.id in($join_names) ";
-                }
-                else{
-                    $join_names = $this->common->sql_in_maker($account_names);
-                    $sql .= " and parent.name in($join_names) ";
-                }
-            }
-            else{
-                if ($account_ids){
-                    $join_names = $this->common->sql_in_maker($account_names);
-                    $sql .= " and map_sources.id in($join_names) ";
-                }
-                else{
-                    $join_names = $this->common->sql_in_maker($account_names);
-                    $sql .= " and map_sources.name in($join_names) ";
-                }
-            }
-
-            if ($options['by_time']){
-                if ($options['start_time']){
-                    $sql .= " and accounts.time >= :start_time ";
-                    $sql_data[':start_time'] = $options['start_time'];
-                }
-                if ($options['end_time']){
-                    $sql .= " and accounts.time >= :end_time ";
-                    $sql_data[':end_time'] = $options['end_time'];
-                }
-                if ($options['ending_balance_calculate']){
-                    $sql .= " and accounts.ending_balance_calculate = :calculate ";
-                    $sql_data[':calculate'] = 0;
-                }
-
-            }
-            else{
-                $sql .= " and DATE(accounts.time)>=:start_date and DATE(accounts.time)<=:end_date ";
-                $sql_data[':start_date'] = $start_date;
-                $sql_data[':end_date'] = $end_date;
-            }
-
-
-            if ($user_id){
-                if (gettype($user_id) == "array"){
-                    $join_user_ids = $this->common->sql_in_maker($user_id);
-                    $sql .= " and accounts.source_id in($join_user_ids) ";
-                }
-                else{
-                    $sql .= " and accounts.source_id = :source_id ";
-                    $sql_data[':source_id'] = $user_id;
-                }
-
-            }
-
-            if ($options['document_id']){
-                $sql .= " and accounts.document_id = :document_id ";
-                $sql_data[':document_id'] = $options['document_id'];
-            }
-            $sql .= " group by accounts.id ";
-//            $sql .= " order by accounts.id desc ";
-
-            $columns = "accounts.*,map_sources.name,document_sources.transaction_type,map_sources.parent_id,
-                parent.name as parent_name,grand_parent.name as grand_parent_name,document_source_parent.comment as transaction_name,
-                documents.member_id as document_member_id,documents.type_option as document_type_option,documents.type as document_type,
-                accounts.note as event_comment";
-            $result = $this->common->retriever("accounts",$columns,$sql,$sql_data,true);
-
-            $customize_list = array();
-            foreach ($result as $index => $item){
-                $amount = $item['amount'];
-                $transaction_type = $item['transaction_type'];
-                if ($amount_as_negative){
-                    if ($transaction_type == "debit"){
-                        $amount = $this->common->negative_number($amount);
-                    }
-                }
-
-                $item['amount'] = $this->common->amount($amount);
-                $customize_list[] = $item;
-
-            }
-            $result = $customize_list;
-            return $result;
-        }
-
-        function profit_and_loss_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->profit_loss_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-                    $calculative_account_ids = array();
-                    $account_types_data = $this->accounts_types_data();
-                    $account_types_data = $account_types_data['find_data'];
-                    $account_ids_by_heads = array(
-                        "income" => array(),
-                        "cost_of_goods_sold" => array(),
-                        "operating_expense" => array(),
-                    );
-                    foreach ($account_types_data as $account){
-                        $account_name = $account['name'];
-                        $account_id = $account['id'];
-                        $parent_name = $account['parent_name'];
-                        $grand_parent_name = $account['grand_parent_name'];
-                        if (strtolower($grand_parent_name) == "income"){
-                            $calculative_account_ids[] = $account_id;
-                            $account_ids_by_heads['income'][] = $account_id;
-                        }
-                        elseif (strtolower($grand_parent_name) == "expenses" and strtolower($parent_name) == "operating expense"){
-                            $calculative_account_ids[] = $account_id;
-                            $account_ids_by_heads['operating_expense'][] = $account_id;
-                        }
-                        elseif (strtolower($grand_parent_name) == "expenses" and strtolower($parent_name) == "cost of goods sold"){
-                            $calculative_account_ids[] = $account_id;
-                            $account_ids_by_heads['cost_of_goods_sold'][] = $account_id;
-                        }
-
-                    }
-
-                    //// the rule of profit and loss report in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$calculative_account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$calculative_account_ids,$start_date,$report_type);
-                    $summery_data = array(
-                        "income" => 0,
-                        "operating_expense" => 0,
-                        "cost_of_goods_sold" => 0,
-                    );
-                    $details_data = array(
-                        "income" => array(),
-                        "cost_of_goods_sold" => array(),
-                        "operating_expense" => array(),
-                    );
-
-                    foreach ($account_ids_by_heads as $head => $ids){
-                        $head_total = 0;
-                        foreach ($ids as $account_id){
-                            $account_info = $common->filter_in_array($account_types_data,array(
-                                "id" => $account_id
-                            ),false);
-                            $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $last_amount = $this->total_amount_for_report($filter_last_data);
-
-                            $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $start_amount = $this->total_amount_for_report($filter_start_data);
-                            $account_total = $last_amount - $start_amount;
-                            $head_total += $account_total;
-                            if ($account_total){
-                                $details_data[$head][] = array(
-                                    "id" => $account_id,
-                                    "amount" => $account_total,
-                                    "name" => $account_info['name']
-                                );
-                            }
-
-                        }
-                        $summery_data[$head] = $head_total;
-                    }
-                    $return_object['summery_data'] = $summery_data;
-                    $details_data['cogs'] = $details_data['cost_of_goods_sold'];
-                    $return_object['details'] = $details_data;
-
-                    ///equation of gross profit (total income - cogs)
-                    $total_income = $summery_data['income'];
-                    $total_cogs = $summery_data['cost_of_goods_sold'];
-                    $total_operating_expense = $summery_data['operating_expense'];
-                    $gross_profit = $total_income - $total_cogs;
-                    ///equation of loss profit (total income - cogs - operating expense)
-                    $net_profit = $total_income - $total_cogs - $total_operating_expense;
-                    /// percent of gross profit
-                    $gross_profit_percent = "0%";
-
-                    if ($common->is_divisional($gross_profit,$total_income)){
-                        $gross_profit_percent = ($gross_profit / $total_income) * 100;
-                        $gross_profit_percent = $common->amount($gross_profit_percent);
-                        $gross_profit_percent .= "%";
-                    }
-                    /// percent of net profit
-                    $net_profit_percent = "0%";
-
-                    if ($common->is_divisional($net_profit,$total_income)){
-                        $net_profit_percent = ($net_profit / $total_income) * 100;
-                        $net_profit_percent = $common->amount($net_profit_percent);
-                        $net_profit_percent .= "%";
-                    }
-
-                    $return_object['equation'] = array(
-                        "total_income" => $common->amount($total_income),
-                        "total_cogs" => $common->amount($total_cogs),
-                        "total_operating_expense" => $common->amount($total_operating_expense),
-                        "net_profit" => $common->amount($net_profit),
-                        "gross_profit" => $common->amount($gross_profit),
-                        "net_profit_percent" => $net_profit_percent,
-                        "gross_profit_percent" => $gross_profit_percent,
-                    );
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
         function total_amount_for_report($sources,$amount_field_name="amount"){
             $total_amount = 0;
             foreach ($sources as $source){
@@ -11016,1480 +10054,7 @@
             return $total_amount;
         }
 
-        function balance_sheet_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->balance_sheet_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
 
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-
-                    $balance_sheet_template = $this->balance_sheet_template();
-                    $balance_sheet_template = $balance_sheet_template['balance_sheet_template'];
-                    $account_ids = array();
-                    foreach ($balance_sheet_template as $field){
-
-                        $keys = array_keys($field);
-                        $account_ids = array_merge($account_ids,$field[$keys[1]]);
-                    }
-
-                    $account_types_data = $this->accounts_types_data();
-                    $account_types_data = $account_types_data['find_data'];
-
-
-                    $total_bank_and_cash = 0;
-                    $total_accounts_receivable = 0;
-                    $total_accounts_payable = 0;
-
-
-                    //// the rule of profit and loss report in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$start_date,$report_type);
-
-                    //// profit and loss report by above request information
-                    $profit_and_loss_data = array(
-                        "current_range" => array(
-                            "title" => "Profit between ".$return_object['date_range_string'],
-                            "amount" => 0,
-                            "link" => "#"
-                        ),
-                        "prior_range" => array(
-                            "title" => "Profit for all prior years",
-                            "amount" => 0,
-                            "link" => "#"
-                        ),
-
-                    );
-                    $profit_by_above = $this->profit_and_loss_report_data();
-                    if (isset($profit_by_above['equation'])){
-                        $profit_and_loss_data['current_range']['amount'] = $profit_by_above['equation']['net_profit'];
-                        $above_link = "profit-and-loss-report/";
-                        $above_link .= $profit_by_above['report_type']."/";
-                        $above_link .= $profit_by_above['start_date']."/";
-                        $above_link .= $profit_by_above['end_date']."/";
-                        $above_link .= $profit_by_above['branch_id']."";
-                        $profit_and_loss_data['current_range']['link'] = $above_link;
-                    }
-                    $above_year = $common->text_date_time("Y",$start_date." 00:00:00") - 1;
-                    $prior_year_start_date = $above_year."-01-01";
-                    $prior_year_end_date = $common->last_date_of_date($above_year."-12-01");
-                    $_REQUEST['start_date'] = $prior_year_start_date;
-                    $_REQUEST['end_date'] = $prior_year_end_date;
-                    $profit_by_prior_years = $this->profit_and_loss_report_data();
-                    if (isset($profit_by_prior_years['equation'])){
-                        $profit_and_loss_data['prior_range']['amount'] = $profit_by_prior_years['equation']['net_profit'];
-                        $prior_year_link = "profit-and-loss-report/";
-                        $prior_year_link .= $profit_by_prior_years['report_type']."/";
-                        $prior_year_link .= $profit_by_prior_years['start_date']."/";
-                        $prior_year_link .= $profit_by_prior_years['end_date']."/";
-                        $prior_year_link .= $profit_by_prior_years['branch_id']."";
-                        $profit_and_loss_data['prior_range']['link'] = $prior_year_link;
-                    }
-
-                    foreach ($balance_sheet_template as $index => $field){
-                        $keys = array_keys($field);
-                        $field_key = $keys[1];
-                        $account_ids = $field[$field_key];
-                        $head_total = 0;
-                        $balance_sheet_template[$index]['account_values'] = array();
-                        foreach ($account_ids as $account_id){
-
-                            $account_info = $common->filter_in_array($account_types_data,array(
-                                "id" => $account_id
-                            ),false);
-                            $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $last_amount = $this->total_amount_for_report($filter_last_data);
-
-                            $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $start_amount = $this->total_amount_for_report($filter_start_data);
-                            $account_total = $last_amount - $start_amount;
-                            $head_total += $account_total;
-                            if ($account_total){
-                                $balance_sheet_template[$index]['account_values'][] = array(
-                                    "id" => $account_id,
-                                    "amount" => $common->amount($account_total),
-                                    "name" => $account_info['name']
-                                );
-                            }
-
-                            if (strtolower($account_info['name']) == 'accounts receivable' ){
-                                $total_accounts_receivable = $common->amount($account_total);
-                            }
-                            elseif (strtolower($account_info['name']) == 'accounts payable' ){
-                                $total_accounts_payable = $common->amount($account_total);
-                            }
-                        }
-
-                        /// distribution profit loss data in template
-                        if ($field_key == "retained_earnings"){
-                            $prior_year_range_amount = $profit_and_loss_data['prior_range']['amount'];
-                            $current_range_amount = $profit_and_loss_data['current_range']['amount'];
-                            if ($common->number($prior_year_range_amount)){
-                                $balance_sheet_template[$index]['account_values'][] = array(
-                                    "id" => 'manual',
-                                    "amount" => $common->amount($prior_year_range_amount),
-                                    "name" => $profit_and_loss_data['prior_range']['title'],
-                                    "link" => $profit_and_loss_data['prior_range']['link'],
-                                );
-                                $head_total += $prior_year_range_amount;
-                            }
-                            if ($common->number($current_range_amount)){
-                                $balance_sheet_template[$index]['account_values'][] = array(
-                                    "id" => 'manual',
-                                    "amount" => $common->amount($current_range_amount),
-                                    "name" => $profit_and_loss_data['current_range']['title'],
-                                    "link" => $profit_and_loss_data['current_range']['link'],
-                                );
-                                $head_total += $current_range_amount;
-                            }
-                        }
-                        $balance_sheet_template[$index]['field_total'] = $head_total;
-                        $balance_sheet_template[$index]['key'] = $field_key;
-                    }
-
-
-
-                    $main_heads = array("assets","liabilities","equity");
-                    $summery = array(
-
-                    );
-
-                    foreach ($main_heads as $head){
-                        $filter_head_fields = $common->filter_in_array($balance_sheet_template,array(
-                            "parent" => $head
-                        ));
-                        $total_heads = 0;
-                        $head_fields = array();
-                        foreach ($filter_head_fields as $field){
-                            $total_heads += $field['field_total'];
-
-                            $head_fields[] = array(
-                                "name" => $common->readable_text($field['key']),
-                                "label" => $field['key'],
-                                "amount" => $common->amount($field['field_total']),
-                                "account_values" => $field['account_values'],
-                            );
-                            if ($field['key'] == "bank_and_cash"){
-                                $total_bank_and_cash += $common->amount($field['field_total']);
-                            }
-                        }
-                        $head_info = array(
-                            "name" => $common->readable_text($head),
-                            "label" => $head,
-                            "amount" => $common->amount($total_heads),
-                            "fields" => $head_fields
-                        );
-                        $summery[] = $head_info;
-
-                    }
-
-                    $return_object['summery'] = $summery;
-
-                    //equation rule Bank and cash + To be received - To be paid out = net amount
-                    $return_object['equation'] = array(
-                        "bank_and_cash" => $total_bank_and_cash,
-                        "to_be_received" => $total_accounts_receivable,
-                        "to_be_paid_out" => $total_accounts_payable,
-                        "net_amount" => $total_bank_and_cash + $total_accounts_receivable - $total_accounts_payable,
-                    );
-
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
-        function account_balances_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->account_balances_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $software_info = $this->software_info_without_error(array("basic" => true));
-                $accounts_map = $software_info['accounts_map'];
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-                    $root_parents_heads = array("assets","liabilities","equity","income","expenses");
-                    $root_parents = array(
-                    );
-                    foreach ($root_parents_heads as $head){
-                        $root_parents[] = array(
-                            "key" => $head,
-                            "name" => $common->readable_text($head),
-                            "account_ids" => array()
-                        );
-                    }
-                    $account_types_data = $this->accounts_types_data(false);
-                    $account_types_data = $account_types_data['find_data'];
-                    $account_ids = array();
-                    foreach ($account_types_data as $account){
-                        $grand_parent_name = $account['grand_parent_name'];
-                        $account_id = $account['id'];
-                        $account_ids[] = $account_id;
-                        foreach ($root_parents_heads as $index => $head){
-                            if (strtolower($grand_parent_name) == $head ){
-                                $root_parents[$index]['account_ids'][] = $account_id;
-                            }
-                        }
-                    }
-
-                    $total_debit = 0;
-                    $total_credit = 0;
-
-                    //// the rule of profit and loss report in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$start_date,$report_type);
-
-                    $starting_balance_date = $common->next_time(-1,0,0,"Y-m-d",$start_date." 00:00:00");
-                    $starting_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$starting_balance_date,$report_type);
-
-                    foreach ($root_parents as $index => $field){
-                        $account_ids = $field['account_ids'];
-                        $parent_total_ending_balance = 0;
-                        $parent_total_starting_balance = 0;
-                        $parent_total_debit = 0;
-                        $parent_total_credit = 0;
-                        $parent_total_movement = 0;
-                        $root_parents[$index]['account_values'] = array();
-                        foreach ($account_ids as $account_id){
-
-                            $ending_balance = 0;
-                            $debit = 0;
-                            $credit = 0;
-                            $account_info = $common->filter_in_array($account_types_data,array(
-                                "id" => $account_id
-                            ),false);
-
-                            $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            foreach ($filter_last_data as $last_data){
-                                $line_amount = $last_data['amount'];
-                                $line_credit = $last_data['total_credit'];
-                                $line_debit = $last_data['total_debit'];
-
-                                $ending_balance += $line_amount;
-                                $credit += $line_credit;
-                                $debit += $line_debit;
-                            }
-
-                            $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            foreach ($filter_start_data as $start_data){
-                                $line_amount = $start_data['amount'];
-                                $line_credit = $start_data['total_credit'];
-                                $line_debit = $start_data['total_debit'];
-
-                                $ending_balance -= $line_amount;
-                                $credit -= $line_credit;
-                                $debit -= $line_debit;
-                            }
-
-                            if ($ending_balance){
-                                $net_movement = 0;
-                                $filter_starting_data = $common->filter_in_array($starting_balance_data,array(
-                                    "account_id" => $account_id
-                                ));
-                                $starting_balance = $this->total_amount_for_report($filter_starting_data);
-
-
-                                $grand_parent_name = $account_info['grand_parent_name'];
-                                if (strtolower($grand_parent_name) ==  "assets" or strtolower($grand_parent_name) ==  "expenses"){
-                                    $net_movement += $debit - $credit;
-                                }
-                                else{
-                                    $net_movement += $credit - $debit;
-                                }
-
-                                $root_parents[$index]['account_values'][] = array(
-                                    "id" => $account_id,
-                                    "ending_balance" => $common->amount($ending_balance),
-                                    "name" => $account_info['name'],
-                                    "debit" => $common->amount($debit),
-                                    "credit" => $common->amount($credit),
-                                    "net_movement" => $common->amount($net_movement),
-                                    "starting_balance" => $common->amount($starting_balance),
-                                );
-
-                                $parent_total_ending_balance += $ending_balance;
-                                $parent_total_credit += $credit;
-                                $parent_total_debit += $debit;
-                                $parent_total_movement += $net_movement;
-                                $parent_total_starting_balance += $starting_balance;
-
-                                $total_debit += $debit;
-                                $total_credit += $credit;
-                            }
-
-                        }
-
-                        $root_parents[$index]['total_credit'] = $common->amount($parent_total_credit);
-                        $root_parents[$index]['total_debit'] = $common->amount($parent_total_debit);
-                        $root_parents[$index]['total_movement'] = $common->amount($parent_total_movement);
-                        $root_parents[$index]['total_starting_balance'] = $common->amount($parent_total_starting_balance);
-                        $root_parents[$index]['total_ending_balance'] = $common->amount($parent_total_ending_balance);
-                    }
-
-                    $return_object['rows'] = $root_parents;
-                    $return_object['equation'] = array(
-                        "total_debit" => $common->amount($total_debit),
-                        "total_credit" => $common->amount($total_credit),
-                    );
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
-
-        function cash_flow_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->cash_flow_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "cash_equivalent";
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-
-                    $cash_flow_template = $this->cash_flow_template();
-                    $cash_flow_template = $cash_flow_template['cash_flow_template'];
-                    $account_ids = array();
-                    foreach ($cash_flow_template as $field){
-                        $keys = array_keys($field);
-                        $account_ids = array_merge($account_ids,$field[$keys[1]]);
-                    }
-
-                    $account_types_data = $this->accounts_types_data();
-                    $account_types_data = $account_types_data['find_data'];
-
-
-                    $gross_cash_inflow = 0;
-                    $gross_cash_outflow = 0;
-                    $total_starting_balance = 0;
-                    $total_ending_balance = 0;
-                    $net_cash_change = 0;
-
-                    $bank_cashes_accounts_ids = array();
-                    foreach ($account_types_data as $account){
-                        $parent_name = $account['parent_name'];
-                        $grand_parent_name = $account['grand_parent_name'];
-                        if (strtolower($grand_parent_name) == "assets" and strtolower($parent_name ) == "bank and cash" ){
-                            $bank_cashes_accounts_ids[] = $account['id'];
-                        }
-                    }
-                    $account_ids = array_merge($account_ids,$bank_cashes_accounts_ids);
-
-                    //// the rule in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$start_date,$report_type);
-
-
-
-                    $inflow_serialize_data = array();
-                    $outflow_serialize_data = array();
-                    foreach ($cash_flow_template as $index => $field){
-                        $keys = array_keys($field);
-                        $field_key = $keys[1];
-                        $account_ids = $field[$field_key];
-                        $head_total = 0;
-                        $cash_flow_template[$index]['account_values'] = array();
-                        $account_total = 0;
-                        foreach ($account_ids as $account_id){
-                            $account_debit = 0;
-                            $account_credit = 0;
-                            $account_info = $common->filter_in_array($account_types_data,array(
-                                "id" => $account_id
-                            ),false);
-                            $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            foreach ($filter_last_data as $line_data){
-                                $account_credit += $line_data['total_credit'];
-                                $account_debit += $line_data['total_debit'];
-                                $account_total += $line_data['amount'];
-                            }
-
-                            $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            foreach ($filter_start_data as $line_data){
-                                $account_credit -= $line_data['total_credit'];
-                                $account_debit -= $line_data['total_debit'];
-                                $account_total -= $line_data['amount'];
-                            }
-                            $grand_parent_name = $account_info['grand_parent_name'];
-                            if ($account_total){
-                                if ($account_credit and $account_debit){
-                                    if (strtolower($grand_parent_name) ==  "assets" or strtolower($grand_parent_name) ==  "expenses"){
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($account_debit),
-                                            "name" => $account_info['name']." in",
-                                            "flow_type" => 'in',
-                                        );
-                                        $gross_cash_inflow += $account_debit;
-                                        $head_total += $account_debit;
-                                        $inflow_serialize_data[] = $account_debit;
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($common->negative_number($account_credit)),
-                                            "name" => $account_info['name']." out",
-                                            "flow_type" => 'out',
-                                        );
-                                        $gross_cash_outflow += $account_credit;
-                                        $head_total -= $account_credit;
-                                        $outflow_serialize_data[] = $account_credit;
-
-                                    }
-                                    else{
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($account_credit),
-                                            "name" => $account_info['name']." in",
-                                            "flow_type" => 'in',
-                                        );
-                                        $gross_cash_inflow += $account_credit;
-                                        $head_total += $account_credit;
-                                        $inflow_serialize_data[] = $account_credit;
-
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($common->negative_number($account_debit)),
-                                            "name" => $account_info['name']." out",
-                                            "flow_type" => 'out',
-                                        );
-                                        $gross_cash_outflow += $account_debit;
-                                        $head_total -= $account_debit;
-                                        $outflow_serialize_data[] = $account_debit;
-                                    }
-
-                                }
-                                elseif ($account_debit){
-                                    if (strtolower($grand_parent_name) ==  "assets" or strtolower($grand_parent_name) ==  "expenses"){
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($account_debit),
-                                            "name" => $account_info['name']."",
-                                            "flow_type" => 'in',
-                                        );
-                                        $gross_cash_inflow += $account_debit;
-                                        $head_total += $account_debit;
-                                        $inflow_serialize_data[] = $account_debit;
-                                    }
-                                    else{
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($common->negative_number($account_debit)),
-                                            "name" => $account_info['name']."",
-                                            "flow_type" => 'out',
-                                        );
-                                        $gross_cash_outflow += $account_debit;
-                                        $head_total += $common->negative_number($account_debit);
-                                        $outflow_serialize_data[] = $account_debit;
-                                    }
-                                }
-                                elseif ($account_credit){
-                                    if (strtolower($grand_parent_name) ==  "assets" or strtolower($grand_parent_name) ==  "expenses"){
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($common->negative_number($account_credit)),
-                                            "name" => $account_info['name']."",
-                                            "flow_type" => 'out',
-                                        );
-                                        $gross_cash_outflow += $account_credit;
-                                        $head_total += $common->negative_number($account_credit);
-                                        $outflow_serialize_data[] = $account_credit;
-                                    }
-                                    else{
-                                        $cash_flow_template[$index]['account_values'][] = array(
-                                            "id" => $account_id,
-                                            "amount" => $common->amount($account_credit),
-                                            "name" => $account_info['name']."",
-                                            "flow_type" => 'in',
-                                        );
-                                        $gross_cash_inflow += $account_credit;
-                                        $head_total += $account_credit;
-                                        $inflow_serialize_data[] = $account_credit;
-                                    }
-                                }
-
-                            }
-
-
-
-                        }
-
-                        $cash_flow_template[$index]['field_total'] = $head_total;
-                        $cash_flow_template[$index]['key'] = $field_key;
-                    }
-
-
-
-                    $main_heads = array("operating_activities","investing_activities","financing_activities");
-                    $summery = array(
-
-                    );
-
-                    foreach ($main_heads as $head){
-                        $filter_head_fields = $common->filter_in_array($cash_flow_template,array(
-                            "parent" => $head
-                        ));
-                        $total_heads = 0;
-                        $head_fields = array();
-                        foreach ($filter_head_fields as $field){
-                            $total_heads += $field['field_total'];
-                            $head_fields[] = array(
-                                "name" => $common->readable_text($field['key']),
-                                "label" => $field['key'],
-                                "amount" => $common->amount($field['field_total']),
-                                "account_values" => $field['account_values'],
-                            );
-                        }
-                        $head_info = array(
-                            "name" => $common->readable_text($head),
-                            "label" => $head,
-                            "amount" => $common->amount($total_heads),
-                            "fields" => $head_fields
-                        );
-                        $summery[] = $head_info;
-
-                    }
-
-                    $return_object['summery'] = $summery;
-
-
-                    $starting_balance_rows = array();
-                    $ending_balance_rows = array();
-
-                    foreach ($bank_cashes_accounts_ids as $account_id){
-                        $account_info = $common->filter_in_array($account_types_data,array(
-                            "id" => $account_id
-                        ),false);
-                        $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-                        $ending_amount = $this->total_amount_for_report($filter_last_data);
-
-                        $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-                        $starting_amount = $this->total_amount_for_report($filter_start_data);
-
-                        $total_starting_balance += $starting_amount;
-                        $total_ending_balance += $ending_amount;
-                        $starting_balance_rows[] = array(
-                            "id" => $account_id,
-                            "amount" => $common->amount($starting_amount),
-                            "name" => $account_info['name'],
-                        );
-                        $ending_balance_rows[] = array(
-                            "id" => $account_id,
-                            "amount" => $common->amount($ending_amount),
-                            "name" => $account_info['name'],
-                        );
-                    }
-                    $net_cash_change = $gross_cash_inflow - $gross_cash_outflow;
-                    $return_object['equation'] = array(
-                        "starting_balance_rows" => $starting_balance_rows,
-                        "ending_balance_rows" => $ending_balance_rows,
-                        "total_starting_balance" => $common->amount($total_starting_balance),
-                        "total_ending_balance" => $common->amount($total_ending_balance),
-                        "gross_cash_inflow" => $common->amount($gross_cash_inflow),
-                        "gross_cash_outflow" => $common->amount($gross_cash_outflow),
-                        "net_cash_change" => $common->amount($net_cash_change),
-                    );
-                    $return_object['serialize_data'] = array(
-                        "inflow" => $inflow_serialize_data,
-                        "outflow" => $outflow_serialize_data,
-                    );
-
-
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
-        function trial_balance_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->trial_balance_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-                    //// profit and loss report by above request information
-                    $profit_and_loss_data = array(
-                        "prior_range" => array(
-                            "title" => "Profit for all prior years",
-                            "amount" => 0,
-                            "link" => "#"
-                        ),
-
-                    );
-
-                    $above_year = $common->text_date_time("Y",$start_date." 00:00:00") - 1;
-                    $prior_year_start_date = $above_year."-01-01";
-                    $prior_year_end_date = $common->last_date_of_date($above_year."-12-01");
-                    $_REQUEST['start_date'] = $prior_year_start_date;
-                    $_REQUEST['end_date'] = $prior_year_end_date;
-                    $profit_by_prior_years = $this->profit_and_loss_report_data();
-                    if (isset($profit_by_prior_years['equation'])){
-                        $profit_and_loss_data['prior_range']['amount'] = $profit_by_prior_years['equation']['net_profit'];
-                        $prior_year_link = "profit-and-loss-report/";
-                        $prior_year_link .= $profit_by_prior_years['report_type']."/";
-                        $prior_year_link .= $profit_by_prior_years['start_date']."/";
-                        $prior_year_link .= $profit_by_prior_years['end_date']."/";
-                        $prior_year_link .= $profit_by_prior_years['branch_id']."";
-                        $profit_and_loss_data['prior_range']['link'] = $prior_year_link;
-                    }
-
-
-                    $account_ids = array();
-
-                    $account_types_data = $this->accounts_types_data(false);
-                    $account_types_data = $account_types_data['find_data'];
-                    $accounts_root_parents = array(
-                        array("label" =>"assets","account_ids" => array()),
-                        array("label" => "liabilities","account_ids" => array()),
-                        array("label" => "equity", "account_ids" => array()),
-                        array("label" => "income", "account_ids" => array()),
-                        array("label" => "expenses", "account_ids" => array())
-                    );
-                    foreach ($account_types_data as $account){
-                        $account_ids[] = $account['id'];
-                        foreach ($accounts_root_parents as $index => $parent){
-                            $head = $parent['label'];
-                            if ($head == strtolower($account['grand_parent_name'])){
-                                $accounts_root_parents[$index]['account_ids'][] = $account['id'];
-                            }
-                        }
-                    }
-
-
-                    $total_credit = 0;
-                    $total_debit = 0;
-
-
-                    //// the rule of profit and loss report in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$start_date,$report_type);
-
-                    foreach ($accounts_root_parents as $index => $field){
-                        $field_key = $field['label'];
-                        $account_ids = $field['account_ids'];
-                        $credit_head_total = 0;
-                        $debit_head_total = 0;
-                        $accounts_root_parents[$index]['account_values'] = array();
-                        foreach ($account_ids as $account_id){
-
-                            $account_info = $common->filter_in_array($account_types_data,array(
-                                "id" => $account_id
-                            ),false);
-                            $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $last_amount = $this->total_amount_for_report($filter_last_data);
-
-
-                            $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                                "account_id" => $account_id
-                            ));
-                            $start_amount = $this->total_amount_for_report($filter_start_data);
-                            $account_total = $last_amount - $start_amount;
-
-                            if ($account_total){
-                                $debit = 0;
-                                $credit = 0;
-                                $calculate_side = "debit";
-
-                                if (($field_key == "assets" or $field_key == "expenses") and $account_total < 0){
-                                    $calculate_side = "credit";
-                                }
-                                elseif(($field_key == "liabilities" or $field_key == "equity" or $field_key == "income") and $account_total > 0){
-                                    $calculate_side = "credit";
-                                }
-                                $account_total = abs($account_total);
-                                if ($calculate_side == "debit"){
-                                    $debit += $account_total;
-                                    $debit_head_total += $account_total;
-                                    $total_debit += $account_total;
-                                }
-                                else{
-                                    $credit += $account_total;
-                                    $credit_head_total += $account_total;
-                                    $total_credit += $account_total;
-                                }
-                                $accounts_root_parents[$index]['account_values'][] = array(
-                                    "id" => $account_id,
-                                    "name" => $account_info['name'],
-                                    "debit" => $common->amount($debit),
-                                    "credit" => $common->amount($credit),
-                                );
-                            }
-
-                        }
-
-                        /// distribution profit loss data in template
-                        if ($field_key == "equity"){
-                            $prior_year_range_amount = $profit_and_loss_data['prior_range']['amount'];
-                            if ($common->number($prior_year_range_amount)){
-                                $debit = 0;
-                                $credit = 0;
-                                $calculate_side = "debit";
-
-                                if (($field_key == "assets" or $field_key == "expenses") and $prior_year_range_amount < 0){
-                                    $calculate_side = "credit";
-                                }
-                                elseif(($field_key == "liabilities" or $field_key == "equity" or $field_key == "income") and $prior_year_range_amount > 0){
-                                    $calculate_side = "credit";
-                                }
-                                $prior_year_range_amount = abs($prior_year_range_amount);
-                                if ($calculate_side == "debit"){
-                                    $debit += $prior_year_range_amount;
-                                    $debit_head_total += $prior_year_range_amount;
-                                    $total_debit += $prior_year_range_amount;
-                                }
-                                else{
-                                    $credit += $prior_year_range_amount;
-                                    $credit_head_total += $prior_year_range_amount;
-                                    $total_credit += $prior_year_range_amount;
-                                }
-
-                                $accounts_root_parents[$index]['account_values'][] = array(
-                                    "id" => 'manual',
-                                    "name" => $profit_and_loss_data['prior_range']['title'],
-                                    "link" => $profit_and_loss_data['prior_range']['link'],
-                                    "debit" => $common->amount($debit),
-                                    "credit" => $common->amount($credit),
-                                );
-                            }
-
-                        }
-                        $accounts_root_parents[$index]['credit_total'] = $common->amount($credit_head_total);
-                        $accounts_root_parents[$index]['debit_total'] = $common->amount($debit_head_total);
-                        $accounts_root_parents[$index]['name'] = $common->readable_text($field_key);
-                    }
-
-
-
-
-                    $return_object['details'] = $accounts_root_parents;
-
-                    $return_object['total_debit'] = $common->amount($total_debit);
-                    $return_object['total_credit'] = $common->amount($total_credit);
-
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
-        function sales_taxes_report_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->sales_taxes_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                $return_object['start_date'] = $start_date;
-                $return_object['end_date'] = $end_date;
-                $return_object['start_date_string'] = $start_date_string;
-                $return_object['end_date_string'] = $end_date_string;
-                $return_object['report_type'] = $report_type;
-                $return_object['branch_id'] = $_REQUEST['branch_id'];
-                try{
-                    $account_ids = array();
-                    $account_types_data = $this->accounts_types_data(false);
-                    $account_types_data = $account_types_data['find_data'];
-                    $accounts_root_parents = array(
-                        array("label" =>"assets","account_ids" => array()),
-                        array("label" => "liabilities","account_ids" => array()),
-                        array("label" => "equity", "account_ids" => array()),
-                        array("label" => "income", "account_ids" => array()),
-                        array("label" => "expenses", "account_ids" => array())
-                    );
-                    foreach ($account_types_data as $account){
-                        if (strtolower($account['parent_name']) == 'sales taxes' and strtolower($account['grand_parent_name']) == 'liabilities'){
-                            $account_ids[] = $account['id'];
-                        }
-                    }
-
-                    //// the rule of profit and loss report in date range by ending balance = end date data - start date data
-                    $last_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$end_date,$report_type);
-                    $start_date_ending_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$start_date,$report_type);
-                    $starting_balance_date = $common->next_time(-1,0,0,"Y-m-d",$start_date." 00:00:00");
-                    $starting_balance_data = $common->ending_balances(array(),$branch_id,$account_ids,$starting_balance_date,$report_type);
-
-                    $sales_and_purchases = array(
-                        "rows" => array(),
-                        "account_ids" => $account_ids,
-                    );
-                    $payment_and_balance_owning = array(
-                        "rows" => array(),
-                    );
-
-                    $document_source_ids = array();
-                    foreach ($account_ids as $account_id){
-                        $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-                        foreach ($filter_last_data as $last_data){
-                            $document_source_wise_data = json_decode($last_data['document_source_wise_total'],true);
-                            if (gettype($document_source_wise_data) == 'array'){
-                                $document_source_ids = array_merge($document_source_ids,array_keys($document_source_wise_data));
-                            }
-
-                        }
-
-                        $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-                        foreach ($filter_start_data as $start_data){
-                            $document_source_wise_data = json_decode($start_data['document_source_wise_total'],true);
-                            if (gettype($document_source_wise_data) == 'array') {
-                                $document_source_ids = array_merge($document_source_ids,array_keys($document_source_wise_data));
-                            }
-                        }
-                    }
-
-                    $join_document_source_ids = $common->sql_in_maker($document_source_ids);
-                    $document_source_list = $common->retriever("map_sources","*","where id in($join_document_source_ids)",array(),true);
-
-                    $total_sale_tax = 0;
-                    $total_purchase_tax = 0;
-                    $total_net_tax_owning = 0;
-
-                    $total_starting_balance = 0;
-                    $total_payment_tax_owning = 0;
-                    $total_government_payment = 0;
-                    $total_ending_balance = 0;
-                    foreach ($account_ids as $account_id){
-                        /// rule is last amount - start amount
-
-                        $sale_tax = 0;
-                        $purchase_tax = 0;
-                        $sale_subjective = 0;
-                        $purchase_subjective = 0;
-                        $government_payment = 0;
-                        $account_info = $common->filter_in_array($account_types_data,array(
-                            "id" => $account_id
-                        ),false);
-                        $filter_last_data = $common->filter_in_array($last_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-
-                        foreach ($filter_last_data as $last_data){
-                            $document_source_wise_data = json_decode($last_data['document_source_wise_total'],true);
-                            if (gettype($document_source_wise_data) == 'array'){
-                                foreach ($document_source_wise_data as $key => $info){
-
-                                    $document_source_info = $common->filter_in_array($document_source_list,array(
-                                        "id" => $key
-                                    ),false);
-                                    if ($document_source_info){
-                                        $additional_name = $document_source_info['additional_name'];
-                                        $self_amount = $info['self_amount'];
-                                        $subjective_amount = $info['subjective_amount'];
-                                        if ($additional_name == 'sale_tax'){
-                                            $sale_tax += $self_amount;
-                                            $sale_subjective += $subjective_amount;
-                                        }
-                                        elseif ($additional_name == 'purchase_tax'){
-                                            $purchase_tax += $self_amount;
-                                            $purchase_subjective += $subjective_amount;
-                                        }
-                                        elseif ($additional_name == 'government_payment'){
-                                            $government_payment += $self_amount;
-                                        }
-
-                                    }
-                                    else{
-                                        $return_object['errors'][] = "Document source info not found of $key";
-                                    }
-                                }
-                            }
-
-                        }
-
-
-                        $filter_start_data = $common->filter_in_array($start_date_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-
-                        foreach ($filter_start_data as $start_data){
-                            $document_source_wise_data = json_decode($start_data['document_source_wise_total'],true);
-                            if (gettype($document_source_wise_data) == 'array'){
-                                foreach ($document_source_wise_data as $key => $info){
-                                    $document_source_info = $common->filter_in_array($document_source_list,array(
-                                        "id" => $key
-                                    ),false);
-                                    if ($document_source_info){
-                                        $additional_name = $document_source_info['additional_name'];
-                                        $self_amount = $info['self_amount'];
-                                        $subjective_amount = $info['subjective_amount'];
-                                        if ($additional_name == 'sale_tax'){
-                                            $sale_tax -= $self_amount;
-                                            $sale_subjective -= $subjective_amount;
-                                        }
-                                        elseif ($additional_name == 'purchase_tax'){
-                                            $purchase_tax -= $self_amount;
-                                            $purchase_subjective -= $subjective_amount;
-                                        }
-                                        elseif ($additional_name == 'government_payment'){
-                                            $government_payment -= $self_amount;
-                                        }
-                                    }
-                                    else{
-                                        $return_object['errors'][] = "Document source info not found";
-                                    }
-                                }
-                            }
-
-                        }
-
-
-
-                        $net_tax_owning = $sale_tax - $purchase_tax;
-                        if ($common->number($sale_tax) or $common->number($purchase_tax) or $common->number($sale_subjective) or
-                            $common->number($purchase_subjective) or $common->number($net_tax_owning)){
-                            $sales_and_purchases['rows'][] = array(
-                                "id" => $account_id,
-                                "name" => $account_info['name'],
-                                "sale_tax" => $common->amount($sale_tax),
-                                "purchase_tax" => $common->amount($purchase_tax),
-                                "sale_subjective" => $common->amount($sale_subjective),
-                                "purchase_subjective" => $common->amount($purchase_subjective),
-                                "net_tax_owning" => $common->amount($net_tax_owning),
-                            );
-                        }
-
-                        $total_sale_tax += $sale_tax;
-                        $total_purchase_tax += $purchase_tax;
-                        $total_net_tax_owning += $net_tax_owning;
-
-                        //// payment and balance owning
-                        $filter_starting_balance_data = $common->filter_in_array($starting_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-
-                        $starting_balance = 0;
-                        foreach ($filter_starting_balance_data as $starting_data){
-                            $document_source_wise_data = json_decode($starting_data['document_source_wise_total'],true);
-                            if (gettype($document_source_wise_data) == 'array'){
-                                foreach ($document_source_wise_data as $key => $info){
-
-                                    $document_source_info = $common->filter_in_array($document_source_list,array(
-                                        "id" => $key
-                                    ),false);
-                                    if ($document_source_info){
-                                        $additional_name = $document_source_info['additional_name'];
-                                        $self_amount = $info['self_amount'];
-                                        $subjective_amount = $info['subjective_amount'];
-                                        if ($additional_name == 'sale_tax'){
-                                            $starting_balance += $self_amount;
-                                        }
-                                        elseif ($additional_name == 'purchase_tax'){
-                                            $starting_balance -= $self_amount;
-                                        }
-                                    }
-                                    else{
-                                        $return_object['errors'][] = "Document source info not found of $key";
-                                    }
-                                }
-                            }
-
-                        }
-
-                        $ending_balance = $net_tax_owning - $government_payment;
-                        if ($common->number($starting_balance) or $common->number($net_tax_owning) or $common->number($government_payment) or
-                            $common->number($ending_balance) ){
-
-                            $payment_and_balance_owning['rows'][] = array(
-                                "id" => $account_id,
-                                "name" => $account_info['name'],
-                                "starting_balance" => $common->amount($starting_balance),
-                                "net_tax_owning" => $common->amount($net_tax_owning),
-                                "government_payment" => $common->amount($government_payment),
-                                "ending_balance" => $common->amount($ending_balance),
-                            );
-                        }
-
-
-                        $total_starting_balance += $starting_balance;
-                        $total_payment_tax_owning += $net_tax_owning;
-                        $total_government_payment += $government_payment;
-                        $total_ending_balance += $ending_balance;
-
-
-
-
-                    }
-
-                    $return_object['sales_and_purchases'] = $sales_and_purchases;
-                    $return_object['sales_and_purchases']['equation'] = array(
-                        "total_sale_tax" => $common->amount($total_sale_tax),
-                        "total_purchase_tax" => $common->amount($total_purchase_tax),
-                        "total_net_tax_owning" => $common->amount($total_net_tax_owning),
-                    );
-
-                    $return_object['payments_and_balances'] = $payment_and_balance_owning;
-                    $return_object['payments_and_balances']['equation'] = array(
-                        "total_starting_balance" => $common->amount($total_starting_balance),
-                        "total_ending_balance" => $common->amount($total_ending_balance),
-                        "total_net_tax_owning" => $common->amount($total_payment_tax_owning),
-                        "total_government_payment" => $common->amount($total_government_payment),
-                    );
-
-
-
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
-        function transactions_report(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $validator = new data_validator($common->connection);
-            $validation = $validator->transactions_report_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->common->session_accounts_map_info();
-                $accounts_map = $accounts_map_info['accounts_map'];
-                if (!$accounts_map){
-                    $return_object['errors'][] = "Accounts map not set";
-                }
-                $branch_id = "";
-                if (isset($_REQUEST['branch_id'])){
-                    $branch_id = $_REQUEST['branch_id'];
-                    if (!$branch_id){
-                        $branch_id = $common->logged_branch_id();
-                    }
-                    elseif ($branch_id == "all"){
-                        $branch_id = "";
-                    }
-                }
-                else{
-                    $branch_id = $common->logged_branch_id();
-                }
-
-                $report_type = "accural_paid_unpaid";
-                if (isset($_REQUEST['report_type'])){
-                    if ($_REQUEST['report_type']){
-                        $report_type = $_REQUEST['report_type'];
-                    }
-
-                }
-                $start_date = $_REQUEST['start_date'];
-                $end_date = $_REQUEST['end_date'];
-                $start_date_string = $common->text_date_time("M d,Y",$start_date." 00:00:00");
-                $end_date_string = $common->text_date_time("M d,Y",$end_date." 00:00:00");
-                $ending_balance_date = $common->next_time(-1,0,0,"Y-m-d",$start_date." 00:00:00");
-                $return_object['date_range_string'] = $start_date_string." to ".$end_date_string;
-                try{
-                    $user_id = "";
-                    $selected_accounts_type = "";
-                    if (isset($_REQUEST['accounts_type'])){
-                        $selected_accounts_type = $_REQUEST['accounts_type'];
-                    }
-                    if (isset($_REQUEST['user_id'])){
-                        if ($_REQUEST['user_id'] != "all"){
-                            $user_id = $_REQUEST['user_id'];
-                        }
-                    }
-                    if (!$selected_accounts_type){
-                        $selected_accounts_type = "all";
-                    }
-
-                    $accounts_ids = array();
-                    if ($selected_accounts_type != "all"){
-                        $accounts_ids[] = $selected_accounts_type;
-                    }
-                    else{
-                        $accounts_types_data = $this->accounts_types_data();
-                        if (isset($accounts_types_data['find_data'])){
-                            $accounts_types = $accounts_types_data['find_data'];
-
-                            foreach ($accounts_types as $account){
-                                $accounts_ids[] = $account['id'];
-                            }
-                        }
-                    }
-
-                    $now = $common->custom_time();
-                    $source_ids = array();
-                    if ($user_id){
-                        $source_ids[] = $user_id;
-
-                    }
-                    $last_ending_balance_data = $common->ending_balances($source_ids,$branch_id,$accounts_ids,$ending_balance_date,$report_type);
-
-                    $join_account_ids = $common->sql_in_maker($accounts_ids);
-                    $branch_items_by_accounts_sql = "left join branch_items on map_sources.dependency = branch_items.branch_item_id 
-                    left join items on items.item_id = branch_items.item_id 
-                    left join item_units on item_units.id = items.default_unit_id 
-                    where map_sources.id in($join_account_ids)
-                    ";
-                    $branch_items_by_accounts = $common->retriever("map_sources","map_sources.id,item_units.unit_name",$branch_items_by_accounts_sql,array(),true);
-
-                    $reports_data = $this->report_data_by_account_param($accounts_ids,$start_date,$end_date,true,false,$branch_id,false,$user_id,array(),$report_type);
-                    function total_amount($sources,$common) {
-                        $total_amount = 0;
-                        foreach ($sources as $source){
-                            $amount = $source['amount'];
-
-                            $total_amount += $amount;
-                        }
-                        return $total_amount;
-                    }
-                    $arranged_data = array();
-                    $accounts_info_by_accounts_ids = $this->accounts_ids_info($accounts_ids);
-                    if (!$accounts_info_by_accounts_ids){
-                        $return_object['errors'][] = "Accounts data not found by account ids";
-                    }
-                    foreach ($accounts_info_by_accounts_ids as $account_info){
-                        $account_id = $account_info['id'];
-                        $ending_balance = 0;
-                        $ending_balance_data = $common->filter_in_array($last_ending_balance_data,array(
-                            "account_id" => $account_id
-                        ));
-                        foreach ($ending_balance_data as $info){
-                            $ending_balance += $info['amount'];
-                        }
-                        $starting_balance = $ending_balance;
-                        $account_change = 0;
-
-                        $total_debit = 0;
-                        $total_credit = 0;
-
-                        $filter_data = $common->filter_in_array($reports_data,array(
-                            "account_source" => $account_id
-                        ));
-                        foreach ($filter_data as $index => $item){
-                            $amount = $item['amount'];
-                            $transaction_type = $item['transaction_type'];
-                            $grand_parent_name = $item['grand_parent_name'];
-
-                            if (strtolower($grand_parent_name) ==  "assets" or strtolower($grand_parent_name) ==  "expenses"){
-                                if ($transaction_type == "debit"){
-                                    $ending_balance += $amount;
-                                    $total_debit += $amount;
-                                    $account_change += $amount;
-                                }
-                                else{
-                                    $ending_balance -= $amount;
-                                    $account_change -= $amount;
-                                    $total_credit += $amount;
-                                }
-                            }
-                            else{
-                                if ($transaction_type == "credit"){
-                                    $ending_balance += $amount;
-                                    $account_change += $amount;
-                                    $total_credit += $amount;
-                                }
-                                else{
-                                    $ending_balance -= $amount;
-                                    $account_change -= $amount;
-                                    $total_debit += $amount;
-                                }
-                            }
-
-                            $filter_data[$index]['line_balance'] = $ending_balance;
-                            $filter_data[$index]['time'] = $common->text_date_time("M d, Y",$item['time']);
-
-                        }
-
-                        if ($filter_data){
-                            $stock_account = 0;
-                            $unit_name = 0;
-                            $account_grand_parent_name = $account_info['grand_parent_name'];
-                            $account_parent_name = $account_info['parent_name'];
-                            if (strtolower($account_grand_parent_name) == 'assets' and strtolower($account_parent_name) == 'stock'){
-                                $stock_account = 1;
-                                $filter_branch_item = $common->filter_in_array($branch_items_by_accounts,array(
-                                    "id" => $account_id,
-                                ),false);
-                                if ($filter_branch_item){
-                                    $unit_name = $filter_branch_item['unit_name'];
-                                }
-                            }
-                            $arranged_data[] = array(
-                                "account_name" => $account_info['name'],
-                                "path" => "Under: ".$account_info['grand_parent_name']." > ".$account_info['parent_name'],
-                                "total_debit" => $total_debit,
-                                "total_credit" => $total_credit,
-                                "ending_balance" => $ending_balance,
-                                "starting_balance" => $starting_balance,
-                                "stock_account" => $stock_account,
-                                "unit_name" => $unit_name,
-                                "account_change" => $account_change,
-                                "rows" => $filter_data,
-                            );
-                        }
-
-
-                    }
-
-                    $return_object['report_data'] = $arranged_data;
-
-                    $return_object['status'] = 1;
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-            }
-
-
-            return $return_object;
-        }
         function income_expense_by_user_report($type = "income"){
             $return_object = array(
                 "status" => 0,
@@ -16449,6 +14014,279 @@
                 $return_object['status'] = 1;
             }
             return $return_object;
+
+        }
+
+    }
+    class accounts_retrieve{
+        function bank_cash_types(){
+            $debugger = new Debugger();
+            $debugger->data = (new BankCash())->bank_cash_types();
+            $debugger->status = 1;
+
+            return $debugger;
+        }
+        function bank_cashes($branch_id=null){
+            return (new BankCash())->get_bank_cashes($branch_id)->conclusion();
+        }
+        public function get_business_types($stock_type=0){
+            $debugger = new Debugger();
+            $debugger->data = (new BusinessType())->get_business_types($stock_type);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+        public function get_all_business_types(){
+            $debugger = new Debugger();
+            $debugger->data = (new BusinessType())->get_all_business_types();
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+        function profit_and_loss_report_data($export=false){
+            $request_instance = new ProfitLossReport();
+            return $request_instance->get_report($export)->conclusion();
+        }
+
+        function ending_balance_dates(){
+            $debugger = new Debugger();
+            $request_instance = new AccountsEndingBalance();
+            $debugger->data = array(
+                'start_date' => $request_instance->get_first_entry_date(),
+                'end_date' => $request_instance->get_last_entry_date(),
+            );
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+        function sale_dates(){
+            $debugger = new Debugger();
+            $request_instance = new Sale();
+            $debugger->data = array(
+                'start_date' => $request_instance->get_first_entry_date(),
+                'end_date' => $request_instance->get_last_entry_date(),
+            );
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+        function get_earning_transfer_data(){
+            $request_instance = new ProfitLossReport();
+            $end_date = (new AccountsEndingBalance($request_instance->assistant->crud->connection))->get_last_entry_date();
+            $_REQUEST['end_date'] = $end_date;
+            $_REQUEST['start_date'] = $end_date;
+
+            $result = $request_instance->get_report();
+            $result->add_property('end_date',$end_date);
+            return $result->conclusion();
+        }
+        function trial_balance_report_data($export=false){
+            $request_instance = new TrialBalanceReport();
+            return $request_instance->get_report($export)->conclusion();
+        }
+        function balance_sheet_report_data($export=false){
+            $request_instance = new BalanceSheetReport();
+            return $request_instance->get_report($export)->conclusion();
+        }
+        function get_report_requirement($page_label){
+
+            $request_instance = new ReportPageRequirement();
+            return $request_instance->get_report_requirement($page_label);
+
+        }
+        function initial_accounts($business_type_id){
+            $request_instance = new InitialAccountHead();
+            return $request_instance->get($business_type_id)->conclusion();
+        }
+
+        function map_sources($source_type,$exclude_map=false,$accounts_category=null,$include_advance_type=true){
+
+            $primary_account_instance = new PrimaryAccount();
+            $secondary_account_instance = new SecondaryAccount($primary_account_instance->assistant->crud->connection);
+            $primary_accounts = $primary_account_instance->get_primary_accounts($accounts_category)->data;
+            $secondary_accounts = $secondary_account_instance->get_secondary_accounts($accounts_category)->data;
+            $initial_accounts = new Debugger();
+            $initial_accounts->add_property("primary_accounts",$primary_accounts);
+            $initial_accounts->add_property("secondary_accounts",$secondary_accounts);
+            $initial_accounts->status = 1;
+            return $initial_accounts->conclusion();
+        }
+        function account_source_childes($parent_id,$extra_type=null){
+            $request_instance = new AccountHead();
+            return $request_instance->get_accounts_heads($parent_id)->conclusion();
+        }
+        function account_source_childes_with_elements($parent_id,$document_type_id){
+            $request_instance = new AccountHead();
+            return $request_instance->get_accounts_heads_with_document_element_assign($parent_id,$document_type_id)->conclusion();
+        }
+        function primary_account_info($id){
+            $request_instance = new PrimaryAccount();
+            $request_instance->update_properties($id);
+            return $request_instance->get_primary_account();
+        }
+        function secondary_account_info($id){
+            $request_instance = new SecondaryAccount();
+            $request_instance->update_properties($id);
+            return $request_instance->get_secondary_account();
+        }
+        function transactions_report($export=false){
+            return (new TransactionReport())->get_report($export)->conclusion();
+        }
+
+        function cash_book_report($export=false){
+            return (new CashBookReport())->get_report($export)->conclusion();
+        }
+
+        function stock_transactions_report($export=false){
+            return (new StockTransactionReport())->get_report($export)->conclusion();
+        }
+
+        function stock_report($export=false){
+            return (new StockReport())->get_report($export)->conclusion();
+        }
+        function sale_report($export=false){
+            return (new SaleReport())->get_report($export)->conclusion();
+        }
+        function customer_balance_report($export=false){
+            return (new CustomerBalanceReport())->get_report($export)->conclusion();
+        }
+        function supplier_balance_report($export=false){
+            return (new SupplierBalanceReport())->get_report($export)->conclusion();
+        }
+        function get_document_element_maps($business_type_id){
+            $debugger = new Debugger();
+            $request_instance = new DocumentElementsInAccounts();
+            $debugger->data = $request_instance->get_document_element_maps($business_type_id);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+        function get_accounts_mask_types($business_type_id){
+            $_REQUEST['business_type_id'] = $business_type_id;
+            $debugger = new Debugger();
+            $request_instance = new AccountsMask();
+            $debugger->data = $request_instance->mask_list();
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+        function get_accounts_report_template($template){
+            $debugger = new Debugger();
+            $request_instance = new AccountsReportTemplate();
+            $debugger->add_property('business_type_id',$request_instance->business_type_id);
+            $debugger->data = $request_instance->mask_list($template);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+        function get_accounts_report_template_mask_list($template){
+            $debugger = new Debugger();
+            $request_instance = new AccountsReportTemplate();
+            $debugger->data = $request_instance->get_accounts_mask_list($template);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+        function cash_flow_report_data($export=false){
+            return (new CashFlowReport())->get_report($export)->conclusion();
+        }
+
+        function get_accounts_mask_list($business_type_id){
+            $debugger = new Debugger();
+            $request_instance = new AccountsMask();
+            $debugger->data = $request_instance->get_accounts_mask_list($business_type_id);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+
+        function accounts_types_data($business_type_id){
+            $debugger = new Debugger();
+            $debugger->data = (new AccountHead())->accounts_types_data($business_type_id);
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+        function get_stock_account(){
+            $debugger = new Debugger();
+            $debugger->data = (new AccountsMask())->get_stock_account();
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
+
+        function accounts_head_maps($account_ids,$document_type_id){
+            return (new AccountHeadMap())->get_accounts_head_maps($account_ids,$document_type_id)->conclusion();
+        }
+
+
+        function settings_business_category($id,$document_type_option_id=null){
+            $request_instance = new BusinessType();
+            $request_instance->update_properties($id,true,array(
+                'document_type_option_id' => $document_type_option_id
+            ));
+            return $request_instance->get_business_type();
+        }
+        public function get_branches($requirement=array(),$limit=0,$skip=0){
+            $debugger = new Debugger();
+            $array_instance = new ArrayAction();
+            $assistant = new CommonAssistant($this->common->connection);
+
+            $search_keyword = $requirement['search_keyword'] ?? '';
+            $type = $requirement['type'] ?? '';
+            $branch_ids = $requirement['branch_ids'] ?? '';
+            if (gettype($branch_ids) != 'array'){
+                $branch_ids = explode(",",$branch_ids);
+            }
+
+            $branch_ids = $array_instance->remove_empty_elements($branch_ids);
+
+            $columns = $assistant->crud->columns_by_model(new App\Branch\Model\BranchListView());
+            $sql = " where  branches.active != :delete ";
+            $data = array(
+                ":delete" => 2,
+            );
+
+
+            if ($search_keyword){
+                $sql .= " and (branches.name like :name) ";
+                $data[':name'] = "%".$search_keyword."%";
+            }
+
+            if ($branch_ids){
+                $join_branch_ids = $assistant->crud->sql_in_maker($branch_ids);
+                $sql .= " and branches.branch_id in($join_branch_ids) ";
+            }
+
+            $logged_user_type = $assistant->client->logged_user_type();
+
+            if ($logged_user_type and $logged_user_type == "admin"){
+                $access_instance = new Access($assistant->crud->connection);
+                $user_id = $assistant->client->logged_user_id();
+
+                $permission_branches = $access_instance->get_accesses($user_id,"permission_branch","admin");
+                $branch_ids = array();
+                foreach ($permission_branches as $branch){
+                    $branch_ids[] = $branch['value'];
+                }
+                $join_branch_ids = $assistant->crud->sql_in_maker($branch_ids);
+                $sql .= " and branches.branch_id in($join_branch_ids) ";
+            }
+
+
+            if ($limit){
+                $sql .= " limit $skip,$limit ";
+            }
+            $debugger->data = $assistant->crud->retriever("branches",$columns,$sql,$data,true);
+            $debugger->status = 1;
+
+            $debugger->add_property("limit", $limit);
+            $debugger->add_property("limit_action", $branch_ids ? 0 : 1);
+            return $debugger;
+
+        }
+        function estimate_branches($keyword,$skip=0,$type=null){
+
+            return $this->get_branches(array(
+                "search_keyword" => $keyword,
+                "type" => $type,
+                "branch_ids" => $_REQUEST['branch_ids'] ?? ''
+            ),100,$skip)->conclusion();
 
         }
 

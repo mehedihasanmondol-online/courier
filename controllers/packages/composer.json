@@ -21,11 +21,25 @@
         "ifsnop/mysqldump-php": "^2.8",
         "piwik/device-detector": "^3.12",
         "nimmneun/onesheet": "^1.2",
-        "gumlet/php-image-resize": "^2.0"
+        "gumlet/php-image-resize": "^2.0",
+        "mauretto78/array-query": "^1.19",
+        "m1/env": "^2.2",
+        "minishlink/web-push": "^6.0"
     },
     "autoload": {
         "classmap": [
-            "../handler/","other/"
+            "../handler/",
+            "other/",
+            "customization/",
+            "../app/",
+            "../assistant/",
+            "../authentication/",
+            "../middleware/",
+            "../record/",
+            "../share/",
+            "../system/",
+            "../interface/",
+            "../installer/"
         ]
     }
 }

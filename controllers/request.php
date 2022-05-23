@@ -1,7 +1,7 @@
 <?php
 
     require_once "../define.php";
-    require_once(project_root.'controllers/packages/vendor/autoload.php');
+    require_once(PROJECT_ROOT.'controllers/packages/vendor/autoload.php');
 
     $return_object = array(
         "status" => 0,

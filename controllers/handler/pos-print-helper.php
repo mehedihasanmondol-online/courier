@@ -1,5 +1,4 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
 
     /* A wrapper to do organise item names & prices into columns */
     class item

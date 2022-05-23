@@ -18,11 +18,6 @@ class Integer extends Rule
      */
     public function check($value): bool
     {
-        $match = preg_match('/\D/',$value);
-        if (!$match){
-            $value = intval($value);
-        }
-
         return filter_var($value, FILTER_VALIDATE_INT) !== false;
     }
 }

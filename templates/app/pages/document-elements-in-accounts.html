@@ -1,0 +1,88 @@
+<div id="page_content_inner" ng-controller="document_elements_in_accounts">
+    <div class="md-card">
+        <div class="md-card-content">
+            <h5 class="heading_c uk-margin-bottom">Document elements in accounts
+            <a class="uk-float-right" data-uk-tooltip="" title="Chart of accounts settings" href="chart-of-accounts/((business_type_id))"><i class="material-icons md-icon">update</i> </a>
+            </h5>
+            <form class="document-element-form" id="form" data-ng-submit="submit()">
+                <div ng-repeat="document_type in document_types" class="uk-margin-bottom">
+                    <div class="" ng-repeat="document_type_option in document_type.options">
+                        <h4 class="heading_a uk-text-primary uk-text-italic">((document_type.name)) -> ((document_type_option.name))</h4>
+                        <div  ng-repeat="element in document_type_option.options">
+                            <div class="uk-grid uk-grid-divider element-item" data-selection-type="((element.accounts_selection_type))" data-element-id="((element.id))"  data-uk-grid-margin="">
+                                <div class="uk-width-medium-2-10 uk-text-right">
+                                    <p class="uk-padding-top">((element.name))</p>
+                                    <input type="hidden" name="document_element_ids[]" value="((element.id))">
+                                </div>
+                                <div class="uk-width-medium-8-10">
+
+                                    <div dynamic-fields-counter="0" data-dynamic-fields="field_template_((element.id))" data-json-string='{"element_id":"((element.id))"}'>
+
+
+                                    </div>
+                                    <script id="field_template_((element.id))" type="text/x-handlebars-template">
+
+
+                                        <div class="form_section">
+                                            {{#if index}}<hr class="hr">{{/if}}
+                                            <div class="uk-input-group">
+                                                <div class="uk-grid" data-uk-grid-margin="">
+                                                    <div class="uk-width-medium-1-10">{{calc index '+' 1}}.</div>
+                                                    <div class="uk-width-medium-4-10">
+                                                        <label>Account</label>
+                                                        <div class="uk-input-group">
+                                                            <select class="account-head-selectize" name="{{element_id}}_account_ids[]" data-default-value="{{accounts_id}}" data-selection-type="{{account_selection_type}}">
+                                                                <option value="">Account</option>
+                                                            </select>
+                                                            <span class="uk-input-group-addon">
+                                                                <input class="account-selection-type" type="hidden" name="{{element_id}}_account_selection_types[]" value="{{account_selection_type}}">
+                                                                <a href="#" data-uk-tooltip="" title="{{#ifCond account_selection_type '==' 'accounts_head'}} Get accounts group {{/ifCond}} {{#ifCond account_selection_type '==' 'secondary_account'}} Get accounts heads {{/ifCond}}" class="account-change-button"><i class="material-icons md-icon">autorenew</i> </a>
+                                                            </span>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="uk-width-medium-2-10">
+                                                        <label>Transaction type</label>
+                                                        <select class="transaction-type-selectize"  name="{{element_id}}_transaction_types[]"  data-default-value="{{transaction_type}}">
+                                                            <option value="">Transaction type</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="uk-width-medium-3-10">
+                                                        <label>Transaction method</label>
+                                                        <select class="transaction-method-selectize"  name="{{element_id}}_transaction_methods[]"  data-default-value="{{transaction_method}}">
+                                                            <option value="">Transaction method</option>
+                                                        </select>
+                                                    </div>
+
+                                                </div>
+
+                                                <span class="uk-input-group-addon">
+                                                    {{#if delete_button}}
+                                                <a href="#" class="btnSectionRemove"><i class="material-icons md-24">&#xE872;</i></a>
+                                                    {{else}}
+                                                <a href="#" class="btnSectionClone"><i class="material-icons md-24">&#xE146;</i></a>
+
+                                                    {{/if}}
+                                            </span>
+                                            </div>
+                                        </div>
+                                    </script>
+
+                                </div>
+                            </div>
+                            <hr class="hr" ng-if="!$last">
+
+                        </div>
+                        <hr class="hr" ng-if="!$last">
+                    </div>
+                </div>
+                <div class="">
+                    <button class="md-btn md-btn-primary">Save</button>
+                </div>
+
+
+            </form>
+        </div>
+    </div>
+
+</div>

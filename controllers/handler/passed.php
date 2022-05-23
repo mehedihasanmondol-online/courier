@@ -1,6 +1,6 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
-    class passed{
+
+    class passed extends accounts_passed {
 
         protected $validator;
         public $common;
@@ -28,7 +28,7 @@
             $common = $this->common;
 
             if ($controller_type != "system_designer" and !isset($_REQUEST['registration']) and !isset($_REQUEST['auto_sign_up'])){
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -475,14 +475,14 @@
             if (isset($_REQUEST['registration'])){
                 $registration = $_REQUEST['registration'];
                 if (!$registration){
-                    require_once project_root."controllers/handler/security.php";
+                    require_once PROJECT_ROOT."controllers/handler/security.php";
                     if ($common->error_in_object($return_object)){
                         return $return_object;
                     }
                 }
             }
             else{
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -1015,254 +1015,6 @@
 
         }
 
-        function add_map_source($source_type,$check_exist=false){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $is_main_domain = $this->common->is_main_domain();
-            $name = $parent_id = "";
-            if (!$source_type){
-                $return_object['errors'][] = "Source type not defined";
-            }
-
-            if (isset($_REQUEST['name'])){
-                if ($_REQUEST['name']){
-                    $additional_name = "";
-                    $comment = $_REQUEST['comment'];
-                    $icon = $_REQUEST['icon'];
-                    $transaction_type = $_REQUEST['transaction_type'];
-                    $negative = 0;
-                    if (isset($_REQUEST['negative'])){
-                        $negative = $_REQUEST['negative'];
-                    }
-
-
-                    if (!$icon){
-                        $icon = '<i class="material-icons">play_arrow</i>';
-                    }
-                    $fixed = 0;
-                    if (isset($_REQUEST['fixed'])){
-                        $fixed = $_REQUEST['fixed'];
-                    }
-                    $accounts_category = null;
-                    if (isset($_REQUEST['accounts_category'])){
-                        $accounts_category = $_REQUEST['accounts_category'];
-                    }
-                    $dependency = null;
-                    if (isset($_REQUEST['dependency'])){
-                        $dependency = $_REQUEST['dependency'];
-                    }
-
-
-
-                    /// check parent id and data existence
-                    if (!isset($_REQUEST['parent_id'])){
-                        $return_object['messages'][] = "Parent not set";
-                    }
-                    else{
-                        // check existence
-                        $request_name = $_REQUEST['name'];
-                        $name = $request_name;
-                        while (true){
-                            $parent_id = $_REQUEST['parent_id'];
-                            $sql = "where name=:name and parent_id=:parent_id and active!=:active and source_type=:source_type  and 
-                            category_id = :category_id";
-                            $sql_data = array(
-                                ":name" => $name,
-                                ":parent_id" => $parent_id,
-                                ":active" => 2,
-                                ":source_type" => $source_type,
-                                ":category_id" => $accounts_category,
-                            );
-
-                            $check = $this->common->retriever("map_sources","id",$sql,$sql_data);
-                            if ($check){
-                                $random_string = $this->common->generateRandomString(5);
-                                $name = $request_name." ".$random_string;
-                            }
-                            else{
-                                break;
-                            }
-                        }
-
-
-                        if (isset($_REQUEST['additional_name'])){
-                            $additional_name = $_REQUEST['additional_name'];
-                            if ($additional_name){
-
-                                $parent_info = $this->retriever->map_source_by_id($parent_id);
-                                if ($parent_info){
-                                    if (strtolower($parent_info['name']) == "sales taxes" and strtolower($parent_info['parent_name']) == 'liabilities'){
-                                        if (!preg_match("/^[0-9]+%?$/",$additional_name)){
-                                            $return_object['messages'][] = "Invalid format! Format should be ( xx.. or xx..%)";
-                                        }
-                                    }
-
-                                }
-                                else{
-                                    $return_object['errors'][] = "Parent info not found";
-                                }
-
-                            }
-                        }
-                    }
-
-                    if ($this->common->error_in_object($return_object)){
-                        return $return_object;
-                    }
-
-                    try{
-                        $advance_type = null;
-                        if (isset($_REQUEST['advance_type'])){
-                            $advance_type = $_REQUEST['advance_type'];
-                        }
-                        $columns = "name,parent_id,active,time,comment,source_icon,source_type,transaction_type,negative,fixed,advance_type,category_id,dependency,additional_name";
-                        $values = ":name,:parent_id,:active,:time,:comment,:icon,:source_type,:transaction_type,:negative,:fixed,:advance_type,:category_id,:dependency,:additional_name";
-                        $data = array(
-                            ":name" => $name,
-                            ":parent_id" => $parent_id,
-                            ":comment" => $comment,
-                            ":icon" => $icon,
-                            ":active" => 1,
-                            ":source_type" => $source_type,
-                            ":transaction_type" => $transaction_type,
-                            ":time" => $this->common->custom_time(),
-                            ":negative" => $negative,
-                            ":fixed" => $fixed,
-                            ":advance_type" => $advance_type,
-                            ":category_id" => $accounts_category,
-                            ":dependency" => $dependency,
-                            ":additional_name" => $additional_name,
-                        );
-
-
-                        $input_name = $name;
-                        $send = $this->common->creator("map_sources",$columns,$values,$data);
-                        if ($send){
-                            $row_id = $this->common->connection->lastInsertId();
-                            /// if parent id not zero debit and credit automatically save
-                            $childes = array();
-                            $debit_data = array();
-                            $credit_data = array();
-                            if (!$transaction_type){
-                                if ($parent_id and $source_type == "document"){
-                                    // add automatically credit
-                                    $credit_name = $name." (positive)";
-                                    $data[":name"] = $credit_name;
-                                    if ($additional_name){
-                                        $data[":additional_name"] = $additional_name." (positive)";
-                                    }
-
-                                    $data[":parent_id"] = $row_id;
-                                    $data[":transaction_type"] = "credit";
-                                    $data[":icon"] = '<i class="material-icons">assignment_return</i>';
-                                    $data[":fixed"] = $fixed;
-
-                                    try{
-                                        $send_credit = $this->common->creator("map_sources",$columns,$values,$data);
-                                        if ($send_credit){
-                                            $credit_id = $this->common->connection->lastInsertId();
-                                            $credit_title = $credit_name;
-                                            if ($is_main_domain){
-                                                $credit_title .= ' <i class="material-icons delete" data-uk-tooltip="" title="Delete">delete_forever</i>';
-                                            }
-                                            $credit_title .= ' <i class="material-icons edit uk-margin-right" data-uk-tooltip="" title="Edit">create</i>';
-                                            $credit_data = array(
-                                                "title" => $credit_title,
-                                                "key" => $credit_id,
-                                                "transaction_type" => "credit",
-                                            );
-                                            $childes[] = $credit_data;
-                                        }
-                                        else{
-                                            $return_object['errors'][] = "credit data save fail";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object[][]= "credit data not save for ".$exception->getMessage();
-                                    }
-
-                                    // add automatically debit
-                                    $debit_name = $name." (negative)";
-                                    $data[":name"] = $debit_name;
-                                    if ($additional_name){
-                                        $data[":additional_name"] = $additional_name." (negative)";
-                                    }
-                                    $data[":parent_id"] = $row_id;
-                                    $data[":transaction_type"] = "debit";
-                                    $data[":icon"] = '<i class="material-icons">assignment_returned</i>';
-                                    $data[":fixed"] = $fixed;
-
-                                    try{
-                                        $send_debit = $this->common->creator("map_sources",$columns,$values,$data);
-                                        if ($send_debit){
-                                            $debit_id = $this->common->connection->lastInsertId();
-                                            $debit_title = $debit_name;
-                                            if ($is_main_domain){
-                                                $debit_title .= ' <i class="material-icons delete" data-uk-tooltip="" title="Delete">delete_forever</i>';
-                                            }
-                                            $debit_title .= ' <i class="material-icons edit uk-margin-right" data-uk-tooltip="" title="Edit">create</i>';
-
-                                            $debit_data = array(
-                                                "title" => $debit_title,
-                                                "key" => $debit_id,
-                                                "transaction_type" => "debit",
-                                            );
-                                            $childes[] = $debit_data;
-                                        }
-                                        else{
-                                            $return_object['errors'][] = "$name data save fail";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object[][]= "$name data not save for ".$exception->getMessage();
-                                    }
-                                }
-                            }
-
-                            $return_object['status']=1;
-                            $credit_id = $this->common->connection->lastInsertId();
-
-                            $input_title = $input_name;
-                            if ($is_main_domain){
-                                $input_title .= ' <i class="material-icons delete" data-uk-tooltip="" title="Delete">delete_forever</i>';
-                            }
-                            $input_title .= ' <i class="material-icons edit uk-margin-right" data-uk-tooltip="" title="Edit">create</i>';
-
-                            $return_object['data'] = array(
-                                "title" => $input_title,
-                                "key" => $row_id,
-                            );
-                            if ($childes){
-                                $return_object['data']['children'] = $childes;
-                            }
-
-                            /// record for activities this task
-                            $activity = "add_".$source_type."_source";
-                            try{
-                                $record = $this->common->add_activities($activity,$row_id);
-                                if (!$record){
-                                    $return_object['errors'][] = "Activity record failed";
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                            }
-
-                        }
-                    }catch (Exception $exception){
-                        $return_object[][]= "Data not save for ".$exception->getMessage();
-                    }
-                }
-                else{
-                    $return_object['errors'][] = "Source name empty";
-                }
-            }
-            else{
-                $return_object['messages'][] = "Undefined source";
-            }
-            return $return_object;
-
-        }
         function add_item(){
             $return_object = array(
                 "status" => 0,
@@ -1270,7 +1022,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -1513,7 +1265,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -1640,55 +1392,6 @@
         }
 
 
-        function mapping(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            if (isset($_REQUEST['document_source_id']) and isset($_REQUEST['account_source_ids']) and isset($_REQUEST['accounts_map'])){
-                try{
-                    $default_transaction_method = "accural_paid_unpaid";
-                    $document_source = $_REQUEST['document_source_id'];
-                    $account_source = $_REQUEST['account_source_ids'];
-                    $accounts_map = $_REQUEST['accounts_map'];
-                    $columns = "document_source,account_source,active,accounts_map,transaction_method";
-                    $values = ":document_source,:account_source,:active,:accounts_map,:transaction_method";
-                    $data_list = array();
-                    $account_source_ids = json_decode($account_source);
-                    foreach ($account_source_ids as $source){
-                        $data = array(
-                            ":document_source" => $document_source,
-                            ":account_source" => $source,
-                            ":active" => 1,
-                            ":accounts_map" => $accounts_map,
-                            ":transaction_method" => $default_transaction_method,
-                        );
-                        $data_list[] = $data;
-                    }
-
-                    $send = $this->common->creator("mapping",$columns,$values,$data_list,true);
-                    if ($send){
-                        $return_object['status']=1;
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("accounts_mapping",$document_source);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                }catch (Exception $exception){
-                    $return_object[][]= "Data not save for ".$exception->getMessage();
-                }
-            }
-            else{
-                $return_object['messages'][] = " Information  empty";
-            }
-            return $return_object;
-        }
         function add_tree(){
             $return_object = array(
                 "status" => 0,
@@ -1811,6 +1514,17 @@
 
         }
 
+        function add_invoice_status($document_row_id,$status,$note=""){
+            $columns = "document_row_id,status,active,time,note";
+            $values = ":document_row_id,:status,:active,:time,:note";
+            return $this->common->creator("invoice_status",$columns,$values,array(
+                ":document_row_id" => $document_row_id,
+                ":status" => $status,
+                ":note" => $note,
+                ":time" => $this->common->custom_time(),
+                ":active" => 1
+            ));
+        }
         function add_invoice_bill(){
             $return_object = array(
                 "status" => 0,
@@ -1818,10 +1532,11 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
+
 
             $user_cookies = $common->user_cookies_data();
             $logged_user_id = $user_cookies['logged_user_id'];
@@ -1860,8 +1575,6 @@
                     $document_type = $invoice_bill_data['document_type'];
                     $type_option = "courier";
 
-
-
                     try{
 
                         $document_sub_type = $type_option;
@@ -1878,11 +1591,6 @@
                             $document_row_id = $document_creator["row_id"];
                             $document_id = $document_creator["document_id"];
 
-                            $account_model = array(
-                                "document_type" => "invoice",
-                                "document_id" => $document_id,
-                                "source" => array()
-                            );
                             $total_info = array(
                                 "grand_total" => 0,
                                 "net_payable_amount" => 0,
@@ -1916,31 +1624,6 @@
                                     ":time" => $common->custom_time(),
                                 );
 
-                                $account_model['source'][] = array(
-                                    "name" => "courier_item_charge",
-                                    "amount" => $charge,
-                                    "source_id" => $invoice_bill_data['receiver_id'],
-                                );
-
-                                $account_model['source'][] = array(
-                                    "name" => "vendor_courier_item_charge",
-                                    "amount" => $charge,
-                                    "source_id" => $invoice_bill_data['sender_id'],
-                                );
-                                if ($cod){
-                                    $account_model['source'][] = array(
-                                        "name" => "courier_item_rate",
-                                        "amount" => $rate,
-                                        "source_id" => $invoice_bill_data['receiver_id'],
-                                    );
-
-                                    $account_model['source'][] = array(
-                                        "name" => "vendor_courier_item_rate",
-                                        "amount" => $rate,
-                                        "source_id" => $invoice_bill_data['sender_id'],
-                                    );
-                                }
-
 
                                 $total_info['total_charge'] += $charge;
                                 if ($cod){
@@ -1948,11 +1631,15 @@
                                 }
 
                             }
+
                             $total_info['grand_total'] = $total_info['total_charge'] + $total_info['total_rate'];
                             $round_info = $this->common->round($total_info['grand_total']);
                             $total_info['net_payable_amount'] = $round_info['amount'];
                             $total_info['round_amount'] = $round_info['round_amount'];
 
+                            if ($invoice_bill_data['pickup_agent']){
+                                $invoice_bill_data['instant_receive'] = 0;
+                            }
                             $invoice_bill_sql_data = array(
                                 ":document_row_id" => $document_row_id,
                                 ":receiver_id" => $invoice_bill_data['receiver_id'],
@@ -1967,6 +1654,9 @@
                                 ":note" => $invoice_bill_data['note'],
                                 ":memo_number" => $invoice_bill_data['memo_number'],
                                 ":coordinator" => $invoice_bill_data['coordinator'],
+                                ":pickup_agent" => $invoice_bill_data['pickup_agent'],
+                                ":delivery_agent" => $invoice_bill_data['delivery_agent'],
+                                ":instant_receive" => $invoice_bill_data['instant_receive'],
                                 ":active" => 1,
                                 ":time" => $date_time,
                                 ":creator_id" => $logged_user_id,
@@ -1976,11 +1666,21 @@
                                 ":total_commission" => 0,
 
                             );
+
                             $sender_info = $this->retriever->customer_vendor_info($invoice_bill_sql_data[':sender_id']);
                             if($sender_info){
                                 $invoice_bill_sql_data[':total_commission'] = $total_info['total_rate'] * $sender_info['commission'] / 100;
                                 $invoice_bill_sql_data[':commission_percent'] = $sender_info['commission'];
                             }
+
+                            /// pickup agent not assign so create auto received status
+                            if($invoice_bill_data['instant_receive']){
+                                $save_review = $this->add_invoice_status($document_row_id,"received","From office");
+                            }
+                            elseif($invoice_bill_data['pickup_agent']){
+                                $save_review = $this->add_invoice_status($document_row_id,"pickup_requested");
+                            }
+
                             if ($total_info['total_rate'] and !$sender_info){
                                 $return_object['messages'][] = "Vendor required for cash on delivery";
                                 return $return_object;
@@ -1992,8 +1692,8 @@
 
 
                             //// send invoice_bill data
-                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type,commission_percent,total_commission";
-                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type,:commission_percent,:total_commission";
+                            $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type,commission_percent,total_commission,delivery_agent,pickup_agent,instant_receive";
+                            $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type,:commission_percent,:total_commission,:delivery_agent,:pickup_agent,:instant_receive";
                             $send = $common->creator("invoice_bills",$invoice_bill_columns,$invoice_bill_values,$invoice_bill_sql_data);
                             if ($send){
                                 $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time,charge,cash_on_delivery";
@@ -2002,42 +1702,21 @@
                                 if ($item_send){
 
                                     if ($common->logged_user_type() != "vendor_controller"){
-                                        $accounts_assign = $common->account_manager($account_model);
+                                        $settings_instance = new Setting($common->connection);
+                                        $settings_instance->update_property();
 
-                                        $status_columns = "document_row_id,status,note,time,active";
-                                        $status_values = ":document_row_id,:status,:note,:time,:active";
-                                        $status_entries = array(
-                                            array(
-                                                ":document_row_id" => $document_row_id,
-                                                ":status" => "received",
-                                                ":note" => "",
-                                                ":time" => $common->custom_time(),
-                                                ":active" => 1
-                                            )
-                                        );
+                                        $account_manager = new AccountsManager($common->connection,$document_id,$settings_instance->business_type_id,$logged_branch_id,1);
+                                        foreach ($invoice_items as $item){
+                                            $account_manager->add_registry(1,$invoice_bill_data['sender_id'] ? $invoice_bill_data['sender_id'] : $invoice_bill_data['receiver_id'],$invoice_bill_sql_data[':courier_area'],$item[':charge'],$item[':name'],'',join(",",array($invoice_bill_data['pickup_agent'],$invoice_bill_data['delivery_agent'])));
 
-                                        if ($invoice_bill_sql_data[':coordinator']){
-                                            $status_entries[] = array(
-                                                ":document_row_id" => $document_row_id,
-                                                ":status" => "shipped",
-                                                ":note" => "",
-                                                ":time" => $common->custom_time(),
-                                                ":active" => 1
-                                            );
-                                            if ($common->id_type_name($invoice_bill_sql_data[':creator_id']) == "vendor_controller"){
-                                                $status_entries[] = array(
-                                                    ":document_row_id" => $document_row_id,
-                                                    ":status" => "picked",
-                                                    ":note" => "",
-                                                    ":time" => $common->custom_time(),
-                                                    ":active" => 1
-                                                );
+                                            if ($item[':cash_on_delivery']){
+                                                $commission = $item[':rate'] * $sender_info['commission'] / 100;
+                                                $account_manager->add_registry(2,$invoice_bill_data['sender_id'],$invoice_bill_sql_data[':courier_area'],$commission,$item[':name'],'',join(",",array($invoice_bill_data['pickup_agent'],$invoice_bill_data['delivery_agent'])),$sender_info['commission']);
+
                                             }
 
-
                                         }
-                                        $common->creator("invoice_status",$status_columns,$status_values,$status_entries,true);
-
+                                        $account_manager->execute();
                                     }
 
                                     //upload support  image
@@ -2116,6 +1795,64 @@
             }
             return $return_object;
         }
+        function pickup_confirm($document_id){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            try{
+                $status = 'picked';
+                $before_status = $this->common->retriever("invoice_status","invoice_status.id",
+                    "left join documents on documents.id = invoice_status.document_row_id 
+                    where documents.document_id = :id and invoice_status.status = :status",array(
+                    ":status" => $status,
+                    ":id" => $document_id
+                ));
+
+                if ($before_status){
+                    $return_object['status'] = 1;
+                    $return_object['messages'][] = "Already assigned";
+                    return $return_object;
+                }
+
+
+                $update_sql = "pickup_status=:status where document_id=:id";
+                $update_sql_data = array(
+                    ":status" => "picked",
+                    ":id" => $document_id
+                );
+
+                $update = $this->common->modifier("documents",$update_sql,$update_sql_data);
+                if (!$update){
+                    $return_object['errors'][] = "Pickup not update";
+                }
+                else{
+                    $document_info = $this->common->retriever("documents","documents.id",
+                        "
+                            where documents.document_id = :id",array(
+                            ":id" => $document_id
+                        ));
+
+                    $this->add_invoice_status($document_info['id'],"picked");
+                    $activity_name = "pickup";
+
+                    $assign_activity = $this->common->add_activities($activity_name,$document_id);
+                    if (!$assign_activity){
+                        $return_object['errors'][] = "Activity not saved";
+                    }
+                    else{
+                        $return_object['status'] = 1;
+                    }
+                }
+            }catch (Exception $exception){
+                $return_object['errors'][] = $exception->getMessage();
+            }
+
+            return $return_object;
+        }
+
         function invoice_customization(){
             $return_object = array(
                 "status" => 0,
@@ -2548,7 +2285,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2564,8 +2301,14 @@
                 $document_row_id = $_REQUEST['document_row_id'];
                 $code = $_REQUEST['code'];
                 $sql = "left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
+                left join documents on documents.id = invoice_bills.document_row_id 
                 where invoice_bills.document_row_id = :document_row_id";
-                $invoice_info = $this->common->retriever("invoice_bills","customer_vendors.mobile,invoice_bills.confirm,invoice_bills.confirmation_code,invoice_bills.confirmation_expire",$sql,array(
+                $invoice_info = $this->common->retriever("invoice_bills",
+                    "customer_vendors.mobile,invoice_bills.confirm,
+                invoice_bills.confirmation_code,invoice_bills.confirmation_expire,invoice_bills.total_return,
+                invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id
+                ",
+                    $sql,array(
                     ":document_row_id" => $document_row_id
                 ));
                 if ($invoice_info){
@@ -2580,17 +2323,43 @@
                     }
                     else{
                         try{
+                            $sale_info = $invoice_info;
+
+                            if ($sale_info['delivery_agent']){
+                                $agent_info = $this->retriever->simple_controller_info($sale_info['delivery_agent']);
+                                if ($agent_info){
+                                    $commission = $sale_info['total_charge'] * $agent_info['commission'] / 100;
+                                    $settings = new Setting($this->common->connection);
+                                    $settings->update_property();
+                                    $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
+
+                                    $account_manager->add_registry(4,$sale_info['delivery_agent'],'',$commission,"delivery commission",'',$sale_info['delivery_agent'],$sale_info['total_charge']);
+
+                                    if ($sale_info['total_return'] and $agent_info['return_commission']){
+                                        $return_commission = (new NumberAction())->amount($sale_info['total_return'] * $agent_info['return_commission'] / 100);
+                                        $account_manager->add_registry(6,$sale_info['delivery_agent'],'',$return_commission,"delivery return fine commission",'',$sale_info['delivery_agent'],$sale_info['total_return']);
+
+                                    }
+                                    $result = $account_manager->execute();
+                                    if (!$result->status){
+                                        $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
+                                    }
+                                }
+
+                            }
+                            
                             $sql = "confirm = :status where document_row_id = :document_row_id ";
                             $update = $this->common->modifier("invoice_bills",$sql,array(
                                 ":status" => 1,
                                 ":document_row_id" => $document_row_id
                             ));
+
                             if ($update){
                                 $columns = "document_row_id,status,active,time";
                                 $values = ":document_row_id,:status,:active,:time";
                                 $save_review = $common->creator("invoice_status",$columns,$values,array(
                                     ":document_row_id" => $document_row_id,
-                                    ":status" => "confirm",
+                                    ":status" => "delivered",
                                     ":time" => $common->custom_time(),
                                     ":active" => 1
                                 ));
@@ -2598,6 +2367,29 @@
                             else{
                                 $return_object['errors'][] = "Invoice status update failed";
                             }
+
+                            $update_sql = "delivery_status=:status where id=:id";
+                            $update_sql_data = array(
+                                ":status" => "delivered",
+                                ":id" => $document_row_id
+                            );
+
+                            $update = $this->common->modifier("documents",$update_sql,$update_sql_data);
+                            if (!$update){
+                                $return_object['errors'][] = "Delivery not update";
+                            }
+
+
+                            $activity_name = "delivery";
+
+                            $assign_activity = $this->common->add_activities($activity_name,$sale_info['document_id']);
+                            if (!$assign_activity){
+                                $return_object['errors'][] = "Activity not saved";
+                            }
+                            else{
+                                $return_object['status'] = 1;
+                            }
+
                         }catch (Exception $exception){
                             $return_object['errors'][] = $exception->getMessage();
                         }
@@ -2608,9 +2400,6 @@
 
             }
 
-            if (!$common->error_in_object($return_object)){
-                $return_object['status'] = 1;
-            }
             return $return_object;
         }
 
@@ -2639,52 +2428,62 @@
                 ));
                 if (!$_REQUEST['status']){
                     $return_object['status'] = 1;
+                    return $return_object;
                 }
                 if ($before_status){
                     $return_object['status'] = 1;
                     $return_object['messages'][] = "Already assigned";
+                    return $return_object;
                 }
-                try{
-                    $note = "";
-                    $invoice_info = array();
-                    if ($status == "delivered"){
-                        $invoice_info = $common->retriever("invoice_bills","coordinator","where document_row_id = :id",array(
-                            ":id" => $document_row_id
-                        ));
-                        if ($invoice_info){
-                            $note = $invoice_info['coordinator'];
-                        }
-                    }
-                    $columns = "document_row_id,status,active,time,note";
-                    $values = ":document_row_id,:status,:active,:time,:note";
-                    $save_review = $common->creator("invoice_status",$columns,$values,array(
-                        ":document_row_id" => $document_row_id,
-                        ":status" => $status,
-                        ":note" => $note,
-                        ":time" => $common->custom_time(),
-                        ":active" => 1
-                    ));
 
-                    if ($save_review){
-                        if ($status == "delivered"){
-                            $update_document = $common->modifier("documents","delivery_status=:status where id = :id",array(
-                                ":id" => $document_row_id,
-                                ":status" => "delivered"
+                try{
+                    $sale_info = array();
+
+                    if ($status == "received"){
+                        $sale_info = $this->common->retriever("documents","invoice_bills.pickup_agent,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id",
+                            "
+                            left join invoice_bills on invoice_bills.document_row_id = documents.id 
+                            where documents.id = :document_id
+                        ",array(
+                                ":document_id" => $document_row_id
                             ));
-                            if ($invoice_info and $invoice_info['coordinator']){
-                                $update_delivered = $common->modifier("controllers","total_delivered=total_delivered + :increment where user_id = :id",array(
-                                    ":id" => $invoice_info['coordinator'],
-                                    ":increment" => 1
-                                ));
+
+
+                        if ($sale_info['pickup_agent']){
+                            $agent_info = $this->retriever->simple_controller_info($sale_info['pickup_agent']);
+                            if ($agent_info){
+                                $commission = $sale_info['total_charge'] * $agent_info['commission'] / 100;
+                                $settings = new Setting($this->common->connection);
+                                $settings->update_property();
+                                $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
+                                $account_manager->add_registry(4,$sale_info['pickup_agent'],'',$commission,"Pickup commission",'',$sale_info['pickup_agent'],$sale_info['total_charge']);
+                                $result = $account_manager->execute();
+                                if (!$result->status){
+                                    $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
+                                }
                             }
 
-
                         }
 
-                        $return_object['messages'][] = "Save successfully";
-                        $return_object['status'] = 1;
-                        $return_object['assign'] = 1;
                     }
+
+                    if (!$common->error_in_object($return_object)){
+                        $note = "";
+                        $save_review = $this->add_invoice_status($document_row_id,$status,$note);
+
+                        $assign_activity = $this->common->add_activities($status,$document_row_id);
+                        if (!$assign_activity){
+                            $return_object['errors'][] = "Activity not saved";
+                        }
+
+
+                        if ($save_review){
+                            $return_object['messages'][] = "Save successfully";
+                            $return_object['status'] = 1;
+                            $return_object['assign'] = 1;
+                        }
+                    }
+
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
@@ -4193,7 +3992,7 @@
             );
             $common = $this->common;
             $time = $common->custom_time();
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -4427,7 +4226,7 @@
             );
             $common = $this->common;
             $time = $common->custom_time();
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -4701,7 +4500,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -5578,7 +5377,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -5815,7 +5614,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -6103,7 +5902,7 @@
                     $return_object['errors'][] = "First branch not found for recharge";
                 }
             }
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -6290,7 +6089,7 @@
 
             $original_connection = $common->connection;
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -6374,7 +6173,7 @@
 
             $original_connection = $common->connection;
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -6403,21 +6202,31 @@
                 $return_object['messages'] = $messages;
             }
             else {
-                $data = $validation['data'];
-                $columns = "user_id,description,amount,time,active";
-                $values = ":user_id,:description,:amount,:time,:active";
                 try{
-                    $save = $common->creator("withdrawals",$columns,$values,$data);
-                    if(!$save){
-                        $return_object['errors'][] = "vendor withdrawal data not saved";
-                    }
-                    else{
-                        $return_object['Added successfully'] = 1;
-                        $return_object['status'] = 1;
+                    $document_creator = $common->document_creator("withdrawal","marchant");
+                    if ($document_creator) {
+                        $document_row_id = $document_creator["row_id"];
+                        $data = $validation['data'];
+                        $data[':document_row_id'] = $document_row_id;
+                        $columns = "document_row_id,user_id,description,amount,time,active";
+                        $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
+
+                        $save = $common->creator("withdrawals",$columns,$values,$data);
+                        if(!$save){
+                            $return_object['errors'][] = "vendor withdrawal data not saved";
+                        }
+                        else{
+                            $return_object['Added successfully'] = 1;
+                            $return_object['status'] = 1;
+                        }
+
+
                     }
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
+
+
             }
 
             //// if any error not found success status 1
@@ -6438,7 +6247,7 @@
 
             $original_connection = $common->connection;
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -6467,21 +6276,29 @@
                 $return_object['messages'] = $messages;
             }
             else {
-                $data = $validation['data'];
-                $columns = "user_id,description,amount,time,active";
-                $values = ":user_id,:description,:amount,:time,:active";
                 try{
-                    $save = $common->creator("withdrawals",$columns,$values,$data);
-                    if(!$save){
-                        $return_object['errors'][] = "worker withdrawal data not saved";
-                    }
-                    else{
-                        $return_object['Added successfully'] = 1;
-                        $return_object['status'] = 1;
+                    $document_creator = $common->document_creator("withdrawal","marchant");
+                    if ($document_creator) {
+                        $document_row_id = $document_creator["row_id"];
+
+                        $data = $validation['data'];
+                        $data[':document_row_id'] = $document_row_id;
+                        $columns = "document_row_id,user_id,description,amount,time,active";
+                        $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
+                        $save = $common->creator("withdrawals",$columns,$values,$data);
+                        if(!$save){
+                            $return_object['errors'][] = "worker withdrawal data not saved";
+                        }
+                        else{
+                            $return_object['Added successfully'] = 1;
+                            $return_object['status'] = 1;
+                        }
+
                     }
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
+
             }
 
             //// if any error not found success status 1
@@ -7867,17 +7684,28 @@
             else {
                 $document_row_id = $_REQUEST['document_row_id'];
                 $amount = $_REQUEST['amount'];
+
+                $input_amount = $_REQUEST['amount'];
+                $return_amount_type = $_REQUEST['return_amount_type'];
+
+
                 $sql = "left join documents on documents.id = invoice_bills.document_row_id 
                     left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.coordinator
+                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.total_charge,invoice_bills.coordinator,
+                    documents.branch_id
                     ";
                 $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
                     ":id" => $document_row_id
                 ));
+
                 if ($invoice_info){
+                    if($return_amount_type == "percent"){
+                        $amount = (new NumberAction())->amount(($invoice_info['total_charge'] * $input_amount) / 100);
+                    };
+
                     if ($invoice_info['return_available'] == 'yes' or $invoice_info['total_return']){
                         $return_object['messages'][] = "Return already available";
                     }
@@ -7886,63 +7714,50 @@
                     }
                     else{
                         try{
-                            $columns = "document_row_id,amount,active,time,creator";
-                            $values = ":document_row_id,:amount,:active,:time,:creator";
+                            $columns = "document_row_id,amount,active,time,creator,input_amount,input_amount_type";
+                            $values = ":document_row_id,:amount,:active,:time,:creator,:input_amount,:input_amount_type";
                             $save = $common->creator("invoice_bill_returns",$columns,$values,array(
                                 ":document_row_id" => $document_row_id,
                                 ":time" => $common->custom_time(),
                                 ":amount" => $amount,
                                 ":active" => 1,
                                 ":creator" => $common->logged_user_id(),
+                                ":input_amount" => $input_amount,
+                                ":input_amount_type" => $return_amount_type,
                             ));
                             if($save){
 
-                                $total_rate = $invoice_info['total_rate'];
-                                $modify = $common->modifier("invoice_bills","total_return = :amount,net_payable_amount = net_payable_amount + :return_amount - :total_rate, 
-                                total_rate = :zero,grand_total= grand_total - :rate_1,total_commission = :commission where document_row_id = :id",array(
+                                $modify = $common->modifier("invoice_bills",
+                                    "total_return = total_return + :amount,
+                                net_payable_amount = net_payable_amount + :return_amount, 
+                                grand_total = grand_total + :too_grand_amount, 
+                                total_charge = total_charge + :too_total_charge 
+                                where document_row_id = :id",array(
                                     ":id" => $document_row_id,
                                     ":amount" => $amount,
                                     ":return_amount" => $amount,
-                                    ":total_rate" => $total_rate,
-                                    ":rate_1" => $total_rate,
-                                    ":zero" => 0,
-                                    ":commission" => 0,
+                                    ":too_grand_amount" => $amount,
+                                    ":too_total_charge" => $amount,
                                 ));
-                                $modify_items = $common->modifier("invoice_bill_items","cash_on_delivery = :status where document_row_id = :id",array(
-                                    ":id" => $document_row_id,
-                                    ":status" => 0
-                                ));
+
                                 $assign_payment_status = $common->assign_payment_status($document_row_id);
 
-                                $status_columns = "document_row_id,status,note,time,active";
-                                $status_values = ":document_row_id,:status,:note,:time,:active";
-                                $status_change = $common->creator("invoice_status",$status_columns,$status_values,array(
-                                    ":document_row_id" => $document_row_id,
-                                    ":status" => "return",
-                                    ":note" => "",
-                                    ":time" => $common->custom_time(),
-                                    ":active" => 1
-                                ));
+                                $this->add_invoice_status($document_row_id,"return");
 
-                                $account_model = array(
-                                    "document_type" => "invoice",
-                                    "document_id" => $invoice_info['document_id'],
-                                    "source" => array()
-                                );
-                                $account_model['source'][] = array(
-                                    "name" => "courier_return_charge",
-                                    "amount" => $amount,
-                                    "source_id" => $invoice_info['receiver_id'],
-                                );
                                 if ($invoice_info['sender_id']){
-                                    $account_model['source'][] = array(
-                                        "name" => "vendor_courier_return_charge",
-                                        "amount" => $amount,
-                                        "source_id" => $invoice_info['sender_id'],
-                                    );
+                                    $sale_info = $invoice_info;
+
+                                    $settings = new Setting($this->common->connection);
+                                    $settings->update_property();
+                                    $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
+                                    $account_manager->add_registry(5,$invoice_info['sender_id'] ? $invoice_info['sender_id'] : $invoice_info['receiver_id'],'',$amount,"Pickup commission",'','',0);
+                                    $result = $account_manager->execute();
+                                    if (!$result->status){
+                                        $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
+                                    }
                                 }
 
-                                $accounts_assign = $common->account_manager($account_model);
+
                                 $return_object['status'] = 1;
 
 
@@ -7976,7 +7791,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -8034,7 +7849,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -8312,7 +8127,7 @@
             $logged_user_id = $user_cookies['logged_user_id'];
 
             if (!$public_view){
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -8350,9 +8165,6 @@
                     $bank_id = $_REQUEST['bank_id'];
                     $bank_type = $_REQUEST['bank_type'];
                     $payment_mode = $_REQUEST['payment_mode'];
-
-
-
 
                     $bank_reconciliation = 0;
                     $bank_reconciliation_type = "";
@@ -8392,94 +8204,32 @@
                     $activity_name = "invoice_payment";
                     if (isset($_REQUEST['document_sub_type'])){
                         $document_sub_type = $_REQUEST['document_sub_type'];
-                        if ($document_sub_type == "sale_return" or $document_sub_type == "bill_return"){
-                            $table_name = "invoice_bill_returns";
-                            $activity_name = $document_sub_type."_payment";
-                            $sql = "left join invoice_bills on invoice_bill_returns.document_row_id_of = invoice_bills.document_row_id 
-                            where invoice_bill_returns.document_row_id=:document_row_id";
-                            $columns = "invoice_bill_returns.*,invoice_bills.receiver_id";
-                        }
-                        elseif ($document_sub_type == "distributed_bill"){
-                            $table_name = "distribute_bills";
-                            $activity_name = $document_sub_type."_payment";
-                            $sql = "left join distribute_bills as root_bill on distribute_bills.document_row_id_of = root_bill.document_row_id 
-                            where distribute_bills.document_row_id=:document_row_id";
-                            $columns = "distribute_bills.*";
-                        }
-                        elseif ($document_sub_type == "transferred_bill"){
-                            $table_name = "transfer_bills";
-                            $activity_name = $document_sub_type."_payment";
-                            $sql = "left join transfer_bills as root_bill on transfer_bills.document_row_id_of = root_bill.document_row_id 
-                            where transfer_bills.document_row_id=:document_row_id";
-                            $columns = "transfer_bills.*";
-                        }
-                        elseif ($document_type == "receipt"){
-                            $table_name = "receipts";
+
+                        if ($document_type == "withdrawal"){
+                            $table_name = "withdrawals";
                             $activity_name = $document_sub_type;
                             $sql = "
-                            where receipts.document_row_id=:document_row_id";
-                            $columns = "receipts.*";
-                        }
-                        elseif ($document_type == "service"){
-                            $table_name = "services";
-                            $activity_name = "service_payment";
-                            $sql = "
-                            where services.document_row_id=:document_row_id";
-                            $columns = "services.*";
-                        }
-                        elseif ($document_type == "sms"){
-                            $table_name = "sms_recharges";
-                            $activity_name = "sms_recharge_payment";
-                            $sql = "
-                            where sms_recharges.document_row_id=:document_row_id";
-                            $columns = "sms_recharges.*";
+                            where withdrawals.document_row_id=:document_row_id";
+                            $columns = "withdrawals.*,withdrawals.user_id as receiver_id";
                         }
 
+
                     }
+
                     $document_info = $common->retriever($table_name,$columns,$sql,$sql_data);
 
-                    if ($payment_mode != "self_payment"){
-                        // check balance available for bill
-                        if ($document_type_option == "cash_bill" or $document_type_option == "sale_return" or
-                            $document_type_option == "distributed_bill" or $document_type_option == "transferred_bill" or
-                            $document_type_option == "payment"){
-                            $balance_check = true;
-                            $receiver_id = $document_info['receiver_id'];
-                            if ($receiver_id){
-                                $id_type_name = $common->id_type_name($receiver_id);
-                                if ($id_type_name == "branch"){
-                                    $balance_check = false;
-                                }
-                            }
-                            if($balance_check){
-                                if (!$common->is_bank_balance_available($amount,$bank_id)){
-                                    $bank_info = $retriever->bank_cash_info($bank_id);
-                                    $bank_balance = $bank_info['balance'];
-                                    $return_object['errors'][] = "Insufficient balance and not more than ".$bank_balance;
-                                    return $return_object;
-                                }
-                            }
 
-
-                        }
-                    }
 
                     if ($document_info){
-                        $total_paid_amount = $document_info['total_paid_amount'];
-                        $net_payable_amount = $document_info['net_payable_amount'];
-                        $document_sub_type = $document_type_option;
-                        if ($document_sub_type == "sale_return" or $document_sub_type == "bill_return"){
-                            $policy_reduce = $document_info['total_policy_reduce'];
-                            $root_payment_amount = $document_info['paid_amount_of_root'];
-                            $net_payable_amount = $root_payment_amount + $policy_reduce;
-                        }
-                        if ($document_sub_type == "cash_sale" or $document_sub_type == "cash_bill"){
-                            $total_paid_amount = $total_paid_amount + $document_info['total_return_amount'];
+                        $total_paid_amount = $document_info['total_paid_amount'] ?? 0;
+                        $net_payable_amount = $document_info['net_payable_amount'] ?? 0;
+                        if ($document_type == "withdrawal"){
+                            $net_payable_amount = $document_info['amount'];
                         }
 
                         $payment_amount = $net_payable_amount - $total_paid_amount;
 
-                        if ($payment_amount != $amount ){
+                        if ($payment_amount < $amount ){
                             $return_object['messages'][] = "Amount must be equivalent of $payment_amount";
                         }
                         else{
@@ -8523,13 +8273,20 @@
 
                                     if (!$bank_reconciliation){
                                         try{
+                                            $document_raw_info = $common->retriever("documents","document_id","where id = :id ",array(
+                                                ":id" => $document_row_id
+                                            ));
+
+                                            $document_info['sender_id'] = $document_info['sender_id'] ?? '';
                                             $model = array(
                                                 "amount" => $amount,
-                                                "receiver_id" => $document_info['receiver_id'],
+                                                "receiver_id" => $document_info['sender_id'] ? $document_info['sender_id'] : $document_info['receiver_id'],
                                                 "request_row_id" => $request_row_id,
                                                 "document_of" => $document_row_id,
+                                                "document_id" => $document_raw_info['document_id'],
                                                 "document_sub_type" => $_REQUEST['document_sub_type'],
                                                 "document_type" => $document_type,
+                                                "bank_type" => $bank_type,
                                                 "receiver_available" => $receiver_available
                                             );
                                             $payment = $common->payment_assign($model);
@@ -8653,7 +8410,7 @@
             }
             $common = $this->common;
             if (!isset($_REQUEST['registration'])){
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -8973,7 +8730,7 @@
             }
             $common = $this->common;
             if (!isset($_REQUEST['registration'])){
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -9149,7 +8906,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -9280,7 +9037,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -9429,7 +9186,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -9722,7 +9479,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -10083,7 +9840,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -10342,7 +10099,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -11066,7 +10823,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -12500,292 +12257,8 @@
             return $return_object;
 
         }
-        function add_business_category(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $common = $this->common;
-            $validation = $this->validator->business_category_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $string_settings = $_REQUEST['settings'];
-                $name = $_REQUEST['name'];
-                $accounts_map = $_REQUEST['accounts_map'];
-                $settings_decode = json_decode($string_settings,true);
-                if (is_array($settings_decode)){
-                    try{
-                        $columns = "name,accounts_map,settings,active,time";
-                        $values = ":name,:accounts_map,:settings,:active,:time";
-                        $data = array(
-                            ":name" => $name,
-                            ":accounts_map" => $accounts_map,
-                            ":settings" => $string_settings,
-                            ":active" => 1,
-                            ":time" => $common->custom_time()
-                        );
-                        $send = $common->creator("business_categories",$columns,$values,$data);
-                        if ($send){
-                            $return_object['status'] = 1;
-                            $return_object['messages'][] = "New business category added";
-                            $id = $this->common->connection->lastInsertId();
-                            $return_object['id'] = $id;
-                            /// record for activities this task
-                            try{
-                                $record = $this->common->add_activities("add_business_category",$id);
-                                if (!$record){
-                                    $return_object['errors'][] = "Activity record failed";
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                            }
-                        }
-                        else{
-                            $return_object['errors'][] = "Business category data not send";
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-                }
-                else{
-                    $return_object['errors'][] = "Settings data empty";
-                }
 
 
-            }
-
-            return $return_object;
-
-        }
-
-        function add_accounts_map(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $common = $this->common;
-            $validation = $this->validator->accounts_map_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $name = $_REQUEST['name'];
-                $accounts_category = $_REQUEST['accounts_category'];
-                try{
-                    $columns = "name,active,time,accounts_category";
-                    $values = ":name,:active,:time,:accounts_category";
-                    $data = array(
-                        ":name" => $name,
-                        ":active" => 1,
-                        ":time" => $common->custom_time(),
-                        ":accounts_category" => $accounts_category ,
-                    );
-                    $send = $common->creator("accounts_maps",$columns,$values,$data);
-                    if ($send){
-                        $return_object['status'] = 1;
-                        $return_object['messages'][] = "New account map added";
-                        $id = $this->common->connection->lastInsertId();
-                        $return_object['id'] = $id;
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("add_accounts_map",$id);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Account map data not send";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-
-            }
-
-            return $return_object;
-
-        }
-        function add_accounts_category(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $common = $this->common;
-            $validation = $this->validator->accounts_category_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $name = $_REQUEST['name'];
-                try{
-                    $columns = "name,active,time";
-                    $values = ":name,:active,:time";
-                    $data = array(
-                        ":name" => $name,
-                        ":active" => 1,
-                        ":time" => $common->custom_time()
-                    );
-                    $send = $common->creator("accounts_categories",$columns,$values,$data);
-                    if ($send){
-                        $return_object['status'] = 1;
-                        $return_object['messages'][] = "New account category added";
-                        $id = $this->common->connection->lastInsertId();
-                        $return_object['id'] = $id;
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("add_accounts_category",$id);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Accounts category data not send";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-
-            }
-
-            return $return_object;
-
-        }
-
-        function accounts_type_add_from_chart_of_account($accounts_map){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $common = $this->common;
-            $validation = $this->validator->accounts_type_from_cart_of_account_info_validation();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $accounts_map_info = $this->retriever->accounts_map_info($accounts_map);
-                if (!$accounts_map_info){
-                    $return_object['errors'][] = "Accounts map info not found";
-                    return $return_object;
-                }
-                $name = $_REQUEST['name'];
-                $parent_id = $_REQUEST['parent_id'];
-                $root_parent_id = $parent_id;
-                $comment = $_REQUEST['comment'];
-                //// get parent_info
-                $parent_columns = "parent.*,map_sources.name as category_name";
-                $parent_sql = "inner join map_sources as parent on parent.id = map_sources.parent_id and parent.active = '1' 
-                where map_sources.id = :parent_id and map_sources.active  = :active";
-                $parent_info = $common->retriever("map_sources",$parent_columns,$parent_sql,array(
-                    ":parent_id" => $parent_id,
-                    ":active" => 1,
-                ));
-
-                if ($parent_info ){
-                    if (strtolower($parent_info['category_name']) == "bank and cash" and strtolower($parent_info['name']) == "assets"){
-                        //// first of all create a bank cash by current information
-                        $_REQUEST['description'] = $comment;
-                        $create_bank_cash = $this->add_bank_cash();
-                        if ($create_bank_cash['status']){
-                            $new_bank_id = $create_bank_cash['bank_id'];
-                            ///prepare data for make accounts source
-                            $_REQUEST['icon'] = "";
-                            $_REQUEST['transaction_type'] = "";
-                            $_REQUEST['parent_id'] = $root_parent_id;
-                            $_REQUEST['advance_type'] = "bank_cash";
-                            $_REQUEST['accounts_category'] = $accounts_map_info['accounts_category'];
-                            $_REQUEST['dependency'] = $new_bank_id;
-                            $save_account_source = $this->add_map_source("account");
-                            if ($save_account_source['status']){
-                                $new_account_id = $save_account_source['data']['key'];
-                                $return_object['status'] = 1;
-                                $return_object['messages'][] = "New account saved";
-                                $return_object['new_account_data'] = $this->retriever->account_source_info($new_account_id);
-                            }
-                            else{
-                                $return_object = $common->merge_return_objects($return_object,$save_account_source);
-                            }
-                        }
-                        else{
-                            $return_object = $common->merge_return_objects($return_object,$create_bank_cash);
-                        }
-
-                    }
-                    else{
-                        $advance_type = "in";
-                        if (strtolower($parent_info['name']) == "expenses"){
-                            $advance_type = "out";
-                        }
-                        elseif (strtolower($parent_info['name']) == "liabilities" and strtolower($parent_info['category_name']) == "sales taxes"){
-                            $advance_type = "out";
-                        }
-
-                        ////
-
-                        ///prepare data for make accounts source
-                        $_REQUEST['icon'] = "";
-                        $_REQUEST['transaction_type'] = "";
-                        $_REQUEST['parent_id'] = $root_parent_id;
-                        $_REQUEST['advance_type'] = $advance_type;
-                        $_REQUEST['accounts_category'] = $accounts_map_info['accounts_category'];
-                        $save_account_source = $this->add_map_source("account");
-                        if ($save_account_source['status']){
-                            $new_account_id = $save_account_source['data']['key'];
-                            $return_object['status'] = 1;
-                            $return_object['messages'][] = "New account saved";
-                            $return_object['new_account_data'] = $this->retriever->account_source_info($new_account_id);
-
-                        }
-                        else{
-                            $return_object = $common->merge_return_objects($return_object,$save_account_source);
-                        }
-
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("add_accounts_type",$name);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                }
-                else{
-                    $return_object['errors'][] = "parent info not found";
-                }
-            }
-            return $return_object;
-        }
         function send_registration_otp(){
             $return_object = array(
                 "status" => 0,
@@ -13019,7 +12492,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -13117,7 +12590,7 @@
             $logged_device_id = $cookies['device'];
             $logged_user_row_id = $cookies['logged_user_row_id'];
             $time = $common->custom_time();
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -13922,5 +13395,57 @@
 
         }
 
+
+    }
+    class accounts_passed{
+
+        function import_chart_of_accounts(){
+            return (new ImportAccountsRequirement())->import()->conclusion();
+
+        }
+        function import_bank_cash(){
+            return (new ImportBankCash())->add()->conclusion();
+
+        }
+        function accounts_head_map(){
+            $document_type_id = $_REQUEST['document_type_option_id'] ?? 0;
+            $account_id = $_REQUEST['account_id'] ?? 0;
+            $document_element_id = $_REQUEST['document_element_id'] ?? 0;
+            $request_instance = new AccountHeadMap();
+            $request_instance->update_properties($document_type_id,$account_id,$document_element_id);
+            return $request_instance->assign()->conclusion();
+        }
+
+
+        function add_map_source($source_type,$check_exist=false){
+
+            $result = array();
+            $parent_id = $_REQUEST['parent_id'] ?? 0;
+            if ($parent_id == 'start'){
+                $request_instance = new PrimaryAccount();
+                $result = $request_instance->add()->conclusion();
+            }
+            else{
+                $request_instance = new SecondaryAccount();
+                $result = $request_instance->add()->conclusion();
+            }
+
+            return $result;
+
+
+        }
+        public function bank_balance_increment(){
+            return (new BankCashBalanceIncrement())->balance_increment()->conclusion();
+        }
+        function add_business_category(){
+            $request_instance = new BusinessType();
+            return $request_instance->add()->conclusion();
+
+        }
+
+        function accounts_type_add_from_chart_of_account($accounts_map){
+            $request_instance = new AccountHead();
+            return $request_instance->add()->conclusion();
+        }
 
     }

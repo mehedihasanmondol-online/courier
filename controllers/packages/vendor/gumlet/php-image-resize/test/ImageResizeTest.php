@@ -10,10 +10,11 @@ class ImageResizeTest extends TestCase
     private $image_types = array(
         'gif',
         'jpeg',
-        'png'
+        'png',
+        'bmp',
     );
 
-    private $unsupported_image = 'Qk08AAAAAAAAADYAAAAoAAAAAQAAAAEAAAABABAAAAAAAAYAAAASCwAAEgsAAAAAAAAAAAAA/38AAAAA';
+    private $unsupported_image = 'AAAKAAAAAAAAAAAAAQABABgAAF9SlQAAAAAAAAAAVFJVRVZJU0lPTi1YRklMRS4A';
     private $image_string = 'R0lGODlhAQABAIAAAAQCBP///yH5BAEAAAEALAAAAAABAAEAAAICRAEAOw==';
     private $data_url = 'data:image/gif;base64,R0lGODlhAQABAIAAAAQCBP///yH5BAEAAAEALAAAAAABAAEAAAICRAEAOw==';
 
@@ -67,6 +68,15 @@ class ImageResizeTest extends TestCase
         $this->assertInstanceOf('\Gumlet\ImageResize', $resize);
     }
 
+    public function testLoadBmp()
+    {
+        $image = __DIR__ . '/ressources/test_bmp.bmp';
+        $resize = new ImageResize($image);
+
+        $this->assertEquals(IMAGETYPE_BMP, $resize->source_type);
+        $this->assertInstanceOf('\Gumlet\ImageResize', $resize);
+    }
+
     public function testLoadString()
     {
         $resize = ImageResize::createFromString(base64_decode($this->image_string));
@@ -106,39 +116,32 @@ class ImageResizeTest extends TestCase
      * Bad load tests
      */
 
-    /**
-     * @expectedException \Gumlet\ImageResizeException
-     * @expectedExceptionMessage File does not exist
-     */
     public function testLoadNoFile()
     {
+        $this->expectException(ImageResizeException::class);
+        $this->expectExceptionMessage('File does not exist');
         new ImageResize(null);
     }
 
-    /**
-     * @expectedException \Gumlet\ImageResizeException
-     * @expectedExceptionMessage Unsupported file type
-     */
     public function testLoadUnsupportedFile()
     {
+        $this->expectException(ImageResizeException::class);
+        $this->expectExceptionMessage('Unsupported file type');
         new ImageResize(__FILE__);
     }
 
-    /**
-     * @expectedException \Gumlet\ImageResizeException
-     * @expectedExceptionMessage image_data must not be empty
-     */
     public function testLoadUnsupportedFileString()
     {
+        $this->expectException(ImageResizeException::class);
+        $this->expectExceptionMessage('image_data must not be empty');
         ImageResize::createFromString('');
     }
 
-    /**
-     * @expectedException \Gumlet\ImageResizeException
-     * @expectedExceptionMessage Unsupported image type
-     */
+
     public function testLoadUnsupportedImage()
     {
+        $this->expectException(ImageResizeException::class);
+        $this->expectExceptionMessage('Unsupported image type');
         $filename = $this->getTempFile();
 
         $image = fopen($filename, 'w');
@@ -148,12 +151,10 @@ class ImageResizeTest extends TestCase
         new ImageResize($filename);
     }
 
-    /**
-     * @expectedException \Gumlet\ImageResizeException
-     * @expectedExceptionMessage Unsupported image type
-     */
     public function testInvalidString()
     {
+        $this->expectException(ImageResizeException::class);
+        $this->expectExceptionMessage('Unsupported image type');
         ImageResize::createFromString(base64_decode($this->unsupported_image));
     }
 
@@ -361,22 +362,6 @@ class ImageResizeTest extends TestCase
     }
 
     /**
-     * Image flip tests
-     */
-
-    public function testImageFlip()
-    {
-        $imageFileName = $this->createImage(200, 100, 'png');
-        $resize = new ImageResize($imageFileName);
-        $image = imagecreatetruecolor(200, 100);
-
-        $this::assertNull($resize->imageFlip($image, 0));
-        $this::assertNull($resize->imageFlip($image, 1));
-        $this::assertNull($resize->imageFlip($image, 2));
-        $this->assertNull($resize->imageFlip($image, 3));
-    }
-
-    /**
      * Save tests
      */
 
@@ -417,6 +402,15 @@ class ImageResizeTest extends TestCase
         $resize->save($filename);
 
         $this->assertEquals(IMAGETYPE_PNG, exif_imagetype($filename));
+    }
+
+    public function testSaveBmp()
+    {
+        $image = $this->createImage(200, 100, 'png');
+        $resize = new ImageResize($image);
+        $filename = $this->getTempFile();
+        $resize->save($filename, IMAGETYPE_BMP);
+        $this->assertEquals(IMAGETYPE_BMP, exif_imagetype($filename));
     }
 
     public function testSaveChmod()

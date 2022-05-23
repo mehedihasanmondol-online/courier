@@ -1,7 +1,7 @@
 <?php
     $software_title = "";
     $software_favicon = "";
-    require_once(project_root."controllers/packages/vendor/autoload.php");
+    require_once(PROJECT_ROOT."controllers/packages/vendor/autoload.php");
     $request_page = $_SERVER['REQUEST_URI'];
     $request_page = trim($request_page,"/");
     $explode_page = explode("/",$request_page);
@@ -46,7 +46,7 @@
     $browser_name = $common->getBrowser()['name'];
     $compress = 1;
     $local_servers = array(
-        "pd-courier.com",
+        "courier-localhost.com",
         "localhost",
     );
 //    if (strlen($common->index_number_in_list($local_servers,$server_name)) and $browser_name == "Mozilla Firefox"){
@@ -70,7 +70,7 @@
         <meta name="msapplication-tap-highlight" content="no"/>
         <meta name="theme-color" content="#2196f3"/>
         <title><?php echo $software_title ?></title>
-        <base href="<?php echo project_base;?>"/>
+        <base href="<?php echo PROJECT_BASE;?>"/>
         <link rel="icon" href="<?php echo $software_favicon ?>">
         <link rel="apple-touch-icon" href="static/app/assets/icons/courier/icon-192x192.png">
         <style>

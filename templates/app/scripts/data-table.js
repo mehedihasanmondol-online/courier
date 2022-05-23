@@ -3026,6 +3026,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                     let dialog = modal.dialog;
                                     let request_id = data.id;
                                     let other = {
+                                        form_name:".withdrawal-honor-form",
                                         data:{
                                             withdrawal_id:request_id,
                                         }
@@ -3036,7 +3037,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                     if (payment_instance){
                                         let options = Models.get_list_from_selectize(payment_instance);
                                         let bank_id = payment_instance.getValue();
-                                        other.data.bank_id = bank_id;
+
                                         // get this bank info
                                         let bank_info = Models.custom_filter(options,"value",bank_id);
                                         if (bank_info !== undefined){
@@ -3066,17 +3067,8 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                         let payment_selector = $(dialog).find(".payment-method-selectize");
                                         let payment_instance = Models.get_selectize_instance(payment_selector);
                                         if (!payment_instance){
-                                            Models.payment_method_initiate({
-                                                element:payment_selector,
-                                                http:$http,
-                                                rootScope:$rootScope,
-                                                self_payment:false,
-                                                onBankCashSet:function () {
-
-                                                },
-                                                onChangeDone:function () {
-                                                    Models.init_requirement()
-                                                }
+                                            Models.payment_selectize($http,$rootScope,{
+                                                element:payment_selector
                                             });
 
                                         }

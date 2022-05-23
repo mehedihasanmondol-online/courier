@@ -1,0 +1,10 @@
+<div class="dashboard" id="page_content_inner" ng-controller="sales_tax_report">
+    <h3 class="uk-text-center" ng-if="loading && !load_status">Getting resource</h3>
+    <div ng-if="!loading && load_status ">
+        <div class="" ng-if="page_permission">
+            <div ng-include="'templates/app/pages/transactions-report.html?version=((AppVersion))'"></div>
+
+        </div>
+    </div>
+    <h3 class="uk-text-center" ng-if="!loading && load_status == 2">Dashboard loading failed!</h3>
+</div>

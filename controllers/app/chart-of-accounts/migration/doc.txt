@@ -1,0 +1,4 @@
+1.) if stock increment problem of subjective amount
+    execute > element-transaction-update-of-branch-item-increment
+2.)
+    execute > accounts-recalculation

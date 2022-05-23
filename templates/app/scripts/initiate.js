@@ -22,6 +22,26 @@ app.register.controller("initiate",['$scope','$http','$rootScope','service','$lo
 
         });
     };
+    $scope.accounts_requirement_backup = function () {
+        Models.request_sender($http,'other','accounts_requirement_backup',function (data,status) {
+            if (data.status){
+                Models.add_action(data,$location);
+
+                let main_domain = Models.main_domain($rootScope);
+                let site_protocol = Models.site_protocol($rootScope);
+                let link = site_protocol + "://" + main_domain + "/initializer/chart-of-accounts/accounts-requirement.sql";
+
+                Models.file_downloader($http,{
+                    file_path:link,
+                    file_name:"Accounts requirement file "
+                },function () {
+
+                },true);
+
+            }
+
+        });
+    };
 
     $scope.update_databases = function () {
         Models.request_sender($http,'other','sub_domain_database_update',function (data,status) {

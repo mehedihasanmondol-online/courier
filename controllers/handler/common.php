@@ -1,5 +1,5 @@
 <?php
-    require_once(project_root."/controllers/installer/db-config.php");
+
     use Rah\Danpu\Dump;
     use Rah\Danpu\Import;
     use DeviceDetector\DeviceDetector;
@@ -44,7 +44,7 @@
             try {
                 $main_domain_pdo = new PDO("mysql:host=$this->host_of_db;dbname=$this->name_of_db", $this->name_of_db_user, $this->password_of_user);
 //                $pdo->exec("set names utf8");
-//                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $main_domain_pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
                 $this->main_domain_connection = $main_domain_pdo;
                 $this->connection = $this->main_domain_connection;
             } catch (PDOException $e) {
@@ -360,11 +360,11 @@
             try {
                 $dump = new Dump;
                 $dump
-                    ->file(project_root.'initializer/customer-db/blank_heeshab_db.sql')
+                    ->file(PROJECT_ROOT.'initializer/customer-db/blank_heeshab_db.sql')
                     ->dsn("$db_engine:dbname=$db_name;host=$db_host")
                     ->user($db_user_name)
                     ->pass($db_password)
-                    ->tmp(project_root.'initializer/customer-db/tmp');
+                    ->tmp(PROJECT_ROOT.'initializer/customer-db/tmp');
 
                 new Import($dump);
             } catch (Exception $e) {
@@ -1302,7 +1302,7 @@
         }
         function folder_maker($directory){
             $result = "";
-            $date_root = project_root.$directory;
+            $date_root = PROJECT_ROOT.$directory;
             if (!file_exists($date_root)){
                 $status = mkdir($date_root,0777,true);
                 if (!$status){
@@ -1351,7 +1351,7 @@
             }
 
             $directory = "media/images/".date("Y/m/d");
-            $date_root = project_root.$directory;
+            $date_root = PROJECT_ROOT.$directory;
             if (!file_exists($date_root)){
                 $status = mkdir($date_root,0777,true);
                 if (!$status){
@@ -1385,7 +1385,7 @@
             $data = array(
                 'file_path'  => $directory."/".$file->getNameWithExtension(),
             );
-            $this->compress_image(project_root.$data['file_path'],project_root.$data['file_path']);
+            $this->compress_image(PROJECT_ROOT.$data['file_path'],PROJECT_ROOT.$data['file_path']);
 
             // Try to upload file
             try {
@@ -1422,7 +1422,7 @@
             }
             else{
                 $directory = "media/images/".date("Y/m/d");
-                $date_root = project_root.$directory;
+                $date_root = PROJECT_ROOT.$directory;
                 if (!file_exists($date_root)){
                     $status = mkdir($date_root,0777,true);
                     if (!$status){
@@ -1464,7 +1464,7 @@
                                 "file_path" => $file_path,
                                 "index" => $index,
                             );
-                            $this->compress_image(project_root.$file_path,project_root.$file_path);
+                            $this->compress_image(PROJECT_ROOT.$file_path,PROJECT_ROOT.$file_path);
                         }
                         else{
                             $return_object['errors'][] = $sl. " file upload failed";
@@ -1726,6 +1726,7 @@
                 "recognition" => "10",
                 "order" => "11",
                 "wallet" => "12",
+                "withdrawal" => "13",
             );
             if ($type){
                 if (isset($data[$type])){
@@ -1806,6 +1807,8 @@
                 "courier" => "CRR",
                 "prescription" => "PRN",
                 "vendor_controller" => "VC",
+                "marchant" => "WM",
+                "rider" => "WR",
 
             );
 
@@ -2047,7 +2050,7 @@
             $result = true;
             $default_images = $this->default_image("",true);
             foreach ($default_images as $image){
-                $image_name = project_root.$image;
+                $image_name = PROJECT_ROOT.$image;
                 if($file_name == $image_name){
                     return true;
                 }
@@ -2509,12 +2512,12 @@
                             $member_id = $member_id_maker->generate_id.date("-Y");
                             $sql_data[':member_id'] = $member_id;
                             if ($type_option == "courier"){
-                                include_once project_root."controllers/packages/other/phpqrcode/phpqrcode.php";
+                                include_once PROJECT_ROOT."controllers/packages/other/phpqrcode/phpqrcode.php";
                                 $folder = "media/qrcode/".date("d/m/Y");
                                 if ($this->folder_maker($folder)){
                                     $file_path = $folder."/".$member_id.".png";
                                     $sql_data[':qrcode'] = $file_path;
-                                    QRcode::png($member_id,project_root.$file_path,"L",20,0);
+                                    QRcode::png($member_id,PROJECT_ROOT.$file_path,"L",20,0);
                                 }
 
                             }
@@ -4541,7 +4544,7 @@
                     $folder_maker = $this->folder_maker($folder);
                     if ($folder_maker){
                         $full_file_path = $folder_maker.$file_name;
-                        $wExcel->writeToFile(project_root.$full_file_path);
+                        $wExcel->writeToFile(PROJECT_ROOT.$full_file_path);
                         $result['file_name'] = $file_name;
                         $result['file_path'] = $full_file_path;
                     }
@@ -4573,7 +4576,7 @@
                  * $this->filePath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid(null, 1) . '.xml';
 
                  * By this line
-                 * $this->filePath = project_root."initializer/tmp" . DIRECTORY_SEPARATOR . uniqid(null, 1) . '.xml';
+                 * $this->filePath = PROJECT_ROOT."initializer/tmp" . DIRECTORY_SEPARATOR . uniqid(null, 1) . '.xml';
 
                  * and
                  *
@@ -4582,7 +4585,7 @@
                  * $zipFileUrl = sys_get_temp_dir() . '/' . uniqid();
 
                  * By this line
-                 * $zipFileUrl = project_root."initializer/tmp" . '/' . uniqid();
+                 * $zipFileUrl = PROJECT_ROOT."initializer/tmp" . '/' . uniqid();
 
                  *
                  */
@@ -4626,7 +4629,7 @@
                         $full_file_path = $folder_maker.$file_name;
                         $result['file_name'] = $file_name;
                         $result['file_path'] = $full_file_path;
-                        $onesheet->writeToFile(project_root.$full_file_path);
+                        $onesheet->writeToFile(PROJECT_ROOT.$full_file_path);
                     }
                     else{
                         throw new Exception("Folder maker failed");
@@ -5202,36 +5205,12 @@
                 $document_type = $model['document_type'];
                 /// create a document first
                 try{
-                    $type_option = "cash_memo";
-                    if ($document_type == "bill"){
-                        $type_option = "bill_memo";
-                    }
-                    if ($document_sub_type == "sale_return"){
-                        $type_option = "return_cash_memo";
-                    }
-                    elseif ($document_sub_type == "bill_return"){
-                        $type_option = "return_bill_memo";
-                    }
-                    elseif ($document_sub_type == "distributed_bill"){
-                        $type_option = "distributed_bill_memo";
-                    }
-                    elseif ($document_sub_type == "transferred_bill"){
-                        $type_option = "transferred_bill_memo";
-                    }
-                    elseif ($document_type == "receipt"){
-                        $type_option = "receipt_memo";
-                    }
-                    elseif ($document_type == "service"){
-                        $type_option = "service_memo";
-                    }
-                    elseif ($document_type == "sms"){
-                        $type_option = "sms_memo";
-                    }
 
+                    $document_type_option_id = 0;
 
                     /* get root document info for account entry.
-                     because accounts payment entry is assign by request document id
-                    */
+                                     because accounts payment entry is assign by request document id
+                                    */
 
                     $get_root_document_sql = "where documents.id = :root_document_row_id";
                     $get_root_document_sql_data = array(
@@ -5248,324 +5227,133 @@
                         throw new Exception("Root document info not found");
                     }
 
-                    $document_creator = $this->document_creator($document_type,$type_option,$get_root_document_info['branch_id']);
-                    if ($document_creator) {
-                        $request_sql = "inner join map_sources on map_sources.dependency = payment_requests.bank_id 
-                        left join map_sources to_bank_map_source on to_bank_map_source.dependency = payment_requests.to_bank_id 
-                        left join bank_cashes as to_bank_cash on to_bank_cash.bank_id = payment_requests.to_bank_id 
-                        where payment_requests.id=:id";
-                        $request_sql_data = array(
-                            ":id" => $request_row_id
-                        );
-                        $request_columns = "payment_requests.*,map_sources.id as account_id,to_bank_map_source.id as to_bank_account_id,to_bank_cash.type as to_bank_type";
-                        $request_info = $this->retriever("payment_requests",$request_columns,$request_sql,$request_sql_data);
-                        if ($request_info){
-                            $document_row_id = $document_creator["row_id"];
-                            $document_id = $document_creator["document_id"];
-                            $request_payment_mode = $request_info['payment_mode'];
-                            $account_id = $request_info['account_id'];
-                            $transaction_method = "cash_equivalent";
-                            if ($request_payment_mode == "cash"){
-                                $transaction_method = "cash_only";
-                            }
-                            $request_bank_id = $request_info['bank_id'];
-                            $request_to_bank_id = $request_info['to_bank_id'];
-                            //// entry for accounts
-                            $account_model = array(
-                                "document_type" => $document_type,
-                                "document_id" => $root_document_id,
-                                "source" => array(
+                    $type_option = "cash_memo";
+                    if ($document_type == "bill"){
+                        $type_option = "bill_memo";
+                    }
+                    elseif ($document_type == "receipt"){
+                        $type_option = "receipt_memo";
+                    }
+                    $request_payment_mode = $model['bank_type'];
 
-                                )
-                            );
-                            $account_model_source = array(
-                                "name" => "",
-                                "amount" => $amount,
-                                "source_id" => $receiver_id,
-                                "method" => $transaction_method,
-                                "advance_source" => $request_bank_id,
-                                "account_id" => $account_id,
-                            );
+                    $request_info = $this->retriever("payment_requests","*","where id = :id" , array(
+                        ":id" => $request_row_id
+                    ));
 
-                            if ($document_sub_type == "sale_return"){
-                                $account_model_source['name'] = "return_payment";
-                            }
-                            elseif ($document_sub_type == "bill_return"){
-                                $account_model_source['name'] = "return_collection";
-                            }
-                            elseif ($document_sub_type == "transferred_bill"){
-                                $account_model_source['name'] = "transferred_bill_payment";
-                            }
-                            elseif ($document_sub_type == "distributed_bill"){
-                                $account_model_source['name'] = "distributed_bill_payment";
-                            }
-                            elseif ($document_sub_type == "one_time_service"){
-                                $account_model_source['name'] = "collection";
-                            }
-                            elseif ($document_sub_type == "tax_payment"){
-                                $account_model_source['name'] = "payment";
-                            }
+                    $request_bank_id = $request_info['bank_id'];
+                    $request_to_bank_id = $request_info['to_bank_id'];
+                    //// entry for accounts
 
-                            else{
-                                $source_type = "collection";
-                                if ($document_type == "bill" or $document_sub_type == "payment"){
-                                    $source_type = "payment";
-                                }
-                                $account_model_source['name'] = $source_type;
-                            }
-                            $account_model['source'][] = $account_model_source;
+                    $description = "";
 
 
-                            if ($document_sub_type == "courier"){
-                                $invoice_bill_info = $this->retriever("invoice_bills","invoice_bills.sender_id,
-                                invoice_bills.total_commission,invoice_bills.total_charge,controllers.commission as worker_commission_amount,
-                                invoice_bills.coordinator,invoice_bills.payment_modes",
-                                    "left join controllers on controllers.user_id = invoice_bills.coordinator 
-                                    where invoice_bills.document_row_id = :document_row_id",array(
-                                        ":document_row_id" => $document_of
-                                    ));
-                                if ($invoice_bill_info){
-                                    if ($invoice_bill_info['sender_id']){
-                                        $account_model['source'][] = array(
-                                            "name" => "vendor_collection",
-                                            "amount" => $amount,
-                                            "source_id" => $invoice_bill_info['sender_id'],
-                                        );
-                                    }
+                    $document_element_id = 0;
 
+                    if ($document_sub_type == "courier"){
+                        $description = "collection";
+                        $document_element_id = 3;
+                        $document_type_option_id = 1;
+                    }
+                    elseif ($document_type == "withdrawal"){
 
-
-                                    /// if current payment is first payment
-                                    if (!$invoice_bill_info['payment_modes']){
-                                        if ($invoice_bill_info['total_commission'] and $invoice_bill_info['sender_id']){
-                                            $account_model['source'][] = array(
-                                                "name" => "market_commission",
-                                                "amount" => $invoice_bill_info['total_commission'],
-                                                "source_id" => $invoice_bill_info['sender_id'],
-                                            );
-                                        }
-
-                                        if ($invoice_bill_info['total_charge'] and $invoice_bill_info['worker_commission_amount'] and $invoice_bill_info['coordinator']){
-                                            $account_model['source'][] = array(
-                                                "name" => "worker_commission",
-                                                "amount" => $invoice_bill_info['total_charge'] * $invoice_bill_info['worker_commission_amount'] / 100,
-                                                "source_id" => $invoice_bill_info['coordinator'],
-                                            );
-                                        }
-                                    }
-
-                                }
-
-
-                            }
-
-                            //// record accounts data
-                            try{
-                                $status = $this->account_manager($account_model,$get_root_document_info['branch_id']);
-                                if (!$status){
-                                    throw new Exception("Accounts not adjust");
-                                }
-                                else{
-                                    $status_columns = "document_row_id,status,note,time,active";
-                                    $status_values = ":document_row_id,:status,:note,:time,:active";
-                                    $this->creator("invoice_status",$status_columns,$status_values,array(
-                                        ":document_row_id" => $document_of,
-                                        ":status" => "payment",
-                                        ":note" => "",
-                                        ":time" => $this->custom_time(),
-                                        ":active" => 1
-                                    ));
-
-                                    // entry for payments data
-                                    $user_cookies = $this->user_cookies_data();
-                                    $logged_user_id = $user_cookies['logged_user_id'];
-                                    $columns = "user_id,document_row_id,request_row_id,active,time";
-                                    $values = ":user_id,:document_row_id,:request_row_id,:active,:time";
-                                    $data = array(
-                                        ":user_id" => $logged_user_id,
-                                        ":document_row_id" => $document_row_id,
-                                        ":request_row_id" => $request_row_id,
-                                        ":active" => 1,
-                                        ":time" => $this->custom_time()
-                                    );
-                                    $send = $this->creator("payments",$columns,$values,$data);
-                                    if (!$send){
-                                        throw new Exception("Payment record save failed");
-                                    }
-                                    else{
-                                        // get payment modes
-                                        $payment_modes = $this->payment_modes($document_of);
-                                        $sql = "total_paid_amount = total_paid_amount + :new_payment,payment_modes = :payment_modes,
-                                            bank_reconciliation = :reconciliation_status 
-                                            where document_row_id=:document_row_id";
-                                        $sql_data = array(
-                                            ":document_row_id" => $document_of,
-                                            ":new_payment" => $amount,
-                                            ":payment_modes" => $payment_modes,
-                                            ":reconciliation_status" => 0
-                                        );
-                                        $table_name = "invoice_bills";
-                                        if ($document_sub_type == "sale_return" or $document_sub_type == "bill_return"){
-                                            $table_name = "invoice_bill_returns";
-                                        }
-                                        elseif ($document_sub_type == "distributed_bill"){
-                                            $table_name = "distribute_bills";
-                                        }
-                                        elseif ($document_sub_type == "transferred_bill"){
-                                            $table_name = "transfer_bills";
-                                        }
-                                        elseif ($document_type == "receipt"){
-                                            $table_name = "receipts";
-                                        }
-                                        elseif ($document_type == "service"){
-                                            $table_name = "services";
-                                        }
-                                        elseif ($document_type == "sms"){
-                                            $table_name = "sms_recharges";
-                                        }
-
-
-                                        $update = $this->modifier($table_name,$sql,$sql_data);
-                                        if ($update){
-                                            /// change status of this payment root document
-                                            try{
-                                                $payment_status = $this->assign_payment_status($document_of,$get_root_document_info);
-
-
-                                            }catch (Exception $exception){
-                                                throw new Exception($exception->getMessage());
-                                            }
-
-
-
-                                            /// update bank cash balance amount
-                                            if ($request_info){
-                                                $payment_mode = $request_info['payment_mode'];
-                                                if (true) {
-                                                    $update_amount = $amount;
-                                                    if ($document_sub_type == "cash_bill" or $document_sub_type == "sale_return" or
-                                                        $document_sub_type == "distributed_bill" or $document_sub_type == "transferred_bill" or
-                                                        $document_sub_type == "payment"  )
-
-                                                    {
-                                                        $update_amount = $this->negative_number($update_amount);
-                                                    }
-
-                                                    $result = $payment_status;
-
-                                                }
-
-                                                if ($payment_mode == "self") {
-                                                    /// too more accounts entry for advance collection/payment management
-                                                    if ($document_sub_type == "cash_sale" or $document_sub_type == "cash_bill"){
-                                                        $account_model = array(
-                                                            "document_type" => $document_type,
-                                                            "document_id" => $root_document_id,
-                                                            "source" => array(
-
-                                                            )
-                                                        );
-                                                        $account_model_source = array(
-                                                            "name" => "",
-                                                            "amount" => $amount,
-                                                            "source_id" => $receiver_id,
-                                                            "method" => $transaction_method,
-                                                            "advance_source" => $request_bank_id,
-                                                            "account_id" => $account_id,
-                                                        );
-
-                                                        if ($document_sub_type == "cash_sale"){
-                                                            $account_model_source['name'] = "self_account_collection";
-                                                        }
-                                                        else if ($document_sub_type == "cash_bill"){
-                                                            $account_model_source['name'] = "self_account_payment";
-                                                        }
-                                                        $account_model['source'][] = $account_model_source;
-
-                                                        $status = $this->account_manager($account_model,$get_root_document_info['branch_id']);
-                                                        if (!$status){
-                                                            throw new Exception("Accounts not adjust for advance
-                                                             collection/payment balance management");
-                                                        }
-
-
-                                                    }
-
-                                                    $result = $payment_status;
-                                                }
-
-                                                if ($payment_mode == "cash_on_delivery") {
-                                                    /// too more accounts entry for cash on delivery
-
-                                                    if ($document_sub_type == "courier"){
-                                                        $invoice_bill_info = $this->retriever("invoice_bills","sender_id",
-                                                            "where document_row_id = :document_row_id",array(
-                                                                ":document_row_id" => $document_of
-                                                            ));
-
-                                                        if ($invoice_bill_info){
-                                                            if ($invoice_bill_info['sender_id']){
-                                                                $account_model['source'][] = array(
-                                                                    "name" => "cash_on_delivery_vendor_collection",
-                                                                    "amount" => $amount,
-                                                                    "source_id" => $invoice_bill_info['sender_id'],
-                                                                );
-                                                            }
-
-                                                        }
-
-                                                        $account_model = array(
-                                                            "document_type" => $document_type,
-                                                            "document_id" => $root_document_id,
-                                                            "source" => array(
-
-                                                            )
-                                                        );
-                                                        $account_model_source = array(
-                                                            "name" => "cash_on_delivery_collection",
-                                                            "amount" => $amount,
-                                                            "source_id" => $receiver_id,
-                                                            "method" => $transaction_method,
-                                                            "advance_source" => $request_bank_id,
-                                                            "account_id" => $account_id,
-                                                        );
-
-                                                        $account_model['source'][] = $account_model_source;
-
-                                                        $status = $this->account_manager($account_model,$get_root_document_info['branch_id']);
-                                                        if (!$status){
-                                                            throw new Exception("Accounts not adjust for advance
-                                                             collection/payment balance management");
-                                                        }
-
-
-                                                    }
-
-                                                    $result = $payment_status;
-                                                }
-                                            }
-                                            else{
-                                                throw new Exception("Request info not found");
-                                            }
-
-                                        }
-                                        else{
-                                            throw new Exception("Total paid amount not updated");
-                                        }
-
-                                    }
-
-                                }
-                            }catch (Exception $exception){
-                                throw new Exception($exception->getMessage());
-                            }
+                        if ($this->id_type_name($receiver_id) == "vendor"){
+                            $document_element_id = 116;
+                            $document_type_option_id = 42;
+                            $description = "Merchant withdrawal payment";
                         }
-                        else{
-                            throw new Exception("Payment request info not found");
+                        elseif ($this->id_type_name($receiver_id) == "worker"){
+                            $document_element_id = 117;
+                            $document_type_option_id = 43;
+                            $description = "Rider withdrawal payment";
                         }
-
 
                     }
+
+
+                    //// record accounts data
+                    $settings_instance = new Setting($this->connection);
+                    $settings_instance->update_property();
+                    $account_manager = new AccountsManager($this->connection,$receiver_id,$settings_instance->business_type_id,$get_root_document_info['branch_id'],$document_type_option_id);
+
+                    $account_manager->add_registry($document_element_id,$receiver_id,'',$amount,$description,'','','',$request_bank_id,$model['bank_type']);
+                    $status = $account_manager->execute();
+                    if (!$status->status){
+                        throw new Exception("Accounts not adjust");
+                    }
+                    else{
+
+
+                        $status_columns = "document_row_id,status,note,time,active";
+                        $status_values = ":document_row_id,:status,:note,:time,:active";
+                        $this->creator("invoice_status",$status_columns,$status_values,array(
+                            ":document_row_id" => $document_of,
+                            ":status" => "payment",
+                            ":note" => "",
+                            ":time" => $this->custom_time(),
+                            ":active" => 1
+                        ));
+
+                        // entry for payments data
+                        $user_cookies = $this->user_cookies_data();
+                        $logged_user_id = $user_cookies['logged_user_id'];
+                        $columns = "user_id,document_row_id,request_row_id,active,time";
+                        $values = ":user_id,:document_row_id,:request_row_id,:active,:time";
+                        $data = array(
+                            ":user_id" => $logged_user_id,
+                            ":document_row_id" => $document_of,
+                            ":request_row_id" => $request_row_id,
+                            ":active" => 1,
+                            ":time" => $this->custom_time()
+                        );
+                        $send = $this->creator("payments",$columns,$values,$data);
+                        if (!$send){
+                            throw new Exception("Payment record save failed");
+                        }
+                        else{
+                            // get payment modes
+                            $payment_modes = $this->payment_modes($document_of);
+                            $sql = "total_paid_amount = total_paid_amount + :new_payment,payment_modes = :payment_modes,
+                                            bank_reconciliation = :reconciliation_status 
+                                            where document_row_id=:document_row_id";
+                            $sql_data = array(
+                                ":document_row_id" => $document_of,
+                                ":new_payment" => $amount,
+                                ":payment_modes" => $payment_modes,
+                                ":reconciliation_status" => 0
+                            );
+                            $table_name = "";
+                            if ($document_sub_type == "courier"){
+                                $table_name = "invoice_bills";
+                            }
+
+                            elseif ($document_type == "receipt"){
+                                $table_name = "receipts";
+                            }
+
+
+                            if ($table_name){
+                                $update = $this->modifier($table_name,$sql,$sql_data);
+                                if ($update){
+                                    /// change status of this payment root document
+
+                                    $result = $this->assign_payment_status($document_of);
+
+                                }
+                                else{
+                                    throw new Exception("Total paid amount not updated");
+                                }
+                            }
+                            else{
+                                $result = "ok";
+                            }
+
+
+
+                        }
+
+                    }
+
+
 
                 }catch (Exception $exception){
                     throw new Exception( $exception->getMessage());
@@ -5955,13 +5743,9 @@
 
         function is_bank_balance_available($amount,$bank_id){
             $result = false;
-            $sql = "where bank_id=:bank_id";
-            $sql_data = array(
-                ":bank_id" => $bank_id
-            );
-            $find = $this->retriever("bank_cashes","*",$sql,$sql_data);
-            if ($find){
-                $balance = $find['balance'];
+            $bank = (new AccountHead($this->connection))->bank_type_head($bank_id);
+            if ($bank){
+                $balance = (new NumberAction())->amount($bank['balance']);
                 if ($balance >= $amount ){
                     $result = true;
                 }
@@ -6456,6 +6240,7 @@
             }
             $number_params = array(
                 "https",
+                "business_type_id",
                 "recurring_service",
                 "service_notification",
                 "due_notification",

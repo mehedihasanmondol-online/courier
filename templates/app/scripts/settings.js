@@ -35,23 +35,27 @@ app.register.controller("settings",['$scope','$http','$rootScope','service','$lo
                 // if ($scope.is_main_domain){
                 if (Models.logged_user_type($rootScope) === 'system_designer'){
                     // accounts_maps
-                    Models.custom_selectize(".accounts_map",{
-                        onInitialize:function () {
-                            let instance = this;
-                            Models.request_sender($http,"get","accounts_maps",function (accounts_maps) {
-                                if(accounts_maps.find_data !== undefined){
-                                    for (let item of accounts_maps.find_data){
+                    Models.request_sender($http,"get","get_all_business_types",function (accounts_maps) {
+                        Models.custom_selectize(".business_type_id_selectize",{
+                            onInitialize:function () {
+                                let instance = this;
+                                if(accounts_maps.data !== undefined){
+                                    for (let item of accounts_maps.data){
                                         item.label = item.name;
                                         item.value = item.id;
                                         instance.addOption(item);
                                     }
-                                    instance.setValue(data.accounts_map);
+                                    instance.setValue(data.business_type_id);
 
                                 }
-                            });
-                            $(window).resize();
-                        },
+
+                            },
+                        });
+
                     });
+
+
+
 
                 }
             });
@@ -84,9 +88,9 @@ app.register.controller("settings",['$scope','$http','$rootScope','service','$lo
                     };
                     other.data = data;
                 }
-                else if (form_type === 'accounts_map'){
+                else if (form_type === 'business_type_id'){
                     other.form_name = this_form;
-                    let accounts_maps_selectize = $(".accounts_map").get(0).selectize;
+                    let accounts_maps_selectize = $(".business_type_id_selectize").get(0).selectize;
                     let selected_option = accounts_maps_selectize.getValue();
 
                     let data = {

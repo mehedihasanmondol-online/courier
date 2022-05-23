@@ -170,10 +170,42 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
 
                 },options);
 
+                let return_commission_field = function(instance,default_value){
+                    let options = Models.get_list_from_selectize(instance);
+                    let option = Models.filter_in_array(options,{
+                        value:default_value
+                    });
+
+                    if (option){
+                        if (option.label === 'Delivery'){
+                            $(".return-commission-field").removeClass("uk-hidden");
+
+                        }
+                        else{
+                            $(".return-commission-field").addClass("uk-hidden");
+                            $("#return_commission").val(0);
+
+
+                        }
+                    }
+                    else{
+                        $(".return-commission-field").addClass("uk-hidden");
+                        $("#return_commission").val(0);
+
+                    }
+                    Models.init_requirement();
+
+
+                };
+
                 // assign department selector
                 options = {
                     type:"department",
-                    class_name:".department-tag-chooser"
+                    class_name:".department-tag-chooser",
+                    onChange:function (value,instance) {
+                        return_commission_field(instance,value);
+
+                    },
 
                 };
                 Models.tag_chooser($http,$scope,function (element) {

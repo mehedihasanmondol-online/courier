@@ -23,7 +23,8 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
             },options);
         };
 
-        Models.get_profile_content($http,$rootScope,$routeParams,function (data) {
+        Models.request_sender($http,"get","controller_info",function (data) {
+
             $scope.user = data;
             $scope.user_type = Models.id_type_name($scope.user.user_id,$rootScope);
             if ($scope.user.login_schedule === ""){
@@ -89,14 +90,50 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 },options);
 
 
+                let return_commission_field = function(instance,default_value){
+                    let options = Models.get_list_from_selectize(instance);
+                    let option = Models.filter_in_array(options,{
+                        value:default_value
+                    });
+
+                    if (option){
+                        if (option.label === 'Delivery'){
+                            $(".return-commission-field").removeClass("uk-hidden");
+
+                        }
+                        else{
+                            $(".return-commission-field").addClass("uk-hidden");
+                            $("#return_commission").val(0);
+
+
+                        }
+                    }
+                    else{
+                        $(".return-commission-field").addClass("uk-hidden");
+                        $("#return_commission").val(0);
+
+                    }
+                    Models.init_requirement();
+
+
+                };
                 // assign department selector
                 options = {
                     type:"department",
                     class_name:".department-tag-chooser",
-                    default_value:data.department_id
+                    default_value:data.department_id,
+                    onChange:function (value,instance) {
+                        return_commission_field(instance,value);
+
+                    },
+                    onInitialize:function (instance) {
+                        return_commission_field(instance,data.department_id);
+                    },
+
 
                 };
-                Models.tag_chooser($http,$scope,function (element) {
+
+                Models.tag_chooser($http,$scope,function (instance) {
 
                 },options);
 
@@ -157,13 +194,18 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     }
 
                 });
-                let editor = Models.ck_editor_init();
-                editor.init({
-                    element:"description",
-                    onInit:function (instance) {
-                        ck_instance_1 = instance;
-                    },
-                });
+
+                if ($("#description").length){
+                    let editor = Models.ck_editor_init();
+                    editor.init({
+                        element:"description",
+                        onInit:function (instance) {
+                            ck_instance_1 = instance;
+                        },
+                    });
+                }
+
+
 
             });
             if ($rootScope.basic_info.logged_user_id !== $scope.user.user_id){
@@ -181,11 +223,9 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 }
                 else if ($scope.controller_type === "worker"){
                     $scope.permission_branches_switch = 1;
+                    $scope.designation_switch = 1;
                 }
-                // else if ($scope.controller_type === "seller"){
-                //     $scope.permission_branches_switch = 1;
-                //
-                // }
+
 
                 // if multiple branch switch off . the branch selector hidden
                 let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
@@ -256,7 +296,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 },["'"+$scope.controller_type+"'"]);
             }
 
-        });
+        },["'"+user_id+"'"]);
         $scope.device_reset = function(user_id){
             Models.confirm(function () {
                 Models.request_sender($http,"other","device_reset",function (response) {

@@ -127,11 +127,18 @@
                 </div>
                 {{/ifCond}}
 
-                {{#if sales_coordinator_name}}
+                {{#if sales_pickup_agent_name}}
                 <div>
-                    <span class="uk-text-muted  uk-text-bold">Rider: </span> {{sales_coordinator_name}}
+                    <span class="uk-text-muted  uk-text-bold">Pickup agent: </span> {{sales_pickup_agent_name}}
                 </div>
                 {{/if}}
+                {{#if sales_delivery_agent_name}}
+                <div>
+                    <span class="uk-text-muted  uk-text-bold">Delivery agent: </span> {{sales_delivery_agent_name}}
+                </div>
+                {{/if}}
+
+
 
                 {{#if confirmation_code}}
                 <div>
@@ -175,9 +182,9 @@
                     <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="status">Status</button>
                     {{#if return_id}}
                     {{else}}
-                    {{#if return_button}}
-                    <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="return">Return</button>
-                    {{/if}}
+                        {{#if return_button}}
+                        <button class="md-btn md-btn-wave waves-effect waves-button md-btn-small" data-type="return">Return</button>
+                        {{/if}}
                     {{/if}}
                 </div>
             </div>
@@ -239,7 +246,7 @@
                         {{#if invoice_payment}}
                         {{#ifCond current_document_type '==' 'invoice'}}
                         {{#ifCond payment_amount '>' 0}}
-                        <button class="md-btn md-btn-primary md-btn-mini hidden-print payment-button">{{adjustment_text}}</button>
+                        <button class="md-btn md-btn-primary md-btn-mini hidden-print payment-button uk-margin-large-bottom">{{adjustment_text}}</button>
                         <div class="md-card uk-hidden payment-form uk-margin-top hidden-print uk-margin-bottom">
                             <div class="md-card-content">
                                 {{#ifCond bank_reconciliation '==' '0'}}
@@ -314,48 +321,58 @@
                         {{/if}}
 
                         {{#ifCond logged_user_type '!==' 'customer_controller'}}
-                        {{#ifCond logged_user_type '!==' 'vendor_controller'}}
-                        {{#ifCond confirm '==' 0}}
-                        {{#if return_id}}
-                        {{else}}
-                        <div class="hidden-print">
-                            <button class="md-btn md-btn-success md-btn-mini  confirm-button {{#if confirmation_code_available}} code-available {{/if}}" data-button-role="0">Delivery confirmation</button>
-                            <form class="code-generator-form uk-margin-top">
-                                <div class="uk-grid" data-uk-grid-margin="">
-                                    <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Method">
-                                        <select class="" name="method">
-                                            <option value="">Method</option>
-                                        </select>
+                            {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+                                {{#if pickup_button }}
+                                <button class="md-btn md-btn-success md-btn-mini  pickup-confirm-button uk-margin-large-bottom">
+                                    <i class="material-icons" >done</i>
+                                    Pickup</button>
+                                {{/if}}
 
+                                {{#ifCond confirm '==' 0}}
+                                    <div class="hidden-print">
+                                        {{#if delivery_button }}
+                                        <button class="md-btn md-btn-success md-btn-mini  confirm-button {{#if confirmation_code_available}} code-available {{/if}}" data-button-role="0">Delivery confirmation</button>
+                                        {{/if}}
+
+
+                                        <form class="code-generator-form uk-margin-top">
+                                            <div class="uk-grid" data-uk-grid-margin="">
+                                                <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Method">
+                                                    <select class="" name="method">
+                                                        <option value="">Method</option>
+                                                    </select>
+
+                                                </div>
+                                                <div class="uk-width-medium-1-1">
+                                                    <input type="hidden" name="document_row_id" value="{{document_row_id}}">
+                                                    <button type="button" class="md-btn md-btn-info code-generator-cancel">Cancel</button>
+                                                    <button class="md-btn md-btn-primary" >Send code</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        <form class="code-confirm-form uk-margin-top">
+                                            <div class="uk-grid" data-uk-grid-margin="">
+                                                <div class="uk-width-medium-1-1">
+                                                    <p class="return_message"></p>
+                                                </div>
+                                                <div class="uk-width-medium-1-1">
+                                                    <label>Confirmation code</label>
+                                                    <input type="text" class="md-input" name="code">
+                                                </div>
+                                                <div class="uk-width-medium-1-1">
+                                                    <input type="hidden" name="document_row_id" value="{{document_row_id}}">
+                                                    <input type="hidden" name="method" value="account">
+                                                    <button type="button" class="md-btn md-btn-info code-resend">Resend</button>
+                                                    <button class="md-btn md-btn-primary" >Confirm</button>
+                                                </div>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <div class="uk-width-medium-1-1">
-                                        <input type="hidden" name="document_row_id" value="{{document_row_id}}">
-                                        <button type="button" class="md-btn md-btn-info code-generator-cancel">Cancel</button>
-                                        <button class="md-btn md-btn-primary" >Send code</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <form class="code-confirm-form uk-margin-top">
-                                <div class="uk-grid" data-uk-grid-margin="">
-                                    <div class="uk-width-medium-1-1">
-                                        <p class="return_message"></p>
-                                    </div>
-                                    <div class="uk-width-medium-1-1">
-                                        <label>Confirmation code</label>
-                                        <input type="text" class="md-input" name="code">
-                                    </div>
-                                    <div class="uk-width-medium-1-1">
-                                        <input type="hidden" name="document_row_id" value="{{document_row_id}}">
-                                        <input type="hidden" name="method" value="account">
-                                        <button type="button" class="md-btn md-btn-info code-resend">Resend</button>
-                                        <button class="md-btn md-btn-primary" >Confirm</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        {{/if}}
-                        {{/ifCond}}
-                        {{/ifCond}}
+
+                                {{/ifCond}}
+
+
+                            {{/ifCond}}
                         {{/ifCond}}
 
                         {{/ifCond}}
@@ -507,8 +524,17 @@
             <form>
                 <div class="uk-grid" data-uk-grid-margin="">
                     <div class="uk-width-medium-1-2">
-                        <label>Return charge</label>
-                        <input class="md-input" type="tel" value="{{total_charge}}" name="amount">
+
+
+                        <div class="uk-width-medium-1-1 uk-position-relative" data-uk-tooltip="" title="Return charge">
+                            <label>Return charge</label>
+                            <input class="md-input" type="tel" value="{{total_charge}}" name="amount">
+                            <div class="md-btn-group uk-position-top-right return-type" data-uk-button-radio="{target:'.md-return-btn'}">
+                                <button type="button" class="md-btn md-return-btn md-btn-wave waves-effect waves-button uk-active" data-type="flat" style="min-width:auto">{{currency}}</button>
+                                <button type="button" class="md-btn md-return-btn md-btn-wave waves-effect waves-button " data-type="percent" style="min-width: auto;">%</button>
+                            </div>
+                        </div>
+
                     </div>
                     <div class="uk-width-medium-1-1">
                         <input type="hidden" value="{{document_row_id}}" name="document_row_id">
@@ -577,6 +603,13 @@
                             <option value="">Location</option>
                         </select>
                     </div>
+                    {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+                    <div class="uk-margin-top">
+                        <input type="checkbox" name="instant_receive" checked id="instant_receive" value="1" data-md-icheck />
+                        <label for="instant_receive" class="inline-label">Instant receive</label>
+                    </div>
+                    {{/ifCond}}
+
                 </div>
                 <div class="uk-width-medium-5-10">
                     <label>Shipping address</label>
@@ -618,15 +651,30 @@
                 <div class="uk-width-medium-1-2">
                     <input type="file" class="multiple-file-uploader" name="image[]" accept="image/*" multiple>
                 </div>
+                <div class="uk-width-medium-1-2">
+                    <div class="uk-grid" data-uk-grid-margin>
+                        {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                        <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Pickup agent">
+                            <select class="pickup-agent-finder" name="pickup_agent">
+                                <option value="">Pickup agent</option>
+                            </select>
+                        </div>
+                        {{/ifCond}}
 
-
-                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
-                <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Rider">
-                    <select class="controller-finder" name="coordinator">
-                        <option value="">Rider</option>
-                    </select>
+                        {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                        <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Delivery agent">
+                            <select class="delivery-agent-finder" name="delivery_agent">
+                                <option value="">Delivery agent</option>
+                            </select>
+                        </div>
+                        {{/ifCond}}
+                    </div>
                 </div>
-                {{/ifCond}}
+
+
+
+
+
 
             </div>
             <div class="uk-grid" data-uk-grid-margin>
@@ -652,16 +700,27 @@
         </div>
         <div class="md-card-content large-padding" id="invoice-edit-form-content">
             <div class="uk-grid" data-uk-grid-margin>
-                <div class="uk-width-medium-3-10">
+                <div class="uk-width-medium-1-3">
                     <label>Memo number</label>
                     <input name="memo_number" class="md-input" value="{{memo_number}}">
                 </div>
 
-                <div class="uk-width-medium-7-10" data-uk-tooltip="" title="Rider">
-                    <select class="controller-finder" name="coordinator" data-default-value="{{coordinator}}">
-                        <option value="">Rider</option>
+                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                <div class="uk-width-medium-1-3" data-uk-tooltip="" title="Pickup agent">
+                    <select class="pickup-agent-finder" name="pickup_agent" data-default-value="{{pickup_agent}}">
+                        <option value="">Pickup agent</option>
                     </select>
                 </div>
+                {{/ifCond}}
+
+                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                <div class="uk-width-medium-1-3" data-uk-tooltip="" title="Delivery agent">
+                    <select class="delivery-agent-finder" name="delivery_agent" data-default-value="{{delivery_agent}}">
+                        <option value="">Delivery agent</option>
+                    </select>
+                </div>
+                {{/ifCond}}
+
 
             </div>
             <hr class="md-hr">

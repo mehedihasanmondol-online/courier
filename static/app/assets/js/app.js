@@ -158,25 +158,20 @@ let urls = {
     edit_accounts_category:{"url":"/edit-accounts-category/:id","page":"edit-accounts-category"},
 
     reports:{"url":"/reports","page":"reports"},
-    profit_and_loss_report:{"url":"/profit-and-loss-report/:transactions_type?/:start_date?/:end_date?/:branch_id?","page":"profit-and-loss-report"},
     balance_sheet:{"url":"/balance-sheet-report","page":"balance-sheet-report"},
-    transactions_report:{"url":"/transactions-report/:transactions_type?/:user_id?/:start_date?/:end_date?/:account_id?/:branch_id?","page":"transactions-report"},
     income_by_customer_report:{"url":"/income-by-customer-report","page":"income-by-customer-report"},
     expense_by_vendor_report:{"url":"/expense-by-vendor-report","page":"income-by-customer-report"},
     trial_balance_report:{"url":"/trial-balance-report","page":"trial-balance-report"},
-    cash_flow_report:{"url":"/cash-flow-report","page":"cash-flow-report"},
     chart_of_accounts:{"url":"/chart-of-accounts/:id?","page":"chart-of-accounts"},
     domain_adjustment:{"url":"/domain-adjustment","page":"domain-adjustment"},
     balance_sheet_template_adjustment:{"url":"/balance-sheet-template-adjustment","page":"balance-sheet-template-adjustment"},
     cash_flow_template_adjustment:{"url":"/cash-flow-template-adjustment","page":"cash-flow-template-adjustment"},
     store_account_template_adjustment:{"url":"/store-account-template-adjustment","page":"store-account-template-adjustment"},
-    sales_taxes_report:{"url":"/sales-taxes-report","page":"sales-taxes-report"},
     account_balances_report:{"url":"/account-balances-report","page":"account-balances-report"},
     add_new_dynamic_page:{"url":"/add-new-dynamic-page","page":"add-new-dynamic-page"},
     edit_dynamic_page:{"url":"/edit-dynamic-page/:id","page":"edit-dynamic-page"},
     add_new_video:{"url":"/add-new-video","page":"add-new-video"},
     edit_video:{"url":"/edit-video/:id","page":"edit-video"},
-    sale_report:{"url":"/sale-report","page":"sale-report"},
     customer_report:{"url":"/customer-report","page":"customer-report"},
     vendor_report:{"url":"/vendor-report","page":"vendor-report"},
     transfer_report:{"url":"/transfer-report","page":"transfer-report"},
@@ -197,7 +192,19 @@ let urls = {
     local_purchase_report:{"url":"/local-purchase-report","page":"local-purchase-report"},
     store_registration:{"url":"/doctor-registration","page":"store-registration"},
     store:{"url":"/store/:member_id","page":"store"},
+    accounts_mask:{"url":"/accounts-mask/:business_type_id","page":"accounts-mask"},
+    voucher_accounts_mask:{"url":"/voucher-accounts-mask/:business_type_id","page":"voucher-accounts-mask"},
+    document_elements_in_accounts:{"url":"/document-elements-in-accounts/:business_type_id","page":"document-elements-in-accounts"},
 
+    cash_book_report:{"url":"/cash-book-report","page":"cash-book-report"},
+    sale_report:{"url":"/sales-report","page":"transactions-report"},
+    customer_balance_report:{"url":"/customer-balance-report","page":"customer-balance-report"},
+    supplier_balance_report:{"url":"/supplier-balance-report","page":"supplier-balance-report"},
+    transactions_report:{"url":"/transactions-report/:transactions_type?/:user_id?/:start_date?/:end_date?/:account_id?/:branch_id?","page":"transactions-report"},
+    sales_taxes_report:{"url":"/sales-tax-report/:transactions_type?/:user_id?/:start_date?/:end_date?/:account_id?/:branch_id?","page":"sales-tax-report","controllers":['sales-tax-report','transactions-report']},
+    cash_flow_report:{"url":"/cash-flow-report","page":"cash-flow-report"},
+    profit_and_loss_report:{"url":"/profit-and-loss-report/:transactions_type?/:start_date?/:end_date?/:branch_id?","page":"profit-and-loss-report"},
+    import_chart_of_accounts:{"url":"/import-chart-of-accounts","page":"import-chart-of-accounts"},
 };
 
 
@@ -360,12 +367,12 @@ app.run(['$rootScope','$location','$http','service','$timeout',function ($rootSc
                 if ($rootScope.logged_user_type === "customer_controller"){
                     $(".sidebar_actions").addClass("uk-hidden");
                 }
+
                 if($rootScope.logged_user_type === "admin" || $rootScope.logged_user_type === "system_designer"){
                     if (data.last_routed_page){
                         redirect_page = data.last_routed_page;
                     }
                 }
-
 
                 if (redirect){
                     $location.path(redirect_page);

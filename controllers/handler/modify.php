@@ -1,6 +1,5 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
-    class modify{
+    class modify extends accounts_modify {
         public $common;
         public $validator;
         public $retriever;
@@ -58,7 +57,7 @@
                 "messages" => array()
             );
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $user_id = $_REQUEST['user_id'];
 
             $before_member_id = $_REQUEST['before_member_id'];
@@ -170,7 +169,7 @@
                         if ($upload_nid['status']){
                             $upload_data = $upload_nid['upload_data'];
                             $nid_file_name = $upload_data['file_path'];
-                            $before_nid_delete_path = project_root.$before_nid;
+                            $before_nid_delete_path = PROJECT_ROOT.$before_nid;
                         }
                     }else{
                         $nid_file_name = $before_nid;
@@ -183,7 +182,7 @@
                         if ($upload_profile_image['status']){
                             $upload_data = $upload_profile_image['upload_data'];
                             $profile_file_name = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -197,7 +196,7 @@
                         if ($upload_signature_image['status']){
                             $upload_data = $upload_signature_image['upload_data'];
                             $signature_file_name = $upload_data['file_path'];
-                            $before_signature_delete_path = project_root.$before_signature;
+                            $before_signature_delete_path = PROJECT_ROOT.$before_signature;
                         }
                     }
                     else{
@@ -235,7 +234,7 @@
                     $sql = "member_id=:member_id,name=:name,mobile=:mobile,email=:email$more_sql,
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,
-                    login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,commission=:commission,
+                    login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,commission=:commission,return_commission=:return_commission,
                     signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient 
                     where user_id=:user_id";
                     $data[':nid'] = $nid_file_name;
@@ -662,7 +661,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $user_id = $_REQUEST['user_id'];
 
             $before_member_id = $_REQUEST['before_member_id'];
@@ -744,7 +743,7 @@
                         if ($upload_profile_image['status']){
                             $upload_data = $upload_profile_image['upload_data'];
                             $profile_file_name = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -759,7 +758,7 @@
                             $upload_data = $upload_nid_image['upload_data'];
                             $nid_file_name = $upload_data['file_path'];
                             if ($before_nid){
-                                $before_nid_delete_path = project_root.$before_nid;
+                                $before_nid_delete_path = PROJECT_ROOT.$before_nid;
                             }
 
                         }
@@ -776,7 +775,7 @@
                             $upload_data = $upload_trade_license_image['upload_data'];
                             $trade_license_file_name = $upload_data['file_path'];
                             if ($before_trade_license){
-                                $before_trade_license_delete_path = project_root.$before_trade_license;
+                                $before_trade_license_delete_path = PROJECT_ROOT.$before_trade_license;
                             }
 
                         }
@@ -957,7 +956,7 @@
             }
 
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -988,7 +987,7 @@
                         if ($upload_image['status']){
                             $upload_data = $upload_image['upload_data'];
                             $item_image = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -1201,7 +1200,7 @@
             }
 
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -1228,7 +1227,7 @@
                         if ($upload_image['status']){
                             $upload_data = $upload_image['upload_data'];
                             $drug_image = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -1940,7 +1939,7 @@
             }
 
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2011,7 +2010,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2200,7 +2199,7 @@
                 "software_due_notification" => "due_notification",
             );
             if (!$non_logged_user){
-                require_once project_root."controllers/handler/security.php";
+                require_once PROJECT_ROOT."controllers/handler/security.php";
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
@@ -2220,7 +2219,7 @@
                         if ($upload_nid['status']){
                             $upload_data = $upload_nid['upload_data'];
                             $image_file_name = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -2324,7 +2323,7 @@
                                     // don't delete share image. because this public post get an error without image
                                     if ($type != "software_share_image" and $type != "software_logo"){
                                         if ($before_file != "static/app/assets/img/default/heshablogo.png" and $before_file != "favicon.png" ){
-                                            $delete_path = project_root.$before_file;
+                                            $delete_path = PROJECT_ROOT.$before_file;
                                             if ($delete_path){
                                                 $delete = $common->file_deleter($delete_path);
                                                 if (!$delete){
@@ -2572,7 +2571,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-//            require_once project_root."controllers/handler/security.php";
+//            require_once PROJECT_ROOT."controllers/handler/security.php";
 //            if ($common->error_in_object($return_object)){
 //                return $return_object;
 //            }
@@ -2612,7 +2611,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2688,7 +2687,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2765,7 +2764,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
@@ -2936,7 +2935,7 @@
             $_REQUEST['value'] = $value;
             $description_update = $this->software_info_update();
             if ($description_update['status']){
-                $delete_path = project_root.$before_image;
+                $delete_path = PROJECT_ROOT.$before_image;
                 if ($delete_path){
                     $delete = $this->common->file_deleter($delete_path);
                     if (!$delete){
@@ -2977,7 +2976,7 @@
             $_REQUEST['value'] = $value;
             $description_update = $this->software_info_update();
             if ($description_update['status']){
-                $delete_path = project_root.$before_image;
+                $delete_path = PROJECT_ROOT.$before_image;
                 if ($delete_path){
                     $delete = $this->common->file_deleter($delete_path);
                     if (!$delete){
@@ -3019,7 +3018,7 @@
             $_REQUEST['value'] = $value;
             $description_update = $this->software_info_update();
             if ($description_update['status']){
-                $delete_path = project_root.$before_image;
+                $delete_path = PROJECT_ROOT.$before_image;
                 if ($delete_path){
                     $delete = $this->common->file_deleter($delete_path);
                     if (!$delete){
@@ -3410,19 +3409,22 @@
 
                 // get request document type option
                 $document_sql = "left join documents on documents.id = payment_requests.document_row_id 
+                left join accounts_heads on accounts_heads.id = payment_requests.bank_id 
                             where payment_requests.id = :request_row_id";
                 $document_sql_data = array(
                     ":request_row_id" => $request_id
                 );
                 $document_sub_type = "";
+                $bank_type = "";
                 $document_type = "";
                 $document_row_id = "";
-                $document_columns = "documents.type_option,documents.type,documents.id";
+                $document_columns = "documents.type_option,documents.type,documents.id,accounts_heads.bank_type";
                 $document_info = $common->retriever("payment_requests",$document_columns,$document_sql,$document_sql_data);
                 if ($document_info){
                     $document_sub_type = $document_info['type_option'];
                     $document_type = $document_info['type'];
                     $document_row_id = $document_info['id'];
+                    $bank_type = $document_info['bank_type'];
                 }
                 else{
                     $return_object['errors'][] = "Document type option not found for request status change";
@@ -3434,44 +3436,23 @@
                 $sql_data = array(
                     ":id" => $request_id
                 );
+
                 $document_table_name = "invoice_bills";
-                $columns = "payment_requests.*,invoice_bills.receiver_id";
-                if ($document_sub_type == "sale_return" or $document_sub_type == "bill_return"){
-                    $sql = "left join invoice_bills on invoice_bill_returns.document_row_id_of = invoice_bills.document_row_id 
-                            where invoice_bill_returns.document_row_id=:document_row_id";
-                    $columns = "payment_requests.*,invoice_bills.receiver_id";
-                    $document_table_name = "invoice_bill_returns";
-                }
-                elseif ($document_sub_type == "distributed_bill"){
-                    $sql = "left join distribute_bills on distribute_bills.document_row_id=payment_requests.document_row_id 
-                                where payment_requests.id=:id";
-                    $columns = "payment_requests.*,distribute_bills.receiver_id";
-                    $document_table_name = "distribute_bills";
-                }
-                elseif ($document_sub_type == "transferred_bill"){
-                    $sql = "left join transfer_bills on transfer_bills.document_row_id=payment_requests.document_row_id 
-                                where payment_requests.id=:id";
-                    $columns = "payment_requests.*,transfer_bills.receiver_id";
-                    $document_table_name = "transfer_bills";
-                }
-                elseif ($document_type == "receipt"){
+                $columns = "payment_requests.*,invoice_bills.receiver_id,invoice_bills.sender_id";
+                if ($document_type == "receipt"){
                     $sql = "left join receipts on receipts.document_row_id=payment_requests.document_row_id 
                                 where payment_requests.id=:id";
                     $columns = "payment_requests.*,receipts.receiver_id";
                     $document_table_name = "receipts";
                 }
-                elseif ($document_type == "service"){
-                    $sql = "left join services on services.document_row_id=payment_requests.document_row_id 
+                elseif ($document_type == "withdrawals"){
+                    $sql = "left join withdrawals on withdrawals.document_row_id=payment_requests.document_row_id 
                                 where payment_requests.id=:id";
-                    $columns = "payment_requests.*,services.receiver_id";
-                    $document_table_name = "services";
+                    $columns = "payment_requests.*,withdrawals.user_id as receiver_id";
+                    $document_table_name = "withdrawals";
                 }
-                elseif ($document_type == "sms"){
-                    $document_table_name = "sms_recharges";
-                    $sql = "left join sms_recharges on sms_recharges.document_row_id=payment_requests.document_row_id 
-                                where payment_requests.id=:id";
-                    $columns = "payment_requests.*,sms_recharges.receiver_id";
-                }
+
+
 
                 $request_info = $common->retriever("payment_requests",$columns,$sql,$sql_data);
                 $document_row_id = "";
@@ -3497,13 +3478,20 @@
                         }
 
                         try{
+                            $document_raw_info = $common->retriever("documents","document_id","where id = :id ",array(
+                                ":id" => $document_row_id
+                            ));
+                            $request_info['sender_id'] = $request_info['sender_id'] ?? '';
                             $model = array(
                                 "amount" => $request_info['amount'],
-                                "receiver_id" => $request_info['receiver_id'],
+                                "receiver_id" => $request_info['sender_id'] ? $request_info['sender_id'] : $request_info['receiver_id'],
+
                                 "request_row_id" => $request_id,
                                 "document_of" => $request_info['document_row_id'],
+                                "document_id" => $document_raw_info['document_id'],
                                 "document_sub_type" => $document_sub_type,
                                 "document_type" => $document_type,
+                                "bank_type" => $bank_type,
                                 "receiver_available" => $receiver_available
                             );
                             $payment = $common->payment_assign($model);
@@ -3634,6 +3622,8 @@
             }
             return $return_object;
         }
+
+
 
         function edit_item_unit(){
             $return_object = array(
@@ -3811,7 +3801,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $branch_id = $_REQUEST['branch_id'];
             $before_member_id = $_REQUEST['member_id'];
             $before_logo = $_REQUEST['before_logo'];
@@ -3854,7 +3844,7 @@
                         if ($upload_banner['status']){
                             $upload_data = $upload_banner['upload_data'];
                             $banner_file_name = $upload_data['file_path'];
-                            $before_banner_delete_path = project_root.$before_banner;
+                            $before_banner_delete_path = PROJECT_ROOT.$before_banner;
                         }
                     }else{
                         $banner_file_name = $before_banner;
@@ -3867,7 +3857,7 @@
                         if ($upload_logo_image['status']){
                             $upload_data = $upload_logo_image['upload_data'];
                             $logo_file_name = $upload_data['file_path'];
-                            $before_logo_delete_path = project_root.$before_logo;
+                            $before_logo_delete_path = PROJECT_ROOT.$before_logo;
                         }
                     }
                     else{
@@ -4031,7 +4021,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $show_room_id = $_REQUEST['show_room_id'];
             $before_member_id = $_REQUEST['member_id'];
             $before_logo = $_REQUEST['before_logo'];
@@ -4073,7 +4063,7 @@
                         if ($upload_banner['status']){
                             $upload_data = $upload_banner['upload_data'];
                             $banner_file_name = $upload_data['file_path'];
-                            $before_banner_delete_path = project_root.$before_banner;
+                            $before_banner_delete_path = PROJECT_ROOT.$before_banner;
                         }
                     }else{
                         $banner_file_name = $before_banner;
@@ -4086,7 +4076,7 @@
                         if ($upload_logo_image['status']){
                             $upload_data = $upload_logo_image['upload_data'];
                             $logo_file_name = $upload_data['file_path'];
-                            $before_logo_delete_path = project_root.$before_logo;
+                            $before_logo_delete_path = PROJECT_ROOT.$before_logo;
                         }
                     }
                     else{
@@ -4219,6 +4209,7 @@
             }
             return $return_object;
         }
+
         function withdrawal_honor(){
 
             $return_object = array(
@@ -4226,7 +4217,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
 
             $common = $this->common;
             $user_cookies = $common->user_cookies_data();
@@ -4242,12 +4233,17 @@
             }
             else{
                 $withdrawal_id = $_REQUEST['withdrawal_id'];
-                $withdrawal_info = $common->retriever("withdrawals","*","where id = :id and active != :delete",array(
+                $bank_id = $_REQUEST['bank_id'];
+                $withdrawal_info = $common->retriever("withdrawals","withdrawals.*,documents.type as document_type,documents.type_option as document_type_option","
+                left join documents on documents.id = withdrawals.document_row_id 
+                where withdrawals.id = :id and withdrawals.active != :delete",array(
                     ":id" => $withdrawal_id,
                     ":delete" => 2
                 ));
 
-                if ($withdrawal_info){
+                $bank_info = (new AccountHead($this->common->connection))->bank_type_head($bank_id);
+
+                if ($withdrawal_info and $bank_info){
                     if ($withdrawal_info['active'] == 3){
                         $return_object['messages'][] = "Its already canceled";
                     }
@@ -4255,49 +4251,16 @@
                         $return_object['messages'][] = "Its already honored";
                     }
                     elseif ($withdrawal_info['active'] == 0){
-                        $withdrawal_sub_type = "payment";
-                        $_REQUEST['issue_date'] = date("Y-m-d");
-                        $_REQUEST['receiver_id'] = $withdrawal_info['user_id'];
-                        $_REQUEST['branch_id'] = $common->logged_branch_id();
 
-                        $amount = $withdrawal_info['amount'];
-                        if (!$common->is_bank_balance_available($amount,$_REQUEST['bank_id'])){
-                            $bank_info = $this->retriever->bank_cash_info($_REQUEST['bank_id']);
-                            $bank_balance = $bank_info['balance'];
-                            $return_object['errors'][] = "Insufficient balance and not more than ".$bank_balance;
-                            return $return_object;
-                        }
-
-                        $_REQUEST['amount'] = array();
-                        $_REQUEST['source'][] = "";
-                        $_REQUEST['category_name'][] = "Withdrawal";
-                        $account_id = 0;
-                        if ($common->id_type_name($withdrawal_info['user_id']) == "vendor"){
-                            $account_id = $this->retriever->vendor_withdrawal_account_id();
-                        }
-                        elseif ($common->id_type_name($withdrawal_info['user_id']) == "worker"){
-                            $account_id = $this->retriever->worker_withdrawal_account_id();
-                        }
-                        $_REQUEST['account_id'][] = $account_id;
-
-                        $_REQUEST['amount'][] = $amount;
-
-                        $_REQUEST['note'] = "vendor withdrawal";
-                        $_REQUEST['document_type'] = "receipt";
-                        $_REQUEST['document_sub_type'] = $withdrawal_sub_type;
-                        $_REQUEST['user_balance_adjustment'] = 1;
-                        $passed = new passed();
-                        $receipt_generate = $passed->add_receipt();
-                        if (!$receipt_generate['status']){
-                            $receipt_errors = $receipt_generate['errors'];
-                            $receipt_messages = $receipt_generate['messages'];
-                            $return_object['errors'] = array_merge($return_object['errors'],$receipt_errors);
-                            $return_object['messages'] = array_merge($return_object['messages'],$receipt_messages);
+                        $_REQUEST['bank_type'] = $bank_info['bank_type'];
+                        $_REQUEST['payment_mode'] = $bank_info['bank_type'];
+                        $_REQUEST['amount'] = $withdrawal_info['amount'];
+                        $_REQUEST['document_row_id'] = $withdrawal_info['document_row_id'];
+                        if ($bank_info['balance'] < $withdrawal_info['amount']){
+                            $return_object['messages'][] =  "Insufficient balance and not more than ".$bank_info['balance'];
                         }
                         else{
-                            $_REQUEST['amount'] = $amount;
-                            $_REQUEST['document_row_id'] = $receipt_generate['data']['id'];
-                            $payment = $passed->payment();
+                            $payment = (new passed($common->connection))->payment();
                             if (!$payment['status']){
                                 $return_object = $common->merge_return_objects($return_object,$payment);
                             }
@@ -4330,14 +4293,14 @@
             }
             return $return_object;
         }
-        function vendor_withdrawal_cancel(){
+        function withdrawal_cancel(){
 
             $return_object = array(
                 "status" => 0,
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
 
             $common = $this->common;
             $user_cookies = $common->user_cookies_data();
@@ -4400,7 +4363,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $transport_id = $_REQUEST['transport_id'];
             $before_member_id = $_REQUEST['member_id'];
             $before_image = $_REQUEST['before_image'];
@@ -4435,7 +4398,7 @@
                         if ($upload_image_image['status']){
                             $upload_data = $upload_image_image['upload_data'];
                             $image_file_name = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -4503,7 +4466,7 @@
                 "messages" => array()
             );
 
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $common = $this->common;
             if ($row_id){
                 $remove_sql = "item_id=:item_id where id=:id";
@@ -4537,7 +4500,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $special_item_id = $_REQUEST['special_item_id'];
             $before_member_id = $_REQUEST['member_id'];
             $common = $this->common;
@@ -4701,7 +4664,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $rule_id = $_REQUEST['rule_id'];
             $common = $this->common;
             $validation = $this->validator->courier_pricing_rule_info_validator();
@@ -4856,7 +4819,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $slider_id = $_REQUEST['slider_id'];
             $common = $this->common;
             $validation = $this->validator->slider_info_validator();
@@ -4957,7 +4920,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $common = $this->common;
             $validation = $this->validator->content_sorting_info_validator();
             if (!$validation['status']){
@@ -4999,7 +4962,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $courier_id = $_REQUEST['courier_id'];
             $common = $this->common;
             $validation = $this->validator->courier_info_validator();
@@ -5153,7 +5116,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $section_id = $_REQUEST['section_id'];
             $common = $this->common;
             $validation = $this->validator->product_section_info_validator();
@@ -5226,7 +5189,7 @@
                 "errors" => array(),
                 "messages" => array()
             );
-            require_once project_root."controllers/handler/security.php";
+            require_once PROJECT_ROOT."controllers/handler/security.php";
             $block_id = $_REQUEST['block_id'];
             $before_image = $_REQUEST['before_image'];
             $before_image_delete_path = "";
@@ -5279,7 +5242,7 @@
                         if ($upload_image_image['status']){
                             $upload_data = $upload_image_image['upload_data'];
                             $image_file_name = $upload_data['file_path'];
-                            $before_image_delete_path = project_root.$before_image;
+                            $before_image_delete_path = PROJECT_ROOT.$before_image;
                         }
                     }
                     else{
@@ -5543,7 +5506,7 @@
                     $upload_data = $upload_feature_image['upload_data'];
                     $feature_image = $upload_data['file_path'];
                     $data[':image'] = $feature_image;
-                    $before_image_delete_path = project_root.$before_image;
+                    $before_image_delete_path = PROJECT_ROOT.$before_image;
                 }
                 $sql = "heading=:heading,image=:image,description=:description where id = :id";
                 try{
@@ -5817,7 +5780,7 @@
                     $upload_data = $upload_feature_image['upload_data'];
                     $feature_image = $upload_data['file_path'];
                     $data[':image'] = $feature_image;
-                    $before_image_delete_path = project_root.$before_image;
+                    $before_image_delete_path = PROJECT_ROOT.$before_image;
                 }
                 $sql = "name=:name,email=:email,mobile=:mobile,image=:image,description=:description,designation=:designation,display_field=:display_field where id = :id";
                 try{
@@ -5856,285 +5819,7 @@
             return $return_object;
 
         }
-        function edit_business_category(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $validation = $this->validator->business_category_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
 
-            }
-            else{
-                $string_settings = $_REQUEST['settings'];
-                $name = $_REQUEST['name'];
-                $accounts_map = $_REQUEST['accounts_map'];
-                $settings_decode = json_decode($string_settings,true);
-                $id = $_REQUEST['id'];
-                if (is_array($settings_decode)){
-                    $sql = "name=:name,accounts_map=:accounts_map,settings=:settings where id = :id";
-                    $data = array(
-                        ":name" => $name,
-                        ":id" => $id,
-                        ":settings" => $string_settings,
-                        ":accounts_map" => $accounts_map,
-                    );
-                    try{
-
-                        $send_data = $this->common->modifier("business_categories",$sql,$data);
-                        if ($send_data){
-                            $return_object['id'] = $id;
-                            $return_object['status'] = 1;
-
-                            /// record for activities this task
-                            try{
-                                $record = $this->common->add_activities("edit_business_category",$id);
-                                if (!$record){
-                                    $return_object['errors'][] = "Activity record failed";
-                                }
-                            }catch (Exception $exception){
-                                $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                            }
-                        }
-                        else{
-                            $return_object['errors'][] = "Business category data update failed";
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-                }
-                else{
-                    $return_object['errors'][] = "Settings data empty";
-                }
-
-            }
-
-            return $return_object;
-
-        }
-        function edit_accounts_map(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $validation = $this->validator->accounts_map_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $name = $_REQUEST['name'];
-                $id = $_REQUEST['id'];
-                $accounts_category = $_REQUEST['accounts_category'];
-                $sql = "name=:name,accounts_category=:accounts_category where id = :id";
-                $data = array(
-                    ":name" => $name,
-                    ":id" => $id,
-                    ":accounts_category" => $accounts_category,
-                );
-                try{
-                    $send_data = $this->common->modifier("accounts_maps",$sql,$data);
-                    if ($send_data){
-                        $return_object['id'] = $id;
-                        $return_object['status'] = 1;
-
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("edit_accounts_map",$id);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Account map data update failed";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-            }
-
-            return $return_object;
-
-        }
-        function edit_accounts_category(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $validation = $this->validator->accounts_category_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $name = $_REQUEST['name'];
-                $id = $_REQUEST['id'];
-                $sql = "name=:name where id = :id";
-                $data = array(
-                    ":name" => $name,
-                    ":id" => $id,
-                );
-                try{
-                    $send_data = $this->common->modifier("accounts_categories",$sql,$data);
-                    if ($send_data){
-                        $return_object['id'] = $id;
-                        $return_object['status'] = 1;
-
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("edit_accounts_category",$id);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Account category data update failed";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-            }
-
-            return $return_object;
-
-        }
-
-        function edit_map_source(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $validation = $this->validator->map_source_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $sql = "name=:name,comment=:comment,source_icon=:icon,additional_name = :additional_name";
-                $data = $validation['data'];
-                $source_type = $_REQUEST['source_type'];
-                $sql .= " where id = :id ";
-                try{
-
-                    $send_data = $this->common->modifier("map_sources",$sql,$data);
-                    if ($send_data){
-                        $return_object['status'] = 1;
-                        $return_object['data'] = array(
-                            "id" => $data[':id'],
-                            "name" => $data[':name'],
-                            "comment" => $data[':comment'],
-                        );
-                        if ($source_type == "account"){
-                            //// find out dependency and also modify there
-                            $map_sources_by_dependency = $this->common->retriever("map_sources","*","where dependency = :dependency and source_type = :source_type",array(
-                                ":dependency" => $data[':id'],
-                                ":source_type" => "document",
-                            ),true);
-                            if ($map_sources_by_dependency){
-                                $modify_entries = array();
-                                foreach ($map_sources_by_dependency as $source){
-                                    $transaction_type = $source['transaction_type'];
-                                    $name = $data[':name'];
-                                    if ($transaction_type == "debit"){
-                                        $name .= " (negative)";
-                                    }
-                                    elseif ($transaction_type == "credit"){
-                                        $name .= " (positive)";
-                                    }
-                                    $modify_entries[] = array(
-                                        ":name" => $name,
-                                        ":id" => $source['id']
-                                    );
-
-                                }
-                                if ($modify_entries){
-                                    try{
-                                        $sql = "name = :name where id = :id";
-                                        $update_dependency = $this->common->modifier("map_sources",$sql,$modify_entries,true);
-                                        if (!$update_dependency){
-                                            $return_object['errors'][] = "Dependency sources not update";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object['errors'][] = $exception->getMessage();
-                                    }
-                                }
-                            }
-
-                            //// edit bank cash also when parent name bank cash
-                            $sql = "
-                            inner join bank_cashes on bank_cashes.bank_id = map_sources.dependency 
-                            where map_sources.id = :id 
-                            ";
-                            $sql_data = array(
-                                ":id" => $data[':id']
-                            );
-                            $columns = "map_sources.*";
-                            $find_dependency_in_bank_cashes = $this->common->retriever("map_sources",$columns,$sql,$sql_data);
-                            if ($find_dependency_in_bank_cashes){
-                                $_REQUEST['description'] = $_REQUEST['comment'];
-                                $_REQUEST['bank_id'] = $find_dependency_in_bank_cashes['dependency'];
-                                if (!isset($_REQUEST['bank_cash_type'])){
-                                    $bank_info = $this->retriever->bank_cash_info($find_dependency_in_bank_cashes['dependency']);
-                                    $_REQUEST['bank_cash_type'] = $bank_info['type'];
-                                    $_REQUEST['account_number'] = $bank_info['account_number'];
-                                }
-                                $bank_cash_update = $this->edit_bank_cash();
-                                if (!$bank_cash_update['status']){
-                                    $return_object = $this->common->merge_return_objects($return_object,$bank_cash_update);
-                                }
-                            }
-
-                        }
-
-
-                        /// record for activities this task
-                        $activity = "edit_".$source_type."_source";
-                        try{
-                            $record = $this->common->add_activities($activity,$data[':id']);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Team member data update failed";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-            }
-
-            return $return_object;
-
-        }
         function domain_adjustment(){
             $return_object = array(
                 "status" => 0,
@@ -6162,61 +5847,6 @@
                         /// record for activities this task
                         try{
                             $record = $this->common->add_activities("domain_adjustment",$data[':id']);
-                            if (!$record){
-                                $return_object['errors'][] = "Activity record failed";
-                            }
-                        }catch (Exception $exception){
-                            $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                        }
-                    }
-                    else{
-                        $return_object['errors'][] = "Data update failed";
-                    }
-                }catch (Exception $exception){
-                    $return_object['errors'][] = $exception->getMessage();
-                }
-
-            }
-
-            return $return_object;
-
-        }
-        function map_transaction_method_adjustment(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array()
-            );
-            $validation = $this->validator->mapping_transaction_method_info_validator();
-            if (!$validation['status']){
-                $messages = $validation['messages'];
-                $errors = $validation['errors'];
-                $return_object['errors'] = $errors;
-                $return_object['messages'] = $messages;
-
-            }
-            else{
-                $data = $validation['data'];
-                $map_id = 0;
-                $method = $data[':transaction_method'];
-                unset($data[':transaction_method']);
-                $map_info = $this->common->retriever("mapping","id","where document_source = :document_source and account_source = :account_source and accounts_map = :accounts_map",$data);
-                if ($map_info){
-                    $map_id = $map_info['id'];
-                }
-
-                $sql = "transaction_method=:transaction_method where id = :id";
-                try{
-                    $send_data = $this->common->modifier("mapping",$sql,array(
-                        ":transaction_method" => $method,
-                        ":id" => $map_id
-                    ));
-                    if ($send_data){
-                        $return_object['status'] = 1;
-
-                        /// record for activities this task
-                        try{
-                            $record = $this->common->add_activities("transaction_method_adjustment",$map_id);
                             if (!$record){
                                 $return_object['errors'][] = "Activity record failed";
                             }
@@ -6761,44 +6391,49 @@
 
                     try {
 
+                        $before_pickup_agent = $invoice_bill_info['pickup_agent'];
+                        $before_delivery_agent = $invoice_bill_info['delivery_agent'];
                         $sql = "
-                        memo_number = :memo_number,note=:note,coordinator=:coordinator
+                        memo_number = :memo_number,note=:note,pickup_agent=:pickup_agent,delivery_agent=:delivery_agent
                         where document_row_id = :document_row_id";
                         $update = $common->modifier("invoice_bills",$sql,$data);
                         if ($update){
 
-                            if ($data[':coordinator']){
-                                $check_before_status = $common->retriever("invoice_status","id,creator_id","where document_row_id = :id and active != :delete and status = :status",array(
-                                    ":id" => $document_row_id,
-                                    ":delete" => 2,
-                                    ":status" => "shipped"
-                                ));
-                                if(!$check_before_status){
-                                    $status_columns = "document_row_id,status,note,time,active";
-                                    $status_values = ":document_row_id,:status,:note,:time,:active";
-                                    $status_entries = array(
-                                        array(
-                                            ":document_row_id" => $document_row_id,
-                                            ":status" => "shipped",
-                                            ":note" => "",
-                                            ":time" => $common->custom_time(),
-                                            ":active" => 1
-                                        )
-                                    );
-                                    if ($common->id_type_name($invoice_bill_info['creator_id']) == "vendor_controller"){
-                                        $status_entries[] = array(
-                                            ":document_row_id" => $document_row_id,
-                                            ":status" => "picked",
-                                            ":note" => "",
-                                            ":time" => $common->custom_time(),
-                                            ":active" => 1
-                                        );
-                                    }
-                                    $common->creator("invoice_status",$status_columns,$status_values,$status_entries,true);
+                            if ($before_pickup_agent != $data[':pickup_agent']){
+                                if ($data[':pickup_agent']){
+                                    $check_before_status = $common->retriever("invoice_status","id","where document_row_id = :id and active != :delete and status = :status",array(
+                                        ":id" => $document_row_id,
+                                        ":delete" => 2,
+                                        ":status" => "received"
+                                    ));
 
+                                    if(!$check_before_status){
+                                        $status_create = (new passed($this->common->connection))->add_invoice_status($document_row_id,"pickup_requested");
+
+                                    }
+                                    $return_object['messages'][] = "Already received";
 
                                 }
                             }
+
+
+
+                            if ($before_delivery_agent != $data[':delivery_agent']){
+                                if ($data[':delivery_agent']){
+                                    $check_before_status = $common->retriever("invoice_status","id","where document_row_id = :id and active != :delete and status = :status",array(
+                                        ":id" => $document_row_id,
+                                        ":delete" => 2,
+                                        ":status" => "delivered"
+                                    ));
+
+                                    if($check_before_status){
+                                        $return_object['messages'][] = "Already delivered";
+                                    }
+
+                                }
+                            }
+
+
 
                             //upload profile image
                             $support_document_files = $common->multiple_image_uploader("image",$_REQUEST['type_option']);
@@ -7668,66 +7303,16 @@
                     elseif($before_status['active'] == 0){
                         try{
                             $document_id = $before_status['document_id'];
-                            $account_model = array(
-                                "document_type" => "invoice",
-                                "document_id" => $document_id,
-                                "source" => array()
-                            );
-                            $items = $common->retriever("invoice_bill_items","*","where document_row_id = :document_row_id",array(
-                                ":document_row_id" => $document_row_id
-                            ),true);
-                            foreach ($items as $item){
-                                $rate = $item['rate'];
-                                $charge = $item['charge'];
-                                $cod = $item['cash_on_delivery'];
-                                $account_model['source'][] = array(
-                                    "name" => "courier_item_charge",
-                                    "amount" => $charge,
-                                    "source_id" => $before_status['receiver_id'],
-                                );
 
-                                $account_model['source'][] = array(
-                                    "name" => "vendor_courier_item_charge",
-                                    "amount" => $charge,
-                                    "source_id" => $before_status['sender_id'],
-                                );
-                                if ($cod){
-                                    $account_model['source'][] = array(
-                                        "name" => "courier_item_rate",
-                                        "amount" => $rate,
-                                        "source_id" => $before_status['receiver_id'],
-                                    );
-
-                                    $account_model['source'][] = array(
-                                        "name" => "vendor_courier_item_rate",
-                                        "amount" => $rate,
-                                        "source_id" => $before_status['sender_id'],
-                                    );
-                                }
-                            }
-                            $accounts_assign = $common->account_manager($account_model);
-
-                            $status_columns = "document_row_id,status,note,time,active";
-                            $status_values = ":document_row_id,:status,:note,:time,:active";
-                            $status_change = $common->creator("invoice_status",$status_columns,$status_values,array(
+                            $sql = "active = :active where document_row_id = :document_row_id";
+                            $update = $common->modifier("invoice_bills",$sql,array(
                                 ":document_row_id" => $document_row_id,
-                                ":status" => "received",
-                                ":note" => "",
-                                ":time" => $common->custom_time(),
                                 ":active" => 1
                             ));
-                            if ($status_change){
-                                $sql = "active = :active where document_row_id = :document_row_id";
-                                $update = $common->modifier("invoice_bills",$sql,array(
-                                    ":document_row_id" => $document_row_id,
-                                    ":active" => 1
-                                ));
-                                if ($update){
-                                    $return_object[] = "Save successfully";
-                                    $return_object['status'] = 1;
-                                }
+                            if ($update){
+                                $return_object[] = "Save successfully";
+                                $return_object['status'] = 1;
                             }
-
 
 
                         }catch (Exception $exception){
@@ -7748,4 +7333,62 @@
             return $return_object;
         }
 
+    }
+
+    class accounts_modify{
+        function save_document_element_in_accounts($business_id){
+            $_REQUEST['business_type_id'] = $business_id;
+
+            $request_instance = new DocumentElementsInAccounts();
+            return $request_instance->update()->conclusion();
+        }
+        function branch_bank_assign(){
+            return (new BranchBankCash())->update_assign()->conclusion();
+        }
+        function save_accounts_mask($business_id){
+            $_REQUEST['business_type_id'] = $business_id;
+
+            $request_instance = new AccountsMask();
+            return $request_instance->update()->conclusion();
+        }
+        function save_accounts_report_template($template){
+            $_REQUEST['template'] = $template;
+
+            $request_instance = new AccountsReportTemplate();
+            return $request_instance->update()->conclusion();
+        }
+        function update_accounts_default_map(){
+            $request_instance = new AccountsDefaultMap();
+            $request_instance->update_properties($_REQUEST['document_type_option_id'] ?? 0,$_REQUEST['secondary_account_id'] ?? 0);
+
+            return $request_instance->assign()->conclusion();
+        }
+        function edit_map_source(){
+            $result = array();
+            $parent_id = $_REQUEST['parent_id'] ?? 0;
+            $secondary_account_id = $_REQUEST['secondary_account_id'] ?? 0;
+
+            if ($secondary_account_id){
+                $request_instance = new AccountHead();
+                $result = $request_instance->update()->conclusion();
+            }
+            elseif ($parent_id == 0){
+                $request_instance = new PrimaryAccount();
+                $result = $request_instance->update()->conclusion();
+            }
+
+            else{
+                $request_instance = new SecondaryAccount();
+                $result = $request_instance->update()->conclusion();
+            }
+
+            return $result;
+
+        }
+        function edit_business_category(){
+
+            $request_instance = new BusinessType();
+            return $request_instance->update()->conclusion();
+
+        }
     }

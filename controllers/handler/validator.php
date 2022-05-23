@@ -1,8 +1,7 @@
 <?php
-    require_once(project_root."controllers/packages/vendor/autoload.php");
     use Rakit\Validation\Validator;
     use Rakit\Validation\Rule;
-    class data_validator{
+    class data_validator extends accounts_data_validator {
         public $common;
         public $retriever;
         public $initial;
@@ -131,6 +130,11 @@
                 if (isset($_REQUEST['commission'])){
                     $commission = $_REQUEST['commission'];
                 }
+                $return_commission = 0;
+                if (isset($_REQUEST['return_commission'])){
+                    $return_commission = $_REQUEST['return_commission'];
+                }
+
                 if (isset($_REQUEST['before_commission']) and !isset($_REQUEST['commission'])){
                     $commission = $_REQUEST['before_commission'];
                 }
@@ -150,6 +154,7 @@
                     ":active" => $active,
                     ":department" => $department,
                     ":commission" => $commission,
+                    ":return_commission" => $return_commission,
                     ":address" => $_REQUEST['address'],
                     ":time" => $this->common->custom_time(),
                     ":login_schedule_switch" => $_REQUEST['login_schedule_switch'],
@@ -1506,6 +1511,9 @@
                     "note" => $_REQUEST['note'],
                     "memo_number" => isset($_REQUEST['memo_number']) ? $_REQUEST['memo_number'] : "",
                     "coordinator" => isset($_REQUEST['coordinator']) ? $_REQUEST['coordinator'] : "",
+                    "pickup_agent" => isset($_REQUEST['pickup_agent']) ? $_REQUEST['pickup_agent'] : "",
+                    "delivery_agent" => isset($_REQUEST['delivery_agent']) ? $_REQUEST['delivery_agent'] : "",
+                    "instant_receive" => isset($_REQUEST['instant_receive']) ? $_REQUEST['instant_receive'] : 0,
                 );
                 $return_object['data'] = $data;
             }
@@ -2977,6 +2985,7 @@
 
             $rules = [
                 'withdrawal_id' => 'required',
+                'bank_id' => 'required',
             ];
 
             $validation = $this->validate($rules);
@@ -4936,7 +4945,8 @@
                 $data = array(
                     ':document_row_id' => $_REQUEST['document_row_id'],
                     ':memo_number' => $_REQUEST['memo_number'],
-                    ':coordinator' => $_REQUEST['coordinator'],
+                    ':pickup_agent' => $_REQUEST['pickup_agent'],
+                    ':delivery_agent' => $_REQUEST['delivery_agent'],
                     ':note' => $note,
                 );
 
@@ -5298,4 +5308,494 @@
 
             return $result;
         }
+    }
+
+
+
+    class accounts_data_validator{
+        function map_source_info_validator(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $rules = [
+                'name'            => 'required',
+                'id'                => 'required',
+                'source_type'                => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status){
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+
+                $data = array(
+                    ":name" => $_REQUEST['name'],
+                    ":id" => $_REQUEST['id'],
+                    ":comment" => $_REQUEST['comment'],
+                    ":icon" => $_REQUEST['icon']
+                );
+
+
+                // check existence
+                $source_type = $_REQUEST['source_type'];
+                $name = $_REQUEST['name'];
+                $parent_id = $_REQUEST['parent_id'];
+                $accounts_category = $_REQUEST['accounts_category'];
+                $sql = "where name=:name and parent_id=:parent_id and active!=:active and source_type=:source_type and id != :id ";
+                $sql_data = array(
+                    ":name" => $name,
+                    ":parent_id" => $parent_id,
+                    ":active" => 2,
+                    ":source_type" => $source_type,
+                    ":id" => $_REQUEST['id'],
+                );
+
+                if ($source_type == "account"){
+                    $sql .= " and category_id = :category_id ";
+                    $sql_data[':category_id'] = $accounts_category;
+                }
+                $check = $this->common->retriever("map_sources","id",$sql,$sql_data);
+                if ($check){
+                    $return_object['messages'][] = "Source name already exist";
+                    return $return_object;
+                }
+
+                //// additional name check
+                $additional_name = "";
+                if (isset($_REQUEST['additional_name'])){
+                    $additional_name = $_REQUEST['additional_name'];
+                    if ($additional_name){
+                        $parent_info = $this->retriever->map_source_by_id($parent_id);
+                        if ($parent_info){
+                            if (strtolower($parent_info['name']) == "sales taxes" and strtolower($parent_info['parent_name']) == 'liabilities'){
+                                if (!preg_match("/^[0-9]+%?$/",$additional_name)){
+                                    $return_object['messages'][] = "Invalid format! Format should be ( xx.. or xx..%)";
+                                }
+                            }
+
+                        }
+                        else{
+                            $return_object['errors'][] = "Parent info not found";
+                        }
+                    }
+
+                }
+                $data[':additional_name'] = $additional_name;
+
+                $return_object['data'] = $data;
+
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+
+        }
+        function bank_cash_permission_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if ($_REQUEST['assign']){
+                $edit = true;
+            }
+
+            $rules = [
+                'status' => 'required',
+                'bank_id' => 'required',
+                'assign' => 'required',
+            ];
+
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+                $data = array(
+                    ':bank_id' => $_REQUEST['bank_id'],
+                    ':time' => $this->common->custom_time(),
+                    ':active' => $_REQUEST['status'],
+                    ':branch_id' => $this->common->logged_branch_id(),
+                );
+                if ($edit){
+                    unset($data[':time']);
+                }
+                else{
+                    if (isset($_SESSION['logged_branch_id'])){
+
+                    }
+                    else{
+                        $return_object['messages'][] = "Select a branch first";
+                    }
+                }
+
+                $return_object['data'] = $data;
+
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function business_category_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if (isset($_REQUEST['edit'])){
+                $edit = true;
+            }
+            $rules = [
+                'name' => 'required',
+                'settings' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function accounts_map_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if (isset($_REQUEST['edit'])){
+                $edit = true;
+            }
+            $rules = [
+                'name' => 'required',
+                'accounts_category' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function accounts_category_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            if (isset($_REQUEST['edit'])){
+                $edit = true;
+            }
+            $rules = [
+                'name' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function accounts_type_from_cart_of_account_info_validation()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'name' => 'required',
+                'parent_id' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function profit_loss_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function balance_sheet_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'end_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function cash_flow_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
+        function trial_balance_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'end_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function sales_taxes_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'end_date' => 'required|date',
+                'start_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function account_balances_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'end_date' => 'required|date',
+                'start_date' => 'required|date',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
+        function transactions_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+//                'report_type' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function income_by_customer_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+//                'report_type' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function sale_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+//                'report_type' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function undelivered_report_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'start_date' => 'required|date',
+                'end_date' => 'required|date',
+//                'report_type' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function mapping_transaction_method_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $edit = false;
+            $rules = [
+                'account_source' => 'required',
+                'document_source' => 'required',
+                'transaction_method' => 'required',
+                'accounts_map' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+                $data = array(
+                    ":account_source" => $_REQUEST['account_source'],
+                    ":document_source" => $_REQUEST['document_source'],
+                    ":transaction_method" => $_REQUEST['transaction_method'],
+                    ":accounts_map" => $_REQUEST['accounts_map'],
+                );
+                $return_object['data'] = $data;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
     }

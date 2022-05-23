@@ -17,76 +17,124 @@
             <div class="customize-section hidden-print">
                 <form class="report-form" data-ng-submit="update_report()">
                     <div class="uk-grid" data-uk-grid-margin="">
-                        <div class="uk-width-medium-1-10">
-                            <p class="uk-margin-top">Date range</p>
-                        </div>
-                        <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Shortcut range">
-                            <select class="date-shortcut-selectize">
-                                <option value="">Select shortcut</option>
+
+
+                        <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Branch">
+
+                            <select class="report-branch-selectize double-selectize-height" name="branch_id">
+                                <option value="">Branch</option>
                             </select>
                         </div>
-                        <div class="uk-width-medium-2-10">
-                            <div class="uk-input-group" data-uk-tooltip="" title="To">
-                                <label>From</label>
-                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
-                                <span class="uk-input-group-addon">
-                                        <i class="material-icons md-24">date_range</i>
-                                    </span>
-                            </div>
-                        </div>
-                        <div class="uk-width-medium-2-10">
-                            <div class="uk-input-group" data-uk-tooltip="" title="To">
-                                <label>To</label>
-                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD'}" value="" required>
-                                <span class="uk-input-group-addon">
-                                    <i class="material-icons md-24">date_range</i>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Delivery center">
+                        <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Item name">
+                            <select type="text" class="item-selectize double-selectize-height" name="item_id" >
+                                <option value="">Item</option>
 
-                            <select class="report-branch-selectize" name="branch_id">
-                                <option value="">Select delivery center</option>
                             </select>
                         </div>
 
-                        <div class="uk-width-medium-2-10">
-                            <div class="uk-input-group tag-chooser" data-uk-tooltip="" title="Location">
-                                <select name="area" >
-                                    <option value="">Location</option>
+                        <div class="uk-width-medium-1-4 parsley-row" ng-if="item_additional_fields.size">
+                            <div class="uk-input-group size-chooser" data-uk-tooltip="" title="Size">
+                                <select name="size" class="double-selectize-height">
+                                    <option value="">Size</option>
                                 </select>
                                 <span class="uk-input-group-addon">
-                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete">delete_forever</i>
-                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save">save</i>
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4 parsley-row" ng-if="manufacture_switch">
+                            <div class="uk-input-group inventory-type-chooser" data-uk-tooltip="" title="Inventory type">
+                                <select name="inventory_type" class="double-selectize-height">
+                                    <option value="">Inventory type</option>
+                                </select>
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4 parsley-row">
+                            <div class="uk-input-group group-chooser" data-uk-tooltip="" title="Group">
+                                <select name="group_id">
+                                    <option value="">Group</option>
+                                </select>
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4 parsley-row">
+                            <div class="uk-input-group category-chooser" data-uk-tooltip="" title="Category">
+                                <select name="category_id">
+                                    <option value="">Category</option>
+                                </select>
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4 parsley-row">
+                            <div class="uk-input-group brand-chooser" data-uk-tooltip="" title="Brand name">
+                                <select name="brand">
+                                    <option value="">Brand</option>
+                                </select>
+                                <span class="uk-input-group-addon">
+                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
                                 </span>
                             </div>
                         </div>
 
-                        <div class="uk-width-medium-3-10" data-uk-tooltip="" title="Item name">
-                            <select type="text" class="item-selectize" name="item_id" >
-                                <option value="">Select item</option>
 
+
+
+                        <div class="uk-width-medium-1-4 uk-margin-bottom" data-uk-tooltip="" title="Sales reference">
+                            <select class="sales-person-selectize " name="sales_person">
+                                <option value="">Reference</option>
                             </select>
                         </div>
-
-                        <div class="uk-width-medium-2-10" data-uk-tooltip="" title="Sales person">
-                            <select class="sales-person-selectize" name="sales_person">
-                                <option value="">Sales person</option>
-                            </select>
-                        </div>
-                        <div class="uk-width-medium-3-10">
-                            <div data-uk-tooltip="" title="Customer">
-                                <select class="user-selector" name="customer_id">
+                        <div class="uk-width-medium-1-4">
+                            <div  data-uk-tooltip="" title="Customer">
+                                <select class="user-selector double-selectize-height" name="customer_id">
                                     <option value="">Customer</option>
                                 </select>
                             </div>
                         </div>
+                        <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Date type">
+                            <select class="date-type-selectize" name="date_type">
+                                <option value="">Date type</option>
+                            </select>
+                        </div>
 
+                        <div class="uk-width-medium-1-1"></div>
 
-                        <div class="uk-width-medium-8-10"></div>
-                        <div class="uk-width-medium-2-10 uk-text-right">
+                        <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Shortcut range">
+                            <select class="date-shortcut-selectize " >
+                                <option value="">Shortcut</option>
+                            </select>
+                        </div>
+                        <div class="uk-width-medium-1-4">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>From</label>
+                                <input name="start_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD',minDate:'((date_range_start_date))',maxDate:'((date_range_end_date))'}" value="" required>
+
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4">
+                            <div class="uk-input-group" data-uk-tooltip="" title="To">
+                                <label>To</label>
+                                <input name="end_date" class="md-input" data-uk-datepicker="{format:'YYYY-MM-DD',minDate:'((date_range_start_date))',maxDate:'((date_range_end_date))'}" value="" required>
+
+                            </div>
+                        </div>
+                        <div class="uk-width-medium-1-4 uk-text-right">
                             <button class="md-btn md-btn-primary">Update report</button>
                         </div>
+
+
 
 
                     </div>
@@ -180,13 +228,18 @@
                             <thead>
                             <tr>
                                 <th>Item name</th>
+                                <th ng-if="item_additional_fields.size">Size</th>
                                 <th>Brand</th>
-                                <th>Model</th>
+                                <th ng-if="item_additional_fields.model_number">Model</th>
+                                <th ng-if="item_additional_fields.style">Style</th>
+                                <th ng-if="item_additional_fields.parts_number">Parts No.</th>
+                                <th>QTY</th>
                                 <th>Document id</th>
+                                <th>Date</th>
                                 <th>Sales person</th>
                                 <th>Customer</th>
-                                <th class="">Location</th>
                                 <th class="">Address</th>
+                                <th class="uk-text-right">Rate</th>
                                 <th class="uk-text-right">Invoice amount</th>
                                 <th class="uk-text-right">Return amount</th>
                                 <th class="uk-text-right">Cancel amount</th>
@@ -195,25 +248,33 @@
                             </thead>
                             <tbody>
                             <tr ng-repeat="row in rows">
-                                <td>((row.item_name))
-                                </td>
+                                <td>((row.item_name))</td>
+                                <td ng-if="item_additional_fields.size">((row.size))</td>
                                 <td>((row.brand_name))</td>
-                                <td>((row.model_number))</td>
+                                <td ng-if="item_additional_fields.model_number">((row.model_number))</td>
+                                <td ng-if="item_additional_fields.style">((row.style))</td>
+                                <td ng-if="item_additional_fields.parts_number">((row.parts_number))</td>
+                                <td>((row.flat_quantity)) ((row.unit_name))</td>
                                 <td><a target="_blank" href="((row.document_type))/((row.document_type_option))/((row.document_id))">((row.document_member_id))</a> </td>
 
                                 <td>((row.sales_person_name))</td>
+                                <td>((row.date))</td>
                                 <td>((row.company_name))</td>
                                 <td>((row.location))</td>
                                 <td>((row.english_address))</td>
+                                <td class="uk-text-right">((row.rate)) ((currency))</td>
                                 <td class="uk-text-right">((row.line_total)) ((currency))</td>
                                 <td class="uk-text-right">((row.return_total)) ((currency))</td>
                                 <td class="uk-text-right">((row.cancel_total)) ((currency))</td>
                                 <td class="uk-text-right">((row.bonus_amount)) ((currency))</td>
                             </tr>
                             <tr class="footer-row total-row">
-                                <td class="uk-text-bold">
-                                    Total
-                                </td>
+                                <td class="uk-text-bold">Total</td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.size"></td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.model_number"></td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.style"></td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.parts_number"></td>
+                                <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
@@ -227,10 +288,15 @@
                                 <td class="uk-text-right uk-text-bold"> ((cancel_total)) ((currency))</td>
                                 <td class="uk-text-right uk-text-bold"> ((bonus_total)) ((currency))</td>
                             </tr>
-                            <tr ng-if="!change_in_data.length" class="footer-row">
+                            <tr ng-if="!change_out_data.length" class="footer-row">
                                 <td class="uk-text-bold">
                                     Grand Total
                                 </td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.size"></td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.model_number"></td>
+                                <td class="uk-text-bold" ng-if="item_additional_fields.style"></td>
+                                <td class="uk-text-bold"  ng-if="item_additional_fields.parts_number"></td>
+                                <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
                                 <td class="uk-text-bold"></td>
@@ -255,31 +321,48 @@
                                 <thead>
                                 <tr>
                                     <th>Item name</th>
+                                    <th ng-if="item_additional_fields.size">Size</th>
                                     <th>Brand</th>
-                                    <th>Model</th>
+                                    <th ng-if="item_additional_fields.model_number">Model</th>
+                                    <th ng-if="item_additional_fields.style">Model</th>
+                                    <th ng-if="item_additional_fields.parts_number">Parts number</th>
+                                    <th>QTY</th>
                                     <th>Document id</th>
+                                    <th>Date</th>
                                     <th>Customer</th>
 
                                     <th class="">Location</th>
+                                    <th class="uk-text-right">Rate</th>
                                     <th class="uk-text-right">Change amount</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 <tr ng-repeat="row in change_in_data">
-                                    <td>((row.item_name))
-                                    </td>
+                                    <td>((row.item_name))</td>
+                                    <td ng-if="item_additional_fields.size">((row.size))</td>
                                     <td>((row.brand_name))</td>
-                                    <td>((row.model_number))</td>
+                                    <td ng-if="item_additional_fields.model_number">((row.model_number))</td>
+                                    <td ng-if="item_additional_fields.style">((row.model_number))</td>
+                                    <td ng-if="item_additional_fields.parts_number">((row.parts_number))</td>
+                                    <td>((row.flat_quantity)) ((row.unit_name))</td>
                                     <td><a target="_blank" href="((row.document_type))/((row.document_type_option))/((row.document_id))">((row.document_member_id))</a> </td>
 
+                                    <td>((row.date))</td>
                                     <td>((row.company_name))</td>
                                     <td>((row.location))</td>
+                                    <td class="uk-text-right">((row.rate)) ((currency))</td>
                                     <td class="uk-text-right">((row.line_total)) ((currency))</td>
                                 </tr>
                                 <tr class="footer-row">
                                     <td class="uk-text-bold">
                                         Total
                                     </td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.model_number"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.style"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.size"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.parts_number"></td>
+                                    <td class="uk-text-bold"></td>
+                                    <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
@@ -290,19 +373,24 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="" ng-if="change_in_data.length">
+                        <div class="" ng-if="change_out_data.length">
                             <h4>Change out</h4>
                             <!--Change data-->
                             <table class="uk-table uk-table-hover uk-text-nowrap uk-table-striped">
                                 <thead>
                                 <tr>
                                     <th>Item name</th>
+                                    <th ng-if="item_additional_fields.size">Size</th>
                                     <th>Brand</th>
-                                    <th>Model</th>
+                                    <th ng-if="item_additional_fields.model_number">Model</th>
+                                    <th ng-if="item_additional_fields.style">Model</th>
+                                    <th ng-if="item_additional_fields.parts_number">Parts No.</th>
+                                    <th>QTY</th>
                                     <th>Document id</th>
+                                    <th>Date</th>
                                     <th>Customer</th>
 
-                                    <th class="">Location</th>
+                                    <th class="uk-text-right">Rate</th>
                                     <th class="uk-text-right">Change amount</th>
                                 </tr>
                                 </thead>
@@ -310,18 +398,32 @@
                                 <tr ng-repeat="row in change_out_data">
                                     <td>((row.item_name))
                                     </td>
-                                    <td>((row.brand_name))</td>
-                                    <td>((row.model_number))</td>
-                                    <td><a target="_blank" href="((row.document_type))/((row.document_type_option))/((row.document_id))">((row.document_member_id))</a> </td>
+                                    <td ng-if="item_additional_fields.size">((row.size))</td>
+                                    <td>((row.brand))</td>
+                                    <td ng-if="item_additional_fields.model_number">((row.model_number))</td>
+                                    <td ng-if="item_additional_fields.style">((row.model_number))</td>
+                                    <td ng-if="item_additional_fields.parts_number">((row.parts_number))</td>
+                                    <td>((row.flat_quantity))
+                                        <span ng-if="!item_additional_fields.size">((row.default_unit_name))</span>
 
-                                    <td>((row.company_name))</td>
-                                    <td>((row.location))</td>
+
+                                    </td>
+                                    <td><a target="_blank" href="((row.document_type))/((row.document_type_option))/((row.document_id))">((row.document_member_id))</a> </td>
+                                    <td>((row.time))</td>
+                                    <td>((row.receiver_name))</td>
+
+                                    <td class="uk-text-right">((row.flat_rate)) ((currency))</td>
                                     <td class="uk-text-right">((row.line_total)) ((currency))</td>
                                 </tr>
                                 <tr class="footer-row">
                                     <td class="uk-text-bold">
                                         Total
                                     </td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.model_number"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.style"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.size"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.parts_number"></td>
+                                    <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
@@ -330,10 +432,16 @@
                                     <td class="uk-text-bold uk-text-right">((change_out_total)) ((currency))</td>
                                 </tr>
 
-                                <tr class="footer-row">
+                                <tr class="footer-row"  ng-if="change_out_data.length">
                                     <td class="uk-text-bold">
                                         Grand total
                                     </td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.model_number"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.style"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.size"></td>
+                                    <td class="uk-text-bold"  ng-if="item_additional_fields.parts_number"></td>
+                                    <td class="uk-text-bold"></td>
+                                    <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
                                     <td class="uk-text-bold"></td>
@@ -351,15 +459,17 @@
                     <div class="report-footer-info uk-text-right uk-margin-top uk-text-small uk-text-muted ng-binding" ng-bind-html="((print_time))"></div>
                 </div>
             </div>
-            <div ng-if="!report_switch">
+            <div ng-if="!report_switch" class="uk-margin-large-top">
                 <h3 class="uk-text-center">Loading...</h3>
             </div>
 
         </div>
     </div>
 </div>
-
-
+<div class="scroll-shortcut">
+    <a class="scroll-top md-fab md-fab-wave uk-hidden"><i class="material-icons">keyboard_arrow_up</i></a>
+    <a class="scroll-bottom md-fab  md-fab-wave uk-hidden"><i class="material-icons">keyboard_arrow_down</i></a>
+</div>
 <script type="column-selector-template" class="columns-template">
     {{#each this}}
     <li style="margin-top: 5px">
@@ -368,22 +478,44 @@
     </li>
     {{/each}}
 </script>
+
 <script class="row-template" type="row-template">
     {{#each this}}
     <tr class="data-row">
         <td>{{item_name}}
         </td>
-        <td>{{brand_name}}</td>
+        {{#if item_additional_fields.size}}
+        <td>{{size}}</td>
+        {{/if}}
+        <td>{{brand}}</td>
+        {{#if item_additional_fields.model_number}}
         <td>{{model_number}}</td>
+        {{/if}}
+        {{#if item_additional_fields.style}}
+        <td>{{style}}</td>
+        {{/if}}
+
+
+        {{#if item_additional_fields.parts_number}}
+        <td>{{parts_number}}</td>
+        {{/if}}
+
+        <td>{{flat_quantity}}
+            {{#if item_additional_fields.size}}
+            {{else}}
+            {{default_unit_name}}
+            {{/if}}
+        </td>
         <td><a target="_blank" href="{{document_type}}/{{document_type_option}}/{{document_id}}">{{document_member_id}}</a> </td>
 
+        <td>{{time}}</td>
         <td>{{sales_person_name}}</td>
-        <td>{{company_name}}</td>
-        <td>{{location}}</td>
-        <td>{{english_address}}</td>
+        <td>{{receiver_name}}</td>
+        <td>{{receiver_address}}</td>
+        <td class="uk-text-right">{{flat_rate}} {{currency}}</td>
         <td class="uk-text-right">{{line_total}} {{currency}}</td>
-        <td class="uk-text-right">{{return_total}} {{currency}}</td>
-        <td class="uk-text-right">{{cancel_total}} {{currency}}</td>
+        <td class="uk-text-right">{{return_amount}} {{currency}}</td>
+        <td class="uk-text-right">{{cancel_amount}} {{currency}}</td>
         <td class="uk-text-right">{{bonus_amount}} {{currency}}</td>
     </tr>
     {{/each}}

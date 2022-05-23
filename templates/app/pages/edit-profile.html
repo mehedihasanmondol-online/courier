@@ -135,14 +135,28 @@
                                         </div>
                                         <div class="uk-width-medium-1-2 parsley-row" ng-if="controller_type=='worker'">
                                             <div class="uk-input-group department-tag-chooser">
-                                                <select name="department" required>
-                                                    <option value="">Select department</option>
-                                                </select>
+                                                <div class="uk-input-group department-tag-chooser">
+                                                    <select name="department" required>
+                                                        <option value="">Department</option>
+                                                    </select>
+                                                    <span class="uk-input-group-addon">
+                                                        <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
+                                                        <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                    </span>
+                                                </div>
                                                 <span class="uk-input-group-addon">
-                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
-                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
+                                                    <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
+                                                        <i class="material-icons md-icon">more_vert</i>
+                                                        <div class="uk-dropdown uk-dropdown-small">
+                                                            <ul class="uk-nav uk-nav-dropdown">
+                                                                <li>Delivery, Pickup</li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
                                                 </span>
                                             </div>
+
+
                                         </div>
                                         <div class="uk-width-medium-1-2">
                                             <label for="address">Address</label>
@@ -152,6 +166,12 @@
                                             <label for="commission">Commission (%)</label>
                                             <input class="md-input" type="text" id="commission" name="commission" value="((user.commission))">
                                         </div>
+
+                                        <div class="uk-width-medium-1-2 return-commission-field" ng-if="(controller_type == 'worker') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="return_commission">Return return commission (%)</label>
+                                            <input class="md-input" type="text" id="return_commission" name="return_commission" value="((user.return_commission))">
+                                        </div>
+                                        
 
                                         <div class="uk-width-medium-1-2" ng-if="basic_info.logged_user_id !== user.user_id">
                                             <div class="uk-form-row login-schedule">

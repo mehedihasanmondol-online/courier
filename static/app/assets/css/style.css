@@ -2495,3 +2495,8 @@ span.fancytree-title .uk-dropdown p {
 #sidebar_main .sidebar_main_header {
 	background-image: none;
 }
+#chart_of_accounts_tabs li .uk-button-dropdown {
+	position: absolute;
+	top: 2px;
+	right: -15px;
+}

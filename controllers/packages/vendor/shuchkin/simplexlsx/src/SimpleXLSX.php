@@ -1,15 +1,14 @@
 <?php
 /**
- *    SimpleXLSX php class v0.8.17
+ *    SimpleXLSX php class
  *    MS Excel 2007 workbooks reader
  *
- * Copyright (c) 2012 - 2020 SimpleXLSX
+ * Copyright (c) 2012 - 2022 SimpleXLSX
  *
  * @category   SimpleXLSX
  * @package    SimpleXLSX
- * @copyright  Copyright (c) 2012 - 2020 SimpleXLSX (https://github.com/shuchkin/simplexlsx/)
+ * @copyright  Copyright (c) 2012 - 2022 SimpleXLSX (https://github.com/shuchkin/simplexlsx/)
  * @license    MIT
- * @version    0.8.17
  */
 
 /** Examples
@@ -72,7 +71,7 @@
 
 class SimpleXLSX {
 	// Don't remove this string! Created by Sergey Shuchkin sergey.shuchkin@gmail.com
-	public static $CF = [ // Cell formats
+	public static $CF = array( // Cell formats
 		0  => 'General',
 		1  => '0',
 		2  => '0.00',
@@ -119,21 +118,23 @@ class SimpleXLSX {
 		68 => 't0.00%',
 		69 => 't# ?/?',
 		70 => 't# ??/??',
-	];
-	public $cellFormats = [];
+	);
+	public $cellFormats = array();
 	public $datetimeFormat = 'Y-m-d H:i:s';
 	public $debug;
+	public $activeSheet = 0;
 
 	/* @var SimpleXMLElement[] $sheets */
-	private $sheets;
-	private $sheetNames = [];
+	protected $sheets;
+	protected $sheetNames = array();
+	protected $sheetFiles = array();
 	// scheme
-	private $styles;
-	private $hyperlinks;
+	protected $styles;
+	protected $hyperlinks;
 	/* @var array[] $package */
-	private $package;
-	private $sharedstrings;
-	private $date1904 = 0;
+	protected $package;
+	protected $sharedstrings;
+	protected $date1904 = 0;
 
 
 	/*
@@ -174,21 +175,21 @@ class SimpleXLSX {
 			0x30 => '%1.0f');   //"##0.0E0";
 		// }}}
 	*/
-	private $errno = 0;
-	private $error = false;
+	protected $errno = 0;
+	protected $error = false;
 
 
 	public function __construct( $filename = null, $is_data = null, $debug = null ) {
 		if ( $debug !== null ) {
 			$this->debug = $debug;
 		}
-		$this->package = [
+		$this->package = array(
 			'filename' => '',
 			'mtime'    => 0,
 			'size'     => 0,
 			'comment'  => '',
-			'entries'  => []
-		];
+			'entries'  => array()
+		);
 		if ( $filename && $this->_unzip( $filename, $is_data ) ) {
 			$this->_parse();
 		}
@@ -229,7 +230,7 @@ class SimpleXLSX {
 		return $set ? $errno = $set : $errno;
 	}
 
-	private function _unzip( $filename, $is_data = false ) {
+	protected function _unzip( $filename, $is_data = false ) {
 
 		if ( $is_data ) {
 
@@ -291,7 +292,7 @@ class SimpleXLSX {
 
 		// Loop through the entries
 		foreach ( $aE as $vZ ) {
-			$aI       = [];
+			$aI       = array();
 			$aI['E']  = 0;
 			$aI['EM'] = '';
 			// Retrieving local file header information
@@ -300,7 +301,7 @@ class SimpleXLSX {
 
 			// Check if data is encrypted
 //			$bE = ($aP['GPF'] && 0x0001) ? TRUE : FALSE;
-			$bE = false;
+//			$bE = false;
 			$nF = $aP['FNL'];
 			$mF = $aP['EFL'];
 
@@ -337,9 +338,9 @@ class SimpleXLSX {
 			if ( $this->_strlen( $vZ ) !== (int) $aP['CS'] ) { // check only if availabled
 				$aI['E']  = 1;
 				$aI['EM'] = 'Compressed size is not equal with the value in header information.';
-			} else if ( $bE ) {
-				$aI['E']  = 5;
-				$aI['EM'] = 'File is encrypted, which is not supported from this class.';
+//			} elseif ( $bE ) {
+//				$aI['E']  = 5;
+//				$aI['EM'] = 'File is encrypted, which is not supported from this class.';
 			} else {
 				switch ( $aP['CM'] ) {
 					case 0: // Stored
@@ -365,10 +366,10 @@ class SimpleXLSX {
 					if ( $vZ === false ) {
 						$aI['E']  = 2;
 						$aI['EM'] = 'Decompression of data failed.';
-					} else if ( $this->_strlen( $vZ ) !== (int) $aP['UCS'] ) {
+					} elseif ( $this->_strlen( $vZ ) !== (int) $aP['UCS'] ) {
 						$aI['E']  = 3;
 						$aI['EM'] = 'Uncompressed size is not equal with the value in header information.';
-					} else if ( crc32( $vZ ) !== $aP['CRC'] ) {
+					} elseif ( crc32( $vZ ) !== $aP['CRC'] ) {
 						$aI['E']  = 4;
 						$aI['EM'] = 'CRC32 checksum is not equal with the value in header information.';
 					}
@@ -386,14 +387,14 @@ class SimpleXLSX {
 				( ( $aP['FD'] & 0xfe00 ) >> 9 ) + 1980 );
 
 			//$this->Entries[] = &new SimpleUnzipEntry($aI);
-			$this->package['entries'][] = [
+			$this->package['entries'][] = array(
 				'data'      => $aI['D'],
 				'error'     => $aI['E'],
 				'error_msg' => $aI['EM'],
 				'name'      => $aI['N'],
 				'path'      => $aI['P'],
 				'time'      => $aI['T']
-			];
+			);
 
 		} // end for each entries
 
@@ -418,10 +419,10 @@ class SimpleXLSX {
 		return $this->errno;
 	}
 
-	private function _parse() {
+	protected function _parse() {
 		// Document data holders
-		$this->sharedstrings = [];
-		$this->sheets        = [];
+		$this->sharedstrings = array();
+		$this->sheets        = array();
 //		$this->styles = array();
 
 		// Read relations and search for officeDocument
@@ -434,7 +435,7 @@ class SimpleXLSX {
 
 				if ( $rel_type === 'officeDocument' && $workbook = $this->getEntryXML( $rel_target ) ) {
 
-					$index_rId = []; // [0 => rId1]
+					$index_rId = array(); // [0 => rId1]
 
 					$index = 0;
 					foreach ( $workbook->sheets->sheet as $s ) {
@@ -462,11 +463,12 @@ class SimpleXLSX {
 							if ( $wrel_type === 'worksheet' ) { // Sheets
 
 								if ( $sheet = $this->getEntryXML( $wrel_path ) ) {
-									$index                  = array_search( (string) $workbookRelation['Id'], $index_rId, false );
+									$index                  = array_search( (string) $workbookRelation['Id'], $index_rId, true );
 									$this->sheets[ $index ] = $sheet;
+									$this->sheetFiles[ $index ] = $wrel_path;
 								}
 
-							} else if ( $wrel_type === 'sharedStrings' ) {
+							} elseif ( $wrel_type === 'sharedStrings' ) {
 
 								if ( $sharedStrings = $this->getEntryXML( $wrel_path ) ) {
 									foreach ( $sharedStrings->si as $val ) {
@@ -477,11 +479,11 @@ class SimpleXLSX {
 										}
 									}
 								}
-							} else if ( $wrel_type === 'styles' ) {
+							} elseif ( $wrel_type === 'styles' ) {
 
 								$this->styles = $this->getEntryXML( $wrel_path );
 
-								$nf = [];
+								$nf = array();
 								if ( $this->styles->numFmts->numFmt !== null ) {
 									foreach ( $this->styles->numFmts->numFmt as $v ) {
 										$nf[ (int) $v['numFmtId'] ] = (string) $v['formatCode'];
@@ -499,7 +501,7 @@ class SimpleXLSX {
 											// formats priority
 											if ( isset( $nf[ $fid ] ) ) {
 												$v['format'] = $nf[ $fid ];
-											} else if ( isset( self::$CF[ $fid ] ) ) {
+											} elseif ( isset( self::$CF[ $fid ] ) ) {
 												$v['format'] = self::$CF[ $fid ];
 											}
 										}
@@ -511,6 +513,12 @@ class SimpleXLSX {
 
 						break;
 					}
+					// reptile hack :: find active sheet from workbook.xml
+					foreach ( $workbook->bookViews->workbookView  as $s ) {
+				        if ( !empty($s['activeTab'])) {
+							$this->activeSheet = (int) $s['activeTab'];
+				        }
+				    }
 				}
 			}
 		}
@@ -530,34 +538,51 @@ class SimpleXLSX {
 	*/
 	public function getEntryXML( $name ) {
 		if ( $entry_xml = $this->getEntryData( $name ) ) {
-			$entry_xml = trim( $entry_xml );
+
 			// dirty remove namespace prefixes and empty rows
 			$entry_xml = preg_replace( '/xmlns[^=]*="[^"]*"/i', '', $entry_xml ); // remove namespaces
-			$entry_xml = preg_replace( '/[a-zA-Z0-9]+:([a-zA-Z0-9]+="[^"]+")/', '$1$2', $entry_xml ); // remove namespaced attrs
+			$entry_xml .= ' '; // force run garbage collector
+			$entry_xml = preg_replace( '/[a-zA-Z0-9]+:([a-zA-Z0-9]+="[^"]+")/', '$1', $entry_xml ); // remove namespaced
+			$entry_xml .= ' ';
 			$entry_xml = preg_replace( '/<[a-zA-Z0-9]+:([^>]+)>/', '<$1>', $entry_xml ); // fix namespaced openned tags
+			$entry_xml .= ' ';
 			$entry_xml = preg_replace( '/<\/[a-zA-Z0-9]+:([^>]+)>/', '</$1>', $entry_xml ); // fix namespaced closed tags
+			$entry_xml .= ' ';
 
-//			if ( $this->skipEmptyRows && strpos($name, '/sheet') ) {
 			if ( strpos( $name, '/sheet' ) ) { // dirty skip empty rows
-				$entry_xml = preg_replace( '/<row[^>]+>\s*(<c[^\/]+\/>\s*)+<\/row>/', '', $entry_xml, - 1, $cnt ); // remove empty rows
+				 // remove <row...> <c /><c /></row>
+				$entry_xml = preg_replace( '/<row[^>]+>\s*(<c[^\/]+\/>\s*)+<\/row>/', '', $entry_xml, - 1, $cnt );
+				$entry_xml .= ' ';
+				// remove <row />
 				$entry_xml = preg_replace( '/<row[^\/>]*\/>/', '', $entry_xml, - 1, $cnt2 );
+				$entry_xml .= ' ';
+				// remove <row...></row>
 				$entry_xml = preg_replace( '/<row[^>]*><\/row>/', '', $entry_xml, - 1, $cnt3 );
+				$entry_xml .= ' ';
 				if ( $cnt || $cnt2 || $cnt3 ) {
 					$entry_xml = preg_replace( '/<dimension[^\/]+\/>/', '', $entry_xml );
+					$entry_xml .= ' ';
 				}
 //				file_put_contents( basename( $name ), $entry_xml ); // @to do comment!!!
 			}
+			$entry_xml = trim( $entry_xml );
+			// XML External Entity (XXE) Prevention, libxml_disable_entity_loader deprecated in PHP 8
+			if ( LIBXML_VERSION < 20900 && function_exists('libxml_disable_entity_loader') ) {
+				$_old = libxml_disable_entity_loader();
+			}
+			$entry_xmlobj = simplexml_load_string( $entry_xml, 'SimpleXMLElement', LIBXML_COMPACT | LIBXML_PARSEHUGE );
 
-			// XML External Entity (XXE) Prevention
-			$_old         = libxml_disable_entity_loader();
-			$entry_xmlobj = simplexml_load_string( $entry_xml );
-
-			libxml_disable_entity_loader( $_old );
+			if ( LIBXML_VERSION < 20900 && function_exists('libxml_disable_entity_loader')) {
+				/** @noinspection PhpUndefinedVariableInspection */
+				libxml_disable_entity_loader( $_old );
+			}
 			if ( $entry_xmlobj ) {
 				return $entry_xmlobj;
 			}
 			$e = libxml_get_last_error();
-			$this->error( 3, 'XML-entry ' . $name . ' parser error ' . $e->message . ' line ' . $e->line );
+			if ( $e ) {
+				$this->error( 3, 'XML-entry ' . $name . ' parser error ' . $e->message . ' line ' . $e->line );
+			}
 		} else {
 			$this->error( 4, 'XML-entry not found ' . $name );
 		}
@@ -591,25 +616,11 @@ class SimpleXLSX {
 		return false;
 	}
 
-	private function _parseRichText( $is = null ) {
-		$value = [];
-
-		if ( isset( $is->t ) ) {
-			$value[] = (string) $is->t;
-		} else if ( isset( $is->r ) ) {
-			foreach ( $is->r as $run ) {
-				$value[] = (string) $run->t;
-			}
-		}
-
-		return implode( '', $value );
-	}
-
 	public function success() {
 		return ! $this->error;
 	}
 
-	public function rows( $worksheetIndex = 0 ) {
+	public function rows( $worksheetIndex = 0, $limit = 0 ) {
 
 		if ( ( $ws = $this->worksheet( $worksheetIndex ) ) === false ) {
 			return false;
@@ -618,17 +629,23 @@ class SimpleXLSX {
 		$numCols = $dim[0];
 		$numRows = $dim[1];
 
-		$emptyRow = [];
+		$emptyRow = array();
 		for ( $i = 0; $i < $numCols; $i ++ ) {
 			$emptyRow[] = '';
 		}
 
-		$rows = [];
+		$rows = array();
+		$_limit = $limit;
 		for ( $i = 0; $i < $numRows; $i ++ ) {
 			$rows[] = $emptyRow;
+			$_limit--;
+			if ( $_limit === 0 ) {
+				break;
+			}
 		}
 
 		$curR = 0;
+		$_limit = $limit;
 		/* @var SimpleXMLElement $ws */
 		foreach ( $ws->sheetData->row as $row ) {
 			$curC = 0;
@@ -648,23 +665,39 @@ class SimpleXLSX {
 			}
 
 			$curR ++;
+			$_limit--;
+			if ( $_limit === 0 ) {
+				break;
+			}
 		}
 
 		return $rows;
 	}
-
-	public function rowsEx( $worksheetIndex = 0 ) {
+	// https://github.com/shuchkin/simplexlsx#gets-extend-cell-info-by--rowsex
+	public function rowsEx( $worksheetIndex = 0, $limit = 0 ) {
 
 		if ( ( $ws = $this->worksheet( $worksheetIndex ) ) === false ) {
 			return false;
 		}
 
-		$rows = [];
+		$rows = array();
 
 		$dim     = $this->dimension( $worksheetIndex );
 		$numCols = $dim[0];
 		$numRows = $dim[1];
 
+		$hiddenCols = array();
+		/* @var SimpleXMLElement $ws */
+		if ( isset( $ws->cols ) ) {
+			foreach ( $ws->cols->col as $col ) {
+				for ( $i = (int)$col['min']; $i <= (int)$col['max']; $i++ ) {
+					if ( $col['hidden'] ) {
+						$hiddenCols[] = $i - 1;
+					}
+				}
+			}
+		}
+		$_limit = $limit;
 		for ( $y = 0; $y < $numRows; $y ++ ) {
 			for ( $x = 0; $x < $numCols; $x ++ ) {
 				// 0.6.8
@@ -672,24 +705,33 @@ class SimpleXLSX {
 				for ( $k = $x; $k >= 0; $k = (int) ( $k / 26 ) - 1 ) {
 					$c = chr( $k % 26 + 65 ) . $c;
 				}
-				$rows[ $y ][ $x ] = [
+				$rows[ $y ][ $x ] = array(
 					'type'   => '',
 					'name'   => $c . ( $y + 1 ),
 					'value'  => '',
 					'href'   => '',
 					'f'      => '',
 					'format' => '',
-					'r'      => $y
-				];
+					'r'      => $y,
+					'hidden'      => count($hiddenCols) && in_array($x, $hiddenCols, true )
+				);
+			}
+			$_limit--;
+			if ( $_limit === 0 ) {
+				break;
 			}
 		}
 
+
 		$curR = 0;
-		/* @var SimpleXMLElement $ws */
+		$_limit = $limit;
+
 		foreach ( $ws->sheetData->row as $row ) {
 
-			$r_idx = (int) $row['r'];
 			$curC  = 0;
+
+			$r_idx = (int) $row['r'];
+			$r_hidden = (bool) $row['hidden'];
 
 			foreach ( $row->c as $c ) {
 				$r = (string) $c['r'];
@@ -710,19 +752,28 @@ class SimpleXLSX {
 				} else {
 					$format = '';
 				}
+				$hidden = $r_hidden;
+				if ( !$hidden && count($hiddenCols) && in_array($curC, $hiddenCols, true )) {
+					$hidden = true;
+				}
 
-				$rows[ $curR ][ $curC ] = [
+				$rows[ $curR ][ $curC ] = array(
 					'type'   => $t,
 					'name'   => (string) $c['r'],
 					'value'  => $this->value( $c ),
-					'href'   => $this->href( $c ),
+					'href'   => $this->href( $worksheetIndex, $c ),
 					'f'      => (string) $c->f,
 					'format' => $format,
-					'r'      => $r_idx
-				];
+					'r'      => $r_idx,
+					'hidden' => $hidden,
+				);
 				$curC ++;
 			}
 			$curR ++;
+			$_limit--;
+			if ( $_limit === 0 ) {
+				break;
+			}
 		}
 
 		return $rows;
@@ -749,10 +800,38 @@ class SimpleXLSX {
 		if ( isset( $this->sheets[ $worksheetIndex ] ) ) {
 			$ws = $this->sheets[ $worksheetIndex ];
 
-			if ( isset( $ws->hyperlinks ) ) {
-				$this->hyperlinks = [];
+			if ( !isset($this->hyperlinks[ $worksheetIndex ]) && isset( $ws->hyperlinks ) ) {
+				$this->hyperlinks[ $worksheetIndex ] = array();
+				$sheet_rels = str_replace('worksheets','worksheets/_rels', $this->sheetFiles[$worksheetIndex]).'.rels';
+				$link_ids = array();
+
+				if ( $rels = $this->getEntryXML( $sheet_rels ) ) {
+					// hyperlink
+//					$rel_base = dirname( $sheet_rels );
+					foreach ( $rels->Relationship as $rel ) {
+						$rel_type = basename( trim( (string)$rel['Type'] ) );
+						if ( $rel_type === 'hyperlink' ) {
+							$rel_id = (string)$rel['Id'];
+							$rel_target = (string)$rel['Target'];
+							$link_ids[ $rel_id ] = $rel_target;
+						}
+					}
+				}
 				foreach ( $ws->hyperlinks->hyperlink as $hyperlink ) {
-					$this->hyperlinks[ (string) $hyperlink['ref'] ] = (string) $hyperlink['display'];
+					$ref = (string) $hyperlink['ref'];
+					if ( $this->_strpos($ref,':') > 0 ) { // A1:A8 -> A1
+						$ref = explode(':', $ref);
+						$ref = $ref[0];
+					}
+//						$this->hyperlinks[ $worksheetIndex ][ $ref ] = (string) $hyperlink['display'];
+					$loc = (string) $hyperlink['location'];
+					$id = (string) $hyperlink['id'];
+					if ( $id ) {
+						$href = $link_ids[ $id ] . ( $loc ? '#' . $loc : '');
+					} else {
+						$href = $loc;
+					}
+					$this->hyperlinks[ $worksheetIndex ][ $ref ] = $href;
 				}
 			}
 
@@ -773,7 +852,7 @@ class SimpleXLSX {
 	public function dimension( $worksheetIndex = 0 ) {
 
 		if ( ( $ws = $this->worksheet( $worksheetIndex ) ) === false ) {
-			return [ 0, 0 ];
+			return array( 0, 0 );
 		}
 		/* @var SimpleXMLElement $ws */
 
@@ -783,13 +862,15 @@ class SimpleXLSX {
 			$d   = explode( ':', $ref );
 			$idx = $this->getIndex( $d[1] );
 
-			return [ $idx[0] + 1, $idx[1] + 1 ];
+			return array( $idx[0] + 1, $idx[1] + 1 );
 		}
+		/*
 		if ( $ref !== '' ) { // 0.6.8
 			$index = $this->getIndex( $ref );
 
 			return [ $index[0] + 1, $index[1] + 1 ];
 		}
+		*/
 
 		// slow method
 		$maxC = $maxR = 0;
@@ -809,7 +890,7 @@ class SimpleXLSX {
 			}
 		}
 
-		return [ $maxC + 1, $maxR + 1 ];
+		return array( $maxC + 1, $maxR + 1 );
 	}
 
 	public function getIndex( $cell = 'A1' ) {
@@ -822,16 +903,15 @@ class SimpleXLSX {
 			$index  = 0;
 
 			for ( $i = $colLen - 1; $i >= 0; $i -- ) {
-				/** @noinspection PowerOperatorCanBeUsedInspection */
 				$index += ( ord( $col[ $i ] ) - 64 ) * pow( 26, $colLen - $i - 1 );
 			}
 
-			return [ $index - 1, $row - 1 ];
+			return array( $index - 1, $row - 1 );
 		}
 
 //		$this->error( 'Invalid cell index ' . $cell );
 
-		return [ - 1, - 1 ];
+		return array( - 1, - 1 );
 	}
 
 	public function value( $cell ) {
@@ -841,9 +921,14 @@ class SimpleXLSX {
 		if ( $dataType === '' || $dataType === 'n' ) { // number
 			$s = (int) $cell['s'];
 			if ( $s > 0 && isset( $this->cellFormats[ $s ] ) ) {
-				$format = $this->cellFormats[ $s ]['format'];
-				if ( preg_match( '/[mM]/', $format ) ) { // [m]onth
-					$dataType = 'd';
+				if (array_key_exists('format', $this->cellFormats[ $s ])) {
+					$format = $this->cellFormats[ $s ]['format'];
+					if ( preg_match( '/(m|AM|PM)/', preg_replace('/\"[^"]+\"/','', $format) ) ) { // [mm]onth,AM|PM
+						$dataType = 'd';
+					}
+				}
+				else {
+					$dataType = 'n';
 				}
 			}
 		}
@@ -856,7 +941,6 @@ class SimpleXLSX {
 				if ( (string) $cell->v !== '' ) {
 					$value = $this->sharedstrings[ (int) $cell->v ];
 				}
-
 				break;
 
 			case 'b':
@@ -864,7 +948,7 @@ class SimpleXLSX {
 				$value = (string) $cell->v;
 				if ( $value === '0' ) {
 					$value = false;
-				} else if ( $value === '1' ) {
+				} elseif ( $value === '1' ) {
 					$value = true;
 				} else {
 					$value = (bool) $cell->v;
@@ -898,7 +982,7 @@ class SimpleXLSX {
 				$value = (string) $cell->v;
 
 				// Check for numeric values
-				if ( is_numeric( $value ) && $dataType !== 's' ) {
+				if ( is_numeric( $value ) ) {
 					/** @noinspection TypeUnsafeComparisonInspection */
 					if ( $value == (int) $value ) {
 						$value = (int) $value;
@@ -939,41 +1023,22 @@ class SimpleXLSX {
 		if ( ( $ws = $this->worksheet( $worksheetIndex ) ) === false ) {
 			return false;
 		}
-
-		$idx = is_array( $cell ) ? $cell : $this->getIndex( (string) $cell );
-		$C   = $idx[0];
-		$R   = $idx[1];
-
-		$curR = 0;
-		/* @var SimpleXMLElement $ws */
-		foreach ( $ws->sheetData->row as $row ) {
-			$curC = 0;
-			foreach ( $row->c as $c ) {
-				// detect skipped cols
-				$idx = $this->getIndex( (string) $c['r'] );
-				$x   = $idx[0];
-				$y   = $idx[1];
-				if ( $x > 0 ) {
-					$curC = $x;
-					$curR = $y;
-				}
-				if ( $curR === $R && $curC === $C ) {
-					return $this->value( $c );
-				}
-				if ( $curR > $R ) {
-					return null;
-				}
-				$curC ++;
+		if ( is_array( $cell )) {
+			$cell = $this->_num2name($cell[0]).$cell[1];// [3,21] -> D21
+		}
+		if ( is_string( $cell ) ) {
+			$result = $ws->sheetData->xpath( "row/c[@r='" . $cell . "']" );
+			if ( count($result) ) {
+				return $this->value( $result[0] );
 			}
-
-			$curR ++;
 		}
 
 		return null;
 	}
 
-	public function href( $cell ) {
-		return isset( $this->hyperlinks[ (string) $cell['r'] ] ) ? $this->hyperlinks[ (string) $cell['r'] ] : '';
+	public function href( $worksheetIndex, $cell ) {
+		$ref = (string) $cell['r'];
+		return isset( $this->hyperlinks[ $worksheetIndex ][ $ref ] ) ? $this->hyperlinks[ $worksheetIndex ][ $ref ] : '';
 	}
 
 	public function sheets() {
@@ -1010,12 +1075,25 @@ class SimpleXLSX {
 	public function setDateTimeFormat( $value ) {
 		$this->datetimeFormat = is_string( $value ) ? $value : false;
 	}
+	protected function _parseRichText( $is = null ) {
+		$value = array();
 
-	private function _strlen( $str ) {
+		if ( isset( $is->t ) ) {
+			$value[] = (string) $is->t;
+		} elseif ( isset( $is->r ) ) {
+			foreach ( $is->r as $run ) {
+				$value[] = (string) $run->t;
+			}
+		}
+
+		return implode( '', $value );
+	}
+
+	protected function _strlen( $str ) {
 		return ( ini_get( 'mbstring.func_overload' ) & 2 ) ? mb_strlen( $str, '8bit' ) : strlen( $str );
 	}
 
-	private function _strpos( $haystack, $needle, $offset = 0 ) {
+	protected function _strpos( $haystack, $needle, $offset = 0 ) {
 		return ( ini_get( 'mbstring.func_overload' ) & 2 ) ? mb_strpos( $haystack, $needle, $offset, '8bit' ) : strpos( $haystack, $needle, $offset );
 	}
 
@@ -1023,15 +1101,15 @@ class SimpleXLSX {
 		private function _strrpos( $haystack, $needle, $offset = 0 ) {
 			return (ini_get('mbstring.func_overload') & 2) ? mb_strrpos( $haystack, $needle, $offset, '8bit') : strrpos($haystack, $needle, $offset);
 		}*/
-	private function _strtoupper( $str ) {
+	protected function _strtoupper( $str ) {
 		return ( ini_get( 'mbstring.func_overload' ) & 2 ) ? mb_strtoupper( $str, '8bit' ) : strtoupper( $str );
 	}
 
-	private function _substr( $str, $start, $length = null ) {
+	protected function _substr( $str, $start, $length = null ) {
 		return ( ini_get( 'mbstring.func_overload' ) & 2 ) ? mb_substr( $str, $start, ( $length === null ) ? mb_strlen( $str, '8bit' ) : $length, '8bit' ) : substr( $str, $start, ( $length === null ) ? strlen( $str ) : $length );
 	}
 
-	private function _getTarget( $base, $target ) {
+	protected function _getTarget( $base, $target ) {
 		$target = trim( $target );
 		if ( strpos( $target, '/' ) === 0 ) {
 			return $this->_substr( $target, 1 );
@@ -1039,7 +1117,7 @@ class SimpleXLSX {
 		$target = ( $base ? $base . '/' : '' ) . $target;
 		// a/b/../c -> a/c
 		$parts = explode( '/', $target );
-		$abs   = [];
+		$abs   = array();
 		foreach ( $parts as $p ) {
 			if ( '.' === $p ) {
 				continue;
@@ -1051,6 +1129,15 @@ class SimpleXLSX {
 			}
 		}
 		return implode( '/', $abs );
+	}
+	protected function _num2name($num) {
+		$numeric = ($num - 1) % 26;
+		$letter  = chr( 65 + $numeric );
+		$num2    = (int) ( ($num-1) / 26 );
+		if ( $num2 > 0 ) {
+			return $this->_num2name( $num2 ) . $letter;
+		}
+		return $letter;
 	}
 
 }

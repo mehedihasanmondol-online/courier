@@ -1,0 +1,30 @@
+<div id="page_content_inner" ng-controller="voucher_accounts_mask">
+    <div class="md-card">
+        <div class="md-card-content">
+            <h5 class="heading_c uk-margin-bottom">Voucher accounts</h5>
+            <form class="document-element-form" id="form" data-ng-submit="submit()">
+                <div ng-repeat="element in mask_list" class="uk-margin-bottom">
+                    <div class="uk-grid" data-element-id="((element.mask))"  data-uk-grid-margin="">
+                        <div class="uk-width-medium-1-2 uk-text-right">
+                            <p class="uk-padding-top">((element.name))</p>
+                            <input type="hidden" name="mask_names[]" value="((element.mask))">
+                        </div>
+                        <div class="uk-width-medium-1-2" data-uk-tooltip="" title="Account head">
+                            <select id="((element.mask))" class="account-head-selectize" name="((element.mask))_account_ids[]" data-selection-type="((element.accounts_selection_type))" multiple>
+                                <option value="">Select Account</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="uk-text-center">
+                    <button class="md-btn md-btn-primary">Save</button>
+                </div>
+
+
+            </form>
+        </div>
+    </div>
+
+
+</div>

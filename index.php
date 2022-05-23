@@ -1,7 +1,6 @@
 <?php
     
     require_once "define.php";
-    require_once project_root."controllers/installer/db-config.php";
     if (isset($db_name) and isset($db_user_name) and isset($db_password) and isset($db_host)){
         if (empty($db_name) and empty($db_user_name) and empty($db_host)){
             header("location:install");
@@ -11,7 +10,7 @@
             echo "<a href='install'> Update app</a>";
         }
         else{
-            require_once project_root."templates/app/index.php";
+            require_once PROJECT_ROOT."templates/app/index.php";
         }
 
     }

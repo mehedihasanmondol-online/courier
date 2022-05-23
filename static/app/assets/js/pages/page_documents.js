@@ -807,9 +807,11 @@ altair_documents  = {
 
                         return services;
                     };
+
                     // user selector
                     Models.customer_vendor_finder($http,$scope.root,{
                         create:true,
+                        user_type:"customer",
                         onInitialize:function(instance,options){
                             let user_type = options.user_type;
                             let user_form = $(".new-user-form");
@@ -932,6 +934,7 @@ altair_documents  = {
                     $(".vendor-input-button button").click(function (e) {
                         e.stopImmediatePropagation();
                         $(".vendor-input-button").addClass("uk-hidden").next("div").removeClass("uk-hidden");
+                        $("#instant_receive").iCheck('uncheck');
                     });
 
                     Models.custom_selectize(".payment-type",{
@@ -961,8 +964,31 @@ altair_documents  = {
                     let $rootScope = $scope.root;
                     Models.controller_finder($http,$rootScope,{
                         controller_type:"worker",
-                        key_name:"coordinator_document",
+                        department:"Pickup",
+                        element:".pickup-agent-finder",
+                        key_name:"pickup_age_finder",
                     });
+                    Models.controller_finder($http,$rootScope,{
+                        controller_type:"worker",
+                        department:"Delivery",
+                        element:".delivery-agent-finder",
+                        key_name:"delivery_age_finder",
+                    });
+
+                    $(".pickup-agent-finder").closest("div").addClass("uk-hidden");
+
+                    $("#instant_receive").on("ifChanged",function () {
+                        let status = $(this).prop("checked");
+                        if (status){
+                            $(".pickup-agent-finder").closest("div").addClass("uk-hidden");
+                        }
+                        else{
+                            $(".pickup-agent-finder").closest("div").removeClass("uk-hidden");
+                        }
+                        altair_uikit.reinitialize_grid_margin();
+
+                    });
+
 
 
 
@@ -1320,6 +1346,7 @@ altair_documents  = {
 
             document_data.total_transport_cost = Number(document_data.total_transport_cost);
             document_data.total_labor_cost = Number(document_data.total_labor_cost);
+            document_data.logged_user_type = Models.logged_user_type($scope.root);
             let $document_form_template = $('#document_edit_form_template'),
                 card_height = $document_card.height(),
                 content_height = $document_card.find('.md-card-content').innerHeight(),
@@ -1435,10 +1462,20 @@ altair_documents  = {
                         if ($scope.document_sub_type !== "transferred_bill"){
                             Models.multiple_image_uploader().init();
                             let $rootScope = $scope.root;
+
                             Models.controller_finder($http,$rootScope,{
                                 controller_type:"worker",
-                                key_name:"coordinator_document",
+                                department:"Pickup",
+                                element:".pickup-agent-finder",
+                                key_name:"pickup_age_finder",
                             });
+                            Models.controller_finder($http,$rootScope,{
+                                controller_type:"worker",
+                                department:"Delivery",
+                                element:".delivery-agent-finder",
+                                key_name:"delivery_age_finder",
+                            });
+
 
 
 
@@ -1957,6 +1994,38 @@ altair_documents  = {
                     data.total_drop_down_list++;
 
                 }
+
+                data.pickup_button = 0;
+
+                if ( (data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer') && data.pickup_status !== 'picked'){
+                    data.pickup_button = 1;
+                }
+
+                else if(data.logged_user_type === 'worker' &&  Models.logged_user($scope.root).department == 'Pickup'  && data.pickup_status !== 'picked'){
+                    data.pickup_button = 1;
+                }
+                if (Number(data.instant_receive)){
+                    data.pickup_button = 0;
+                }
+
+                data.delivery_button = 0;
+                if ( (data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer') && data.delivery_status !== 'delivered'){
+                    data.delivery_button = 1;
+                }
+
+                else if(data.logged_user_type === 'worker' &&  Models.logged_user($scope.root).department == 'Delivery'  && data.delivery_status !== 'delivered'){
+                    data.delivery_button = 1;
+                }
+
+                if (!data.delivery_button && data.return_delivery_possible){
+                    data.delivery_button = 1;
+                }
+
+                if ($scope.document_sub_type === 'transfer_bill'){
+                    data.total_drop_down_list++;
+
+                }
+
                 if ($scope.document_sub_type === 'sale_recognition'){
                     data.delete = 0;
 
@@ -1981,9 +2050,17 @@ altair_documents  = {
                 data.current_document_type = $scope.doc_type;
                 data.current_document_sub_type = $scope.document_sub_type;
                 data.return_button = 0;
-                if (data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer') {
+
+
+                if ((data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer' ) && data.delivery_status !== 'delivered' ) {
                     data.return_button = 1;
                 }
+                else if (Models.logged_user_type($scope.root) === 'worker'  && data.delivery_status !== 'delivered' && Models.logged_user($scope.root).department === 'delivery_agent') {
+                    data.return_button = 1;
+
+                }
+
+
                 // console.log(data);
                 let $invoice_template = $('#document_template');
                 let template_ht = $invoice_template.html();
@@ -2060,12 +2137,13 @@ altair_documents  = {
                     $(".report-view-type button").click(function (e) {
                         let type = $(this).attr("data-type");
                         function all_close() {
-                            $(".status-view-content,.details-view-content").addClass("uk-hidden");
+                            $(".status-view-content,.details-view-content,.return-view-content").addClass("uk-hidden");
                         }
                         all_close();
 
                         if (type === "status"){
                             $(".status-view-content").removeClass("uk-hidden");
+                            $(".return-view-content").addClass("uk-hidden");
                         }
                         else if (type === "return"){
                             $(".return-view-content").removeClass("uk-hidden");
@@ -2118,6 +2196,8 @@ altair_documents  = {
                             data:{},
                             form_name:this
                         };
+                        other.data.return_amount_type = $(".return-type .uk-active").attr("data-type");
+
                         Models.confirm(function () {
                             Models.request_sender($http,"post","add_invoice_bill_return",function (response) {
                                 if (response.status){
@@ -2152,6 +2232,22 @@ altair_documents  = {
                             $(this).attr("data-button-role",0);
                         }
                     });
+
+                    $(".pickup-confirm-button").click(function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        let document_info = $document_preview.data();
+                        Models.confirm(function () {
+                            Models.request_sender($http,"post","pickup_confirm",function (response) {
+                                if (response.status){
+                                    altair_documents.open_document($http,$scope,document_info.document_id);
+                                }
+
+                            },["'"+document_info.document_id+"'"]);
+                        });
+
+                    });
+
                     $(".code-generator-cancel").click(function (e) {
                         e.preventDefault();
                         e.stopImmediatePropagation();

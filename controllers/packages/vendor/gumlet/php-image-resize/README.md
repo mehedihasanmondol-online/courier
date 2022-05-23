@@ -22,7 +22,7 @@ If using [Composer](https://getcomposer.org/), in your `composer.json` file add:
 ```json
 {
     "require": {
-        "gumlet/php-image-resize": "1.9.*"
+        "gumlet/php-image-resize": "2.0.*"
     }
 }
 ```
@@ -30,6 +30,8 @@ If using [Composer](https://getcomposer.org/), in your `composer.json` file add:
 If you are still using PHP 5.3, please install version ```1.7.0``` and if you are using PHP 5.4, please install version ```1.8.0``` of this library.
 
 WebP support is added with PHP `5.6.0` and current version of library supports that. If you are facing issues, please use `1.9.2` version of this library.
+
+For PHP versions >= 7.2, `2.0.1` or above version of this library should be used.
 
 Otherwise:
 
@@ -64,7 +66,7 @@ To scale an image, in this case to half it's size (scaling is percentage based):
 ```php
 $image = new ImageResize('image.jpg');
 $image->scale(50);
-$image->save('image2.jpg')
+$image->save('image2.jpg');
 ```
 
 To resize an image according to one dimension (keeping aspect ratio):
@@ -235,7 +237,7 @@ $image->save('image.png', IMAGETYPE_PNG);
 Quality
 -------
 
-The properties `$quality_jpg` and `$quality_png` are available for you to configure:
+The properties `$quality_jpg`, `$quality_webp` and `$quality_png` are available for you to configure:
 
 ```php
 $image = new ImageResize('image.jpg');
@@ -359,11 +361,11 @@ Both functions will be used in the order in which they were added.
 Gamma color correction
 --------
 
-You can disable the gamma color correction enabled by default.
+You can enable the gamma color correction which is disabled by default.
 
 ```php
 $image = new ImageResize('image.png');
-$image->gamma(false);
+$image->gamma(true);
 ```
 
 API Doc

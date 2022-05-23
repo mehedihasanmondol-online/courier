@@ -4,85 +4,12 @@ app.register.controller("edit_business_category",['$scope','$http','$rootScope',
     Models.get_basic_info($http,$rootScope,function () {
         /// get settings model
         Models.request_sender($http,"get","settings_business_category",function (response) {
-            let settings_model = {};
-            let accounts_map;
-            if (response.status){
-                settings_model = response.software_info;
-                $scope.name = response.name;
-                accounts_map = response.accounts_map;
-
-            }
-            else{
-                Models.notify("Settings not found");
-                return;
-            }
-            let model = [];
-            let settings_format = Models.settings_format();
-            for (let key in settings_format){
-                model.push({
-                    key:key,
-                    name:Models.readable_text(key),
-                    structure:settings_format[key],
-                    info:settings_model[key]
-                });
-            }
-            let template = $(".settings-template").html();
-            if (template !== undefined){
-                $(".settings").html(Models.compiler(template,model));
-            }
-            Models.custom_selectize(".account-map-selectize",{
-                onInitialize:function () {
-                    let that = this;
-                    Models.get_save_accounts_maps($rootScope,function (items) {
-                        for (let item_info of items){
-                            item_info.label = item_info.name;
-                            item_info.value = item_info.id;
-                            that.addOption(item_info);
-                        }
-                        that.setValue(accounts_map);
-                        if (!items.length){
-                            Models.request_sender($http,"get","accounts_maps",function (data) {
-                                // console.log(data);
-                                if (data.find_data !== undefined){
-                                    $rootScope.save_accounts_maps = data.find_data;
-                                    for (let item_info of data.find_data){
-                                        item_info.label = item_info.name;
-                                        item_info.value = item_info.id;
-                                        that.addOption(item_info);
-                                    }
-                                    that.setValue(accounts_map);
-                                }
-
-                            });
-                        }
-                    });
-                },
-                onType:function (value) {
-                    let that = this;
-                    if (!that.currentResults.total){
-                        let other_option = {
-
-                        };
-                        Models.request_sender($http,"get","accounts_maps",function (data) {
-                            // console.log(data);
-                            if (data.find_data !== undefined){
-                                $rootScope.save_accounts_maps = data.find_data;
-                                for (let item_info of data.find_data){
-                                    item_info.label = item_info.name;
-                                    item_info.value = item_info.id;
-                                    that.addOption(item_info);
-                                }
-                                that.refreshOptions();
-                                that.setValue(accounts_map);
-                            }
-
-                        },["'"+value+"'"],other_option);
-                    }
-
-                },
-
+            $scope.name = response.name;
+            $scope.business_info = response;
+            $timeout(function () {
+                Models.init_requirement();
             });
-            Models.init_requirement();
+
         },["'"+id+"'"]);
 
         $scope.submit = function () {
@@ -155,7 +82,8 @@ app.register.controller("edit_business_category",['$scope','$http','$rootScope',
             Models.request_sender($http,'update',"edit_business_category",function (data) {
                 // console.log(data);
                 if (data.status){
-                    Models.notify("Change has been saved");
+                    let url = "/business-categories";
+                    Models.add_action(data,$location,url);
                 }
 
             },[],other_data);
