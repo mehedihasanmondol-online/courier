@@ -112,15 +112,34 @@ app.register.controller("rider_task_report",['$scope','$http','$rootScope','serv
 
         };
         Models.init_requirement();
-        Models.controller_finder($http,$rootScope,{
-            controller_type:"worker",
-            key_name:"coordinator_document",
-            set_first:true,
-            onInitialize:function () {
-                Models.date_shortcut_of_report(function () {
-                    $scope.update_report();
-                });
+
+        Models.request_sender($http,"get","courier_dates",function (response) {
+            if (response.status) {
+                $scope.date_range_start_date = response.data.start_date;
+                $scope.date_range_end_date = response.data.end_date;
             }
+
+            Models.controller_finder($http,$rootScope,{
+                key_name:"reference",
+                sale_reference:true,
+                controller_type:"worker",
+                set_first:true,
+                onInitialize:function () {
+                    Models.date_shortcut_of_report(function (instance) {
+                        $scope.update_report(function () {
+
+                        });
+                    },{
+                        start_date:response.data.start_date,
+                        end_date:response.data.end_date,
+                        default_value:'Today'
+                    });
+
+                }
+            });
+
+            Models.init_requirement();
+
         });
 
         Models.report_content_copier();

@@ -1549,17 +1549,30 @@
                         $sql_data[':error'] = 0;
                     }
                     elseif ($table_name == "controllers"){
+
                         if (isset($get_query_data['controller_type'])){
                             $controller_type = $get_query_data['controller_type'];
+
                             if ($controller_type){
                                 $sql .= " and controllers.user_id like :match_id ";
                                 $sql_data[':match_id'] = $common->id_type($controller_type)."%";
                             }
-                            else if($common->logged_user_type() != "system_designer"){
-                                $sql .= " and controllers.user_id not like :match_id ";
-                                $sql_data[':match_id'] = $common->id_type("system_designer")."%";
-                            }
+
                         }
+
+                        else if($common->logged_user_type() == "system_designer"){
+
+                            $sql .= " and (controllers.user_id like :s_match_id or controllers.user_id like :a_match_id or  controllers.user_id like :w_match_id ) ";
+                            $sql_data[':s_match_id'] = $common->id_type("system_designer")."%";
+                            $sql_data[':a_match_id'] = $common->id_type("admin")."%";
+                            $sql_data[':w_match_id'] = $common->id_type("worker")."%";
+                        }
+                        else if($common->logged_user_type() == "admin"){
+                            $sql .= " and (controllers.user_id like :a_match_id or  controllers.user_id like :w_match_id ) ";
+                            $sql_data[':a_match_id'] = $common->id_type("admin")."%";
+                            $sql_data[':w_match_id'] = $common->id_type("worker")."%";
+                        }
+
                         if (isset($get_query_data['keyword'])){
                             if ($get_query_data['keyword']){
                                 $sql .= " and (controllers.name like :name or controllers.mobile like :mobile  or tags.tag like :designation) ";
@@ -1825,9 +1838,6 @@
                         }
                         elseif ($table_name == "controllers"){
                             $table_name_with_join .= " left join tags on tags.id = controllers.designation ";
-                            if (isset($get_query_data['speciality'])){
-                                $table_name_with_join .= " left join specialities on specialities.user_id = controllers.user_id ";
-                            }
                             $columns = "controllers.*";
                         }
                         elseif ($table_name == "items" and !isset($get_query_data["add_to_branch"])){
@@ -2053,38 +2063,6 @@
                                     $get_data[$index]['bonus_rules'] = $item_bonus_rules;
                                 }
                             }
-
-                            if (isset($get_query_data["controller_type"]) and $table_name == "controllers"){
-                                if ($get_query_data['controller_type'] == "seller"){
-                                    $doctor_ids = array();
-                                    foreach ($get_data as $user){
-                                        $doctor_ids[] = $user['user_id'];
-                                    }
-                                    $join_doctor_ids = $common->sql_in_maker($doctor_ids);
-                                    $sp_sql = "left join tags on tags.id = specialities.speciality 
-                                    where specialities.user_id in($join_doctor_ids) and specialities.active != :delete ";
-                                    $sp_columns = "tags.tag,specialities.user_id";
-                                    $specialities = $common->retriever("specialities",$sp_columns,$sp_sql,array(
-                                        ":delete" => 2
-                                    ),true);
-
-
-                                    foreach ($get_data as $index => $user){
-                                        $sps = array();
-                                        $filter = $common->filter_in_array($specialities,array(
-                                            "user_id" => $user['user_id']
-                                        ));
-
-                                        foreach ($filter as $item){
-                                            $sps[] = $item['tag'];
-                                        }
-
-                                        $get_data[$index]['speciality'] = join(", ",$sps);
-                                    }
-
-                                }
-                            }
-
 
                         $return_object['sql'] = $sql;
                         $return_object['sql_data'] = $sql_data;
@@ -8628,11 +8606,11 @@
                 "errors" => array(),
                 "messages" => array()
             );
+
             try{
                 $keyword = trim($keyword);
 
-                $sql = " left join specialities on specialities.user_id = controllers.user_id 
-                left join tags on tags.id = specialities.speciality  
+                $sql = " 
                 left join tags as designation_info on designation_info.id = controllers.designation 
                 left join tags as department_info on department_info.id = controllers.department 
                  where controllers.active = :active and 
@@ -8640,8 +8618,7 @@
                 controllers.name like :name_keyword or 
                 controllers.expert like :expert_keyword or 
                 controllers.mobile like :mobile_keyword or 
-                controllers.member_id like :member_keyword or 
-                tags.tag like :tag_keyword 
+                controllers.member_id like :member_keyword 
                 ) 
                 ";
 
@@ -8651,7 +8628,6 @@
                     ":name_keyword" => "%".$keyword."%",
                     ":expert_keyword" => "%".$keyword."%",
                     ":mobile_keyword" => "%".$keyword."%",
-                    ":tag_keyword" => "%".$keyword."%",
                     ":member_keyword" => "%".$keyword."%",
                 );
 
@@ -8671,13 +8647,13 @@
                     $sql .= " and designation_info.tag = :designation ";
                     $sql_data[':designation'] = $designation;
                 }
-                
+
                 $department = isset($_REQUEST['department']) ? $_REQUEST['department'] : "";
                 if ($department){
                     $sql .= " and department_info.tag = :department ";
                     $sql_data[':department'] = $department;
                 }
-                
+
 
 
                 $limit = 100;
@@ -8686,27 +8662,7 @@
                 $columns = "controllers.*,designation_info.tag as designation";
                 $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
 
-                $controller_ids = array();
-                foreach ($controllers as $controller){
-                    $controller_ids[] = $controller['user_id'];
-                }
-                $join_controller_ids = $this->common->sql_in_maker($controller_ids);
-                $sql = "left join tags on tags.id =  specialities.speciality  
-                where specialities.user_id in($join_controller_ids) and specialities.active != :delete";
-                $specialities = $this->common->retriever("specialities","tags.tag,specialities.user_id",$sql,array(
-                    ":delete" => 2
-                ),true);
 
-                foreach ($controllers as $index => $controller){
-                    $sps = array();
-                    $filter = $this->common->filter_in_array($specialities,array(
-                        "user_id" => $controller['user_id']
-                    ));
-                    foreach ($filter as $item){
-                        $sps[] = $item['tag'];
-                    }
-                    $controllers[$index]['speciality'] = join(", ",$sps);
-                }
                 $return_object['find_data'] = $controllers;
                 $return_object['status'] = 1;
                 $return_object['limit'] = $limit;
@@ -13068,20 +13024,34 @@
                 $footer_text .= " - on ".date("M d,Y H:i:s A");
                 $return_object['print_time'] = $footer_text;
 
+                $department_name = $this->get_profile_department($common->logged_user_id());;
+
                 $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
                 left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
                 left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
+                left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id 
                 where documents.active != :delete and invoice_bills.active = :active and invoice_bill_returns.id is null and 
-                 documents.delivery_status != :done and invoice_bills.coordinator = :rider_id and 
+                 
                  date(invoice_bills.time) BETWEEN :start_date and :end_date";
+
                 $stock_sql_data = array(
                     ":delete" => 2,
                     ":active" => 1,
-                    ":done" => "delivered",
-                    ":rider_id" => $rider_id,
                     ":start_date" => $start_date,
                     ":end_date" => $end_date,
                 );
+
+                if ($department_name == 'Delivery'){
+                    $stock_sql.= " and invoice_bills.delivery_agent = :rider_id and documents.delivery_status != :done ";
+                    $stock_sql_data[':rider_id'] = $rider_id;
+                    $stock_sql_data[':done'] = "delivered";
+                }
+                elseif ($department_name == 'Pickup'){
+                    $stock_sql.= " and invoice_bills.pickup_agent = :rider_id and invoice_status.status != :done  ";
+                    $stock_sql_data[':rider_id'] = $rider_id;
+                    $stock_sql_data[':done'] = "picked";
+                }
+
                 $sales_columns = "documents.member_id,documents.type,documents.type_option,customer_vendors.name as customer_name,invoice_bills.shipping_address,
                 customer_vendors.mobile as customer_mobile,invoice_bills.net_payable_amount";
                 $sales_data = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);
@@ -14056,6 +14026,19 @@
             $debugger->status = 1;
             return $debugger->conclusion();
         }
+
+        function courier_dates(){
+            $debugger = new Debugger();
+            $result = $this->common->retriever("invoice_bills","date(time) as date","limit 1");
+            $debugger->data['start_date'] =  $result['date'] ?? date("Y-m-d");
+
+            $result = $this->common->retriever("invoice_bills","date(time) as date","order by time desc limit 1");
+            $debugger->data['end_date'] =  $result['date'] ?? date("Y-m-d");
+
+            $debugger->status = 1;
+            return $debugger->conclusion();
+        }
+
         function sale_dates(){
             $debugger = new Debugger();
             $request_instance = new Sale();

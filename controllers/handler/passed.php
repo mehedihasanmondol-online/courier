@@ -2355,14 +2355,7 @@
                             ));
 
                             if ($update){
-                                $columns = "document_row_id,status,active,time";
-                                $values = ":document_row_id,:status,:active,:time";
-                                $save_review = $common->creator("invoice_status",$columns,$values,array(
-                                    ":document_row_id" => $document_row_id,
-                                    ":status" => "delivered",
-                                    ":time" => $common->custom_time(),
-                                    ":active" => 1
-                                ));
+                                $save_review = $this->add_invoice_status($document_row_id,"delivered");
                             }
                             else{
                                 $return_object['errors'][] = "Invoice status update failed";

@@ -289,32 +289,7 @@
 //                ),
 
                 /// reports
-                array(
-                    "id" => 74,
-                    "menu_name" => "Profit & Loss",
-                    "parent_id" => 105,
-                    "link" => "profit-and-loss-report",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
-                array(
-                    "id" => 153,
-                    "menu_name" => "Sales",
-                    "parent_id" => 105,
-                    "link" => "sales-report",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+
                 array(
                     "id" => 154,
                     "menu_name" => "Cash book",
@@ -1390,19 +1365,19 @@
 //                    "system_designer" => 1
 //                ),
 //
-                array(
-                    "id" => 106,
-                    "menu_name" => "Sales",
-                    "parent_id" => 105,
-                    "link" => "sales-report",
-                    "icon" => "<i class='material-icons'>timeline</i>",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 1,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 106,
+//                    "menu_name" => "Sales",
+//                    "parent_id" => 105,
+//                    "link" => "sales-report",
+//                    "icon" => "<i class='material-icons'>timeline</i>",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 1,
+//                    "seller" => 1,
+//                    "worker" => 1,
+//                    "system_designer" => 1
+//                ),
 //                array(
 //                    "id" => 125,
 //                    "menu_name" => "Sales return",
