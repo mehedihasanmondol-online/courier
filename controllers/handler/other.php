@@ -700,17 +700,9 @@
             );
             $common = $this->common;
             $truncate_tables = array();
-            $clear_tables = array("authorized_documents","branch_item_increments","checked_documents","damage_outs","damage_out_items",
-                "deleted_invoice_bills","delivery_challans","delivery_challan_items","delivery_changes","delivery_change_items","delivery_change_new_items",
-                "distribute_bills","distribute_bill_items","documents","document_base_stocks","document_coordinators","gdns",
-                "gdn_items","invoice_bills","invoice_bill_items","invoice_bill_item_adjustments","invoice_bill_returns",
-                "invoice_bill_return_items","invoice_bill_transports","manufactures","manufacture_items","payments","payment_requests",
-                "receipts","receipt_items","recognition_slips","recognition_slip_items","recognition_slip_item_adjustments",
-                "services","service_items","sms_recharges","support_images","transfer_bills","transfer_bill_items","transfer_bill_transports",
-                "user_sales_records",
-                "accounts","accounts_ending_balances","accounts_last_updates","document_element_transactions",
-                "prescriptions","prescription_drugs","prescription_advices","prescription_complains",
-                "prescription_investigations","appointments","global_patients","invoice_status"
+            $clear_tables = array("accounts","accounts_ending_balances","accounts_last_updates","activities","bank_cash_increments ",
+                "bank_cash_initial_amounts","branch_item_increments","checked_documents","couriers","document_element_transactions","invoice_bills",
+                "invoice_bill_items","invoice_bill_returns","invoice_status","payments","payment_requests","store_withdrawals","user_sales_records","withdrawals",
                 );
             foreach ($clear_tables as $table_name){
                 $truncate_tables[] = "TRUNCATE `".$table_name."`";
