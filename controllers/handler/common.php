@@ -44,7 +44,7 @@
             try {
                 $main_domain_pdo = new PDO("mysql:host=$this->host_of_db;dbname=$this->name_of_db", $this->name_of_db_user, $this->password_of_user);
 //                $pdo->exec("set names utf8");
-                $main_domain_pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+//                $main_domain_pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
                 $this->main_domain_connection = $main_domain_pdo;
                 $this->connection = $this->main_domain_connection;
             } catch (PDOException $e) {
