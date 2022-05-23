@@ -1055,6 +1055,7 @@ class ComposerStaticInit9182c3a4e006271098f74e2d2f766b28
         'ReportAction' => __DIR__ . '/../..' . '/../assistant/ReportAction.php',
         'ReportPageRequirement' => __DIR__ . '/../..' . '/../app/chart-of-accounts/report/page-requirement/ReportPageRequirement.php',
         'RequisitionType' => __DIR__ . '/../..' . '/../app/document/RequisitionType.php',
+        'RiderBalanceReport' => __DIR__ . '/../..' . '/../app/chart-of-accounts/report/RiderBalanceReport.php',
         'RiderOption' => __DIR__ . '/../..' . '/../app/document/document-type-options/withdrawal-types/RiderOption.php',
         'Route' => __DIR__ . '/../..' . '/../record/Route.php',
         'RouteHistoryReport' => __DIR__ . '/../..' . '/../app/chart-of-accounts/report/RouteHistoryReport.php',

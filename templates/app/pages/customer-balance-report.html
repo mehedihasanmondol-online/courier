@@ -20,7 +20,7 @@
 
                         <div class="uk-width-medium-1-4">
                             <div  data-uk-tooltip="" title="Customer">
-                                <select class="user-selector double-selectize-height" name="customer_id">
+                                <select class="end-user-finder double-selectize-height" name="customer_id">
                                     <option value="">Customer</option>
                                 </select>
                             </div>
@@ -103,7 +103,7 @@
                             <thead>
                             <tr>
                                 <th>Name</th>
-                                <th>Contact person</th>
+                                <th>Address</th>
                                 <th>Mobile</th>
                                 <th class="uk-text-right">Balance</th>
 
@@ -112,7 +112,7 @@
                             <tbody>
                             <tr ng-repeat="row in rows">
                                 <td>((row.name))</td>
-                                <td>((row.contact_person))</td>
+                                <td>((row.address))</td>
                                 <td>((row.mobile))</td>
                                 <td class="uk-text-right">((row.balance)) ((currency))</td>
                             </tr>
@@ -159,7 +159,7 @@
     {{#each this}}
     <tr class="data-row">
         <td>{{name}}</td>
-        <td>{{contact_person}}</td>
+        <td>{{address}}</td>
         <td>{{mobile}}</td>
         <td class="uk-text-right">{{balance}} {{currency}}</td>
     </tr>

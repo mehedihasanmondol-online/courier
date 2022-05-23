@@ -122,10 +122,26 @@ app.register.controller("customer_balance_report",['$scope','$http','$rootScope'
                 };
 
                 Models.customer_vendor_finder($http,$rootScope,{
-                    key_name:'customer',
-                    user_type:'customer',
-                    element:".user-selector",
-                },$scope);
+                    key_name:"document_customer_vendor",
+                    element:".end-user-finder",
+                    onInitialize:function (instance) {
+                        // instance.addOption({
+                        //     label:"All",
+                        //     value:"all",
+                        //     name:"All",
+                        //     address:"",
+                        //     user_type:"",
+                        //     mobile:""
+                        //
+                        // });
+                        //
+                        // instance.setValue('all');
+                        // if (user_id !== undefined){
+                        //     instance.setValue(user_id);
+                        // }
+                    }
+
+                });
 
                 Models.custom_selectize(".amount-type-selectize",{
                     options:[

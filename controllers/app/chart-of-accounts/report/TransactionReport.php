@@ -437,7 +437,6 @@ class TransactionReport
             $report_info .= "<p>Report type: ".$string_instance->readable_text($this->transaction_method);
             $report_info_array[] = "Report type: ".$string_instance->readable_text($this->transaction_method);
 
-            $profile_instance = new Profile($this->assistant->crud->connection);
             if ($this->user_ids){
                 $profile = $retriever->simple_controller_info($this->user_ids[0]);
 

@@ -814,6 +814,7 @@ return array(
     'ReportAction' => $baseDir . '/../assistant/ReportAction.php',
     'ReportPageRequirement' => $baseDir . '/../app/chart-of-accounts/report/page-requirement/ReportPageRequirement.php',
     'RequisitionType' => $baseDir . '/../app/document/RequisitionType.php',
+    'RiderBalanceReport' => $baseDir . '/../app/chart-of-accounts/report/RiderBalanceReport.php',
     'RiderOption' => $baseDir . '/../app/document/document-type-options/withdrawal-types/RiderOption.php',
     'Route' => $baseDir . '/../record/Route.php',
     'RouteHistoryReport' => $baseDir . '/../app/chart-of-accounts/report/RouteHistoryReport.php',

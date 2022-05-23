@@ -527,7 +527,6 @@
             $sql = "left join tags on tags.id = customer_vendors.area 
             left join tags as ware_house_info on ware_house_info.id = customer_vendors.ware_house_type 
             left join controllers on controllers.user_id = customer_vendors.sales_person 
-            left join show_room_users on show_room_users.user_id = controllers.user_id 
             left join referrer_tokens on referrer_tokens.user_id = customer_vendors.user_id 
             left join business_categories on business_categories.id = customer_vendors.business_category 
              where customer_vendors.id > :id ";
@@ -543,7 +542,7 @@
                 $data[':user_id'] = $user_id;
             }
             $columns = "customer_vendors.*,tags.tag as area_name,referrer_tokens.token,business_categories.name as business_category_name,
-            controllers.name as sales_person_name,ware_house_info.tag as ware_house_type_name,show_room_users.show_room_id";
+            controllers.name as sales_person_name,ware_house_info.tag as ware_house_type_name";
             $user_info = $this->common->retriever("customer_vendors",$columns,$sql,$data);
             if ($user_info){
                 $user_info['age'] = $user_info['birth_date'];
@@ -14131,6 +14130,9 @@
         }
         function supplier_balance_report($export=false){
             return (new SupplierBalanceReport())->get_report($export)->conclusion();
+        }
+        function rider_balance_report($export=false){
+            return (new RiderBalanceReport())->get_report($export)->conclusion();
         }
         function get_document_element_maps($business_type_id){
             $debugger = new Debugger();
