@@ -37,7 +37,7 @@ class online_test_db{
 class local_db{
     public $db_host = "localhost";
     public $db_name = "courier";
-//	    public $db_name = "online_emterp";
+//	    public $db_name = "online_courier";
     public $db_user_name = "root";
     public $db_password = "";
 }
@@ -51,7 +51,7 @@ class latest_db_for_schema_update{
 
 class local_latest_db_for_schema_update{
     public $db_host = "localhost";
-    public $db_name = "fffffffffffffffff";
+    public $db_name = "courier";
     public $db_user_name = "root";
     public $db_password = "";
 }

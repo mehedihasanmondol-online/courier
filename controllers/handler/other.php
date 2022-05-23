@@ -931,7 +931,7 @@
                 "messages" => array()
             );
             $common = $this->common;
-            if ($common->is_main_domain()){
+            if (true){
                 $common->connection = $common->main_domain_connection;
                 $main_db_info = array();
                 try{
@@ -939,7 +939,14 @@
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
-                $schema_update_db_info = new latest_db_for_schema_update();
+
+                if ($common->is_online_host()){
+                    $schema_update_db_info = new latest_db_for_schema_update();
+                }
+                else{
+                    $schema_update_db_info = new local_latest_db_for_schema_update();
+                }
+
 
                 $requirement = array(
                     "old_db" => array(
