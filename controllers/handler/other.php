@@ -700,9 +700,11 @@
             );
             $common = $this->common;
             $truncate_tables = array();
-            $clear_tables = array("accounts","accounts_ending_balances","accounts_last_updates","activities","bank_cash_increments ",
-                "bank_cash_initial_amounts","branch_item_increments","checked_documents","couriers","document_element_transactions","invoice_bills",
-                "invoice_bill_items","invoice_bill_returns","invoice_status","payments","payment_requests","store_withdrawals","user_sales_records","withdrawals",
+            $clear_tables = array("accounts","accounts_ending_balances","accounts_last_updates","activities","bank_cash_increments",
+                "bank_cash_initial_amounts","checked_documents","deleted_invoice_bills","delete_reasons","documents","document_coordinators",
+                "document_element_transactions","file_execution_status","invoice_bills",
+                "invoice_bill_items","invoice_bill_returns","notifications","notifications","invoice_status","orders","payments","payment_requests",
+                "receipts","receipt_items","routed_history","sms_recharges","sms_reports","store_withdrawals","user_sales_records","withdrawals"
                 );
             foreach ($clear_tables as $table_name){
                 $truncate_tables[] = "TRUNCATE `".$table_name."`";
@@ -710,7 +712,7 @@
             $truncate_sql = join(";",$truncate_tables);
             try{
                 $common->connection->exec($truncate_sql);
-                
+
             }catch (Exception $exception){
                 $return_object['errors'][] = $exception->getMessage();
             }
