@@ -129,20 +129,14 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             $scope.default_document_sub_type = "customer_order";
                         }
 
-
-
                     }
-
-
-
-
 
                     if ($scope.customer_payments){
                         $scope.default_document_sub_type = "one_time_service";
                     }
                     let url_document_sub_type = $routeParams.document_sub_type;
                     if (url_document_sub_type !== undefined){
-                        if (logged_user_type !== "system_designer" && logged_user_type !== "vendor_controller"){
+                        if (logged_user_type !== "system_designer" && logged_user_type !== "vendor_controller" && logged_user_type !== "worker"){
 
                             if (Models.menu_permission($scope.doc_type+"/"+url_document_sub_type,$rootScope)){
                                 $scope.default_document_sub_type = url_document_sub_type;
@@ -174,6 +168,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
 
                         }
+                    }
+
+                    if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
+                        $scope.default_document_sub_type = 'rider';
                     }
 
                     $scope.document_switch_on = function(type){
@@ -315,6 +313,13 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 if (logged_user_type === "worker" || logged_user_type === "customer_controller"){
                                                     this.removeOption("courier_request");
                                                 }
+                                                if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
+                                                    this.removeOption("merchant");
+                                                }
+                                                else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "vendor_controller"){
+                                                    this.removeOption("rider");
+                                                }
+
                                             }
                                             else{
                                                 Models.notify("Document type options undefined");

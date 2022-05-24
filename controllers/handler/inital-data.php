@@ -699,6 +699,21 @@
                     "system_designer" => 1
                 ),
                 array(
+                    "id" => 158,
+                    "menu_name" => "Withdrawal",
+                    "parent_id" => 0,
+                    "link" => "withdrawal",
+                    "icon" => "<i class='material-icons'>play_for_work</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 0,
+                    "worker" => 1,
+                    "seller" => 0,
+                    "vendor_controller" => 0,
+                    "customer_controller" => 0,
+                    "system_designer" => 0
+                ),
+                array(
                     "id" => 146,
                     "menu_name" => "Requests",
                     "parent_id" => 0,

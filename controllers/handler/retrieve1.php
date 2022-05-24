@@ -4546,6 +4546,7 @@
             }
             return $gdn_data;
         }
+
         function memo_info($document_id){
             $cash_memo_info = array();
             $sql = "left join documents on documents.id = payments.document_row_id 
@@ -4559,7 +4560,8 @@
             $sql_data = array(
                 ":document_id" => $document_id
             );
-            $columns = "payments.*,sender.name as sender_name,root_document.member_id as root_member_id,root_document.type_option as root_type_option,
+            $columns = "payments.*,sender.name as sender_name,
+            root_document.member_id as root_member_id,root_document.type_option as root_type_option,
             root_document.type as root_type,
             honor.name as honor_name,documents.member_id as memo_member_id,bank_cashes.name as bank_name,
             payment_requests.amount,payment_requests.check_date,payment_requests.transaction_number,payment_requests.note,

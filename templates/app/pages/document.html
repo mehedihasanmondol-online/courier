@@ -42,7 +42,7 @@
                                             <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
                                             <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
                                         </div>
-                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier'">
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier' && document.type_option !== 'rider' && document.type_option !== 'merchant'">
                                             <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
                                             <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
                                             <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>
@@ -129,7 +129,7 @@
                                             <span ng-if="document.authorized!=1" class="uk-badge uk-badge-danger uk-display-inline authorize-status">Unauthorized</span>
                                             <span ng-if="document.authorized==1" class="uk-badge uk-badge-success uk-display-inline authorize-status">Authorized</span>
                                         </div>
-                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier'">
+                                        <div class="uk-display-inline" ng-if="document.type_option !== 'delivery_challan' && document.type_option !== 'transferred_bill' && document.type_option !== 'undelivered_cash_sale' && document.type_option !== 'customer_order' && document.type_option !== 'prescription' && document.type_option !== 'courier' && document.type_option !== 'rider' && document.type_option !== 'merchant'">
                                             <span ng-if="document.check_status==0" class="uk-badge uk-badge-danger uk-display-inline check-status">Audit pending</span>
                                             <span ng-if="document.check_status==1" class="uk-badge uk-badge-info uk-display-inline check-status">Verified</span>
                                             <span ng-if="document.check_status==3" class="uk-badge uk-badge-warning uk-display-inline check-status">Doubtful</span>
@@ -172,6 +172,7 @@
     </div>
     <div>
         <ng-include src="'templates/app/pages/parts/sale-bill.html'" onload="templates_init()" ng-if="document_manager.courier || document_manager.courier_request"></ng-include>
+        <ng-include src="'templates/app/pages/parts/withdrawal.html'" onload="templates_init()" ng-if="document_manager.rider || document_manager.merchant"></ng-include>
         <ng-include src="'templates/app/pages/parts/gdn.html'" onload="templates_init()" ng-if="document_manager.gdn"></ng-include>
         <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.return_cash_memo || document_manager.return_bill_memo || document_manager.receipt_memo"></ng-include>
         <ng-include src="'templates/app/pages/parts/cash-memo.html'" onload="templates_init()" ng-if="document_manager.distributed_bill_memo"></ng-include>

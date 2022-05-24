@@ -72,6 +72,7 @@ let urls = {
     document_source:{"url":"/document-source","page":"document-source"},
     mapping:{"url":"/mapping/:id?","page":"mapping"},
     invoice:{"url":"/invoice/:document_sub_type?/:document_id?/:public_view?/:from_main_db?/:receiver_id?","page":"document"},
+    withdrawal:{"url":"/withdrawal/:document_sub_type?/:document_id?/:public_view?/:from_main_db?/:receiver_id?","page":"document"},
     order:{"url":"/order/:document_sub_type?/:document_id?/:public_view?/:from_main_db?/:receiver_id?","page":"document"},
     bill:{"url":"/bill/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},
     receipt:{"url":"/receipt/:document_sub_type?/:document_id?/:public_view?/:from_main_db?","page":"document"},

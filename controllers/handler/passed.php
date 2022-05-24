@@ -8212,8 +8212,6 @@
 
                     $document_info = $common->retriever($table_name,$columns,$sql,$sql_data);
 
-
-
                     if ($document_info){
                         $total_paid_amount = $document_info['total_paid_amount'] ?? 0;
                         $net_payable_amount = $document_info['net_payable_amount'] ?? 0;

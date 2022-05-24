@@ -3371,6 +3371,7 @@
 //                        ";
                     }
                 }
+
                 elseif ($type_option == "delivery_challan"){
                     $sql .= "  inner join delivery_challans on delivery_challans.document_row_id=documents.id 
                     left join invoice_bills on invoice_bills.document_row_id = delivery_challans.document_row_id_of 
@@ -3633,7 +3634,8 @@
                         $initial_data = array();
                         if (isset($_REQUEST['current_search_date'])){
 
-                            $sql = "  left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+
+                            $sql = " 
                              where documents.type = :type and documents.type_option = :type_option and date(documents.time) < :current_date
                             and documents.active != :delete ";
                             $sql_data = array(
@@ -3666,9 +3668,11 @@
                                 $sql_data[':deliverable_status'] = 1;
                             }
                             elseif ($_REQUEST['type_option'] == "courier"){
-                                $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                                $join_query .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                                 left join invoice_bills on invoice_bills.document_row_id = documents.id ";
                                 $sql .= " and invoice_bills.active = :active ";
                                 $sql_data[':active'] = 1;
+
                             }
                             elseif ($_REQUEST['type_option'] == "courier_request"){
                                 $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
@@ -3687,6 +3691,20 @@
                                 $sql .= " and prescriptions.receiver_id = :receiver_id ";
                                 $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
+                            elseif($document_type == "withdrawal"){
+                                $join_query .= " left join withdrawals on withdrawals.document_row_id = documents.id ";
+                                $sql .= " and withdrawals.user_id = :user_id ";
+
+                                if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                                    $sql_data[':user_id'] = $common->logged_user_id();
+                                }
+                                elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controllers"){
+                                    $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                                }
+
+
+                            }
+
 
                             //// don't join above condition
                             if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
@@ -3722,6 +3740,7 @@
 
                             $sql .= " order by documents.time desc ";
 
+
                             $next_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
                             if ($next_data){
                                 $initial_data['next_query_date'] = $next_data['date'];
@@ -3735,7 +3754,9 @@
                         return $initial_data;
                     }
                     else{
-                        $sql = " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+
+
+                        $sql = "  
                          where documents.type = :type and documents.type_option = :type_option and documents.active != :delete ";
                         $sql_data = array(
                             ":delete" => 2,
@@ -3761,7 +3782,8 @@
                             $sql_data[':deliverable_status'] = 1;
                         }
                         elseif ($_REQUEST['type_option'] == "courier"){
-                            $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                            $join_query .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                                 left join invoice_bills on invoice_bills.document_row_id = documents.id ";
                             $sql .= " and invoice_bills.active = :active ";
                             $sql_data[':active'] = 1;
                         }
@@ -3780,6 +3802,20 @@
                             $sql .= " and prescriptions.receiver_id = :receiver_id ";
                             $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
+                        elseif($document_type == "withdrawal"){
+                            $join_query .= " left join withdrawals on withdrawals.document_row_id = documents.id ";
+                            $sql .= " and withdrawals.user_id = :user_id ";
+
+                            if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                                $sql_data[':user_id'] = $common->logged_user_id();
+                            }
+                            elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controllers"){
+                                $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                            }
+
+
+                        }
+
 
                         //// don't join above condition
                         if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
@@ -3800,7 +3836,6 @@
                                 $sql_data[':pickup_status']= "picked";
                                 $sql_data[':instant_receive']= 1;
 
-
                             }
                             elseif ($department_name == 'Pickup'){
                                 $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
@@ -3810,6 +3845,7 @@
 
 
                         }
+
 
                         $first_data = $common->retriever("documents","date(documents.time) as date,documents.id",$join_query.$sql,$sql_data);
                         $first_execution_time = $common->date_difference($start_time,$common->custom_time());
@@ -3868,6 +3904,7 @@
                     if ($count){
                         try{
 
+
                             $count_data = $common->data_counter("documents",$columns,$sql,$sql_data);
                             $return_object['total'] = $count_data;
                             $return_object['sql'] = $sql;
@@ -3881,6 +3918,7 @@
                     }
                     else{
                         try{
+
                             $find = $common->retriever("documents",$columns,$sql,$sql_data,true);
                             if ($type_option == "undelivered_cash_sale"){
                                 $new_find_data = array();
@@ -5779,6 +5817,87 @@
             }
             return $invoice_data;
         }
+        function withdrawal_info($document_id){
+
+            $invoice_data = array();
+
+            $invoice_sql = "inner join documents on documents.id=withdrawals.document_row_id 
+            
+            left join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
+            left join payments on payments.request_row_id = payment_requests.id  
+            left join controllers as honor on payments.user_id = honor.user_id 
+            
+            left join accounts_heads on accounts_heads.id = payment_requests.bank_id 
+            left join controllers as sender on sender.user_id = withdrawals.user_id 
+            left join customer_vendors as alternate_sender on alternate_sender.user_id = withdrawals.user_id 
+            
+            left join branches on branches.branch_id = documents.branch_id 
+            where documents.document_id=:document_id";
+            $invoice_sql_data = array(
+                ":document_id" => $document_id
+            );
+
+            $columns = "withdrawals.*,documents.member_id,documents.type as document_type,documents.type_option,documents.time as invoice_time,
+            
+            documents.branch_id,documents.type_option as document_sub_type,accounts_heads.bank_type as payment_mode,accounts_heads.bank_type,
+            honor.name as honor_name,payment_requests.check_date,payment_requests.transaction_number,payment_requests.note,payment_requests.check_date,
+           
+            branches.name as branch_name,branches.address as branch_address,accounts_heads.name as bank_name,
+            case when sender.id is null then alternate_sender.name else sender.name end as sender_name
+            ";
+            $find = $this->common->retriever("withdrawals",$columns,$invoice_sql,$invoice_sql_data);
+            if ($find){
+                $invoice_data = $find;
+
+                $invoice_time = $find['time'];
+                $document_type = $find['document_type'];
+                $print_date = $this->common->text_date_time();
+                $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
+                $invoice_data['print_date'] = $print_date;
+                $invoice_data['bank_check_date'] = $invoice_data['check_date'];
+
+                if ($invoice_data['check_date'] == '0000-00-00'){
+                    $invoice_data['bank_check_date'] = 'Invalid date';
+                }
+
+                $invoice_row_id = $invoice_data['document_row_id'];
+
+
+
+                $invoice_data['type'] = $document_type;
+
+                $invoice_data['invoice_date'] = $invoice_date;
+                $invoice_data['document_id'] = $document_id;
+
+                /// for currency
+                $software_info = $this->software_info();
+                $invoice_data['currency'] = $software_info['currency'];
+                $invoice_data['logo'] = $software_info['logo'];
+
+
+                /// get invoice type option name
+                $invoice_type_info = $this->initial_data->document_types($document_type);
+                if ($invoice_type_info){
+                    $invoice_option_name = $invoice_data['type_option'];
+                    $invoice_type_name = $invoice_type_info['name'];
+                    $invoice_data['document_type'] = $invoice_type_name;
+                    $options = $invoice_type_info['options'];
+                    $keys = array(
+                        "label"=> $invoice_option_name
+                    );
+                    $option_info = $this->initial_data->filter_in_array($options,$keys,false);
+                    if ($option_info){
+                        $invoice_data['type_option_name'] = $option_info['name'];
+                    }
+                }
+
+                $payable_amount_as_words = $this->common->convertNumberToWord($invoice_data['amount']);
+                $invoice_data['amount_as_words'] = $payable_amount_as_words;
+
+            }
+            return $invoice_data;
+        }
+
         function document_coordinator_data($document_row_id){
             $names = array();
             $sql = "left join controllers on controllers.user_id = document_coordinators.coordinator 
@@ -6937,6 +7056,10 @@
             elseif($document_type_option == "prescription"){
                 $document_info = $retriever->prescription_info($document_id);
             }
+            elseif($document_type == "withdrawal"){
+                $document_info = $retriever->withdrawal_info($document_id);
+            }
+
 
 
             elseif($document_type_option == "undelivered_cash_sale"){
