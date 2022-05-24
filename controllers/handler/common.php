@@ -1807,7 +1807,7 @@
                 "courier" => "CRR",
                 "prescription" => "PRN",
                 "vendor_controller" => "VC",
-                "marchant" => "WM",
+                "merchant" => "WM",
                 "rider" => "WR",
 
             );

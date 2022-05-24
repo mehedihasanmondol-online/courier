@@ -130,9 +130,7 @@ class AccountsManager
 
 
             if ($registry['user_id']){
-                if ($id_information->id_type_name($registry['user_id']) == "customer" or $id_information->id_type_name($registry['user_id']) == "vendor"){
-                    $this->user_ids[] = $registry['user_id'];
-                }
+                $this->user_ids[] = $registry['user_id'];
             }
 
             if ($registry['service_id']){

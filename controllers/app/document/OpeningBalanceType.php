@@ -13,7 +13,7 @@ class OpeningBalanceType implements DocumentTypeMeta
     {
         $this->set_document_meta("Opening balance",6,"opening_balance");
 
-        $this->add_document_option("stock",17,"stock",( new OpeningBalanceStockOption())->options);
+//        $this->add_document_option("stock",17,"stock",( new OpeningBalanceStockOption())->options);
         $this->add_document_option("user",18,"user",( new OpeningBalanceUserOption())->options);
         $this->add_document_option("bank cash",19,"bank_cash",( new OpeningBalanceBankCashOption())->options);
     }

@@ -167,7 +167,8 @@ app.register.controller("transactions_report",['$scope','$http','$rootScope','se
                             Models.controller_finder($http,$rootScope,{
                                 element:".reference-selectize",
                                 key_name:"reference",
-                                sale_reference:true
+                                sale_reference:true,
+                                controller_type:"worker"
                             });
 
                             Models.customer_vendor_finder($http,$rootScope,{
@@ -256,7 +257,7 @@ app.register.controller("transactions_report",['$scope','$http','$rootScope','se
                             });
 
                             Models.scroll_finish('.transaction-report',function () {
-                                if (!$scope.request_pending && !$scope.finish && !$scope.process_data){
+                                if (!$scope.request_pending && !$scope.finish && $scope.process_data !== undefined){
                                     $scope.update_report(function () {},{
                                         finished_account_index:$scope.finished_account_index,
                                         new_request:0,

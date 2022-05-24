@@ -4252,6 +4252,8 @@
                     }
                     elseif ($withdrawal_info['active'] == 0){
 
+                        $_REQUEST['document_type'] = $withdrawal_info['document_type'];
+                        $_REQUEST['document_sub_type'] = $withdrawal_info['document_type_option'];
                         $_REQUEST['bank_type'] = $bank_info['bank_type'];
                         $_REQUEST['payment_mode'] = $bank_info['bank_type'];
                         $_REQUEST['amount'] = $withdrawal_info['amount'];

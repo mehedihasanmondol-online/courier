@@ -6739,18 +6739,13 @@ Models.get_profile_content = function($http,$rootScope,$routeParams,call_back,me
 Models.current_window_load_id = "";
 Models.scroll_finish = function (dependency_or_element=window,call_back,window_scroll = true) {
     if (window_scroll){
-        let current_load_scroll_id = Models.make_random_id(10);
-        Models.current_window_load_id = current_load_scroll_id;
         $(window).on("scroll",function(e){
-            if (current_load_scroll_id === Models.current_window_load_id){
-                if ($(dependency_or_element).length){
-                    if($(window).scrollTop() + $(window).height() > $(document).height()) {
-                        call_back();
-                    }
-
+            if ($(dependency_or_element).length){
+                if($(window).scrollTop() + $(window).height() + 2 >= $(document).height()) {
+                    call_back();
                 }
-            }
 
+            }
 
         });
     }

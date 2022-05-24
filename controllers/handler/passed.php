@@ -6196,7 +6196,7 @@
             }
             else {
                 try{
-                    $document_creator = $common->document_creator("withdrawal","marchant");
+                    $document_creator = $common->document_creator("withdrawal","merchant");
                     if ($document_creator) {
                         $document_row_id = $document_creator["row_id"];
                         $data = $validation['data'];
@@ -6270,7 +6270,7 @@
             }
             else {
                 try{
-                    $document_creator = $common->document_creator("withdrawal","marchant");
+                    $document_creator = $common->document_creator("withdrawal","rider");
                     if ($document_creator) {
                         $document_row_id = $document_creator["row_id"];
 
@@ -8194,13 +8194,13 @@
                     );
                     $columns = "invoice_bills.*";
                     $table_name = "invoice_bills";
-                    $activity_name = "invoice_payment";
+                    $activity_name = "parcel_payment";
                     if (isset($_REQUEST['document_sub_type'])){
                         $document_sub_type = $_REQUEST['document_sub_type'];
 
                         if ($document_type == "withdrawal"){
                             $table_name = "withdrawals";
-                            $activity_name = $document_sub_type;
+                            $activity_name = 'withdrawal_payment';
                             $sql = "
                             where withdrawals.document_row_id=:document_row_id";
                             $columns = "withdrawals.*,withdrawals.user_id as receiver_id";
@@ -8255,14 +8255,14 @@
                                 if ($send_data){
                                     $request_row_id = $common->connection->lastInsertId();
                                     /// assign this activity
-                                    try{
-                                        $assign_activity = $common->add_activities($activity_name,$request_row_id);
-                                        if (!$assign_activity){
-                                            $return_object['errors'][] = "Activity not saved";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object['errors'][] = $exception->getMessage();
-                                    }
+//                                    try{
+//                                        $assign_activity = $common->add_activities($activity_name,$request_row_id);
+//                                        if (!$assign_activity){
+//                                            $return_object['errors'][] = "Activity not saved";
+//                                        }
+//                                    }catch (Exception $exception){
+//                                        $return_object['errors'][] = $exception->getMessage();
+//                                    }
 
                                     if (!$bank_reconciliation){
                                         try{

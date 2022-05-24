@@ -514,7 +514,8 @@
 
 
         function simple_controller_info_by_mobile($mobile_number,$columns="*"){
-            $sql = "where mobile = :mobile and active != :active";
+            $sql = "
+            where mobile = :mobile and active != :active";
             $sql_data = array(
                 ":mobile" => $mobile_number,
                 ":active" => 2
@@ -1135,10 +1136,7 @@
                                         $search_table = "customer_vendors";
                                         $search_column = "time";
                                     }
-                                    elseif ( $table_name == "customer_vendors" and $column_name == "date_of_registration"){
-                                        $search_table = "customer_vendors";
-                                        $search_column = "time";
-                                    }
+
                                     elseif ( $table_name == "customer_vendors" and $column_name == "business_category_name"){
                                         $search_table = "business_categories";
                                         $search_column = "name";
@@ -1346,26 +1344,6 @@
 
                         }
 
-                        elseif ($table_name == "customer_vendors" and $common->logged_user_type() == "seller"){
-                            if($common->logged_user_type() == "seller"){
-                                $sql .= " and (customer_vendors.branch_id = :branch_id or global_patients.doctor_id = :doctor_id) ";
-                                $sql_data[':branch_id'] = $common->logged_branch_id();
-                                $sql_data[':doctor_id'] = $common->logged_user_id();
-                            }
-                            else{
-                                $sql .= " and customer_vendors.branch_id = :branch_id ";
-                                $sql_data[':branch_id'] = $common->logged_branch_id();
-                            }
-                        }
-                        elseif ($table_name == "appointments" and $common->logged_user_type() == "customer_controller"){
-                            $sql .= " and appointments.receiver_id = :receiver_id ";
-                            $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
-                        }
-                        elseif ($table_name == "appointments" and $common->logged_user_type() == "seller"){
-                            $sql .= " and appointments.doctor_id = :doctor_id and appointments.branch_id = :branch_id ";
-                            $sql_data[':doctor_id'] = $common->logged_user_id();
-                            $sql_data[':branch_id'] = $common->logged_branch_id();
-                        }
                         elseif (isset($get_query_data['invoice_status'])){
                             $sql .= " and invoice_status.id = (select max(s2.id) as max_id from invoice_status as s2 where s2.document_row_id = invoice_status.document_row_id and s2.active != '2' group by s2.document_row_id) ";
                         }
@@ -1661,16 +1639,10 @@
                     }
 
                     if (!isset($get_query_data['data_table'])){
-                        if ($table_name == "customer_vendors"){
-                            $sql .= " and customer_vendors.branch_id = :branch_id ";
-                            $sql_data[':branch_id'] = $common->logged_branch_id();
-                        }
-                        elseif ($table_name == "items"){
+                        if ($table_name == "items"){
                             $sql .= " and items.branch_id = :branch_id ";
                             $sql_data[':branch_id'] = $common->logged_branch_id();
                         }
-
-
 
 
                         if ($table_name == "controllers" and isset($get_query_data['popular_riders'])){
@@ -1847,7 +1819,7 @@
                             $logged_branch_id = $common->logged_branch_id();
                             $table_name_with_join .= " left join controllers on controllers.user_id = customer_vendors.sales_person 
                             left join tags as customer_area on customer_area.id = customer_vendors.area 
-                            left join global_patients on global_patients.receiver_id = customer_vendors.user_id ";
+                             ";
                             $columns = "customer_vendors.*,controllers.name as sales_person_name,customer_area.tag as area,
                             case when customer_vendors.branch_id = '$logged_branch_id' then 0 else 1 end as global_patient
                             ";
@@ -1884,29 +1856,7 @@
                             }
                             $sql_data[":branch_id"] =  $branch_id;
                         }
-                        elseif (isset($get_query_data["add_to_ware_house"])){
-                            $ware_house_id = "";
-                            $table_name_with_join .= "
-                            left join item_units on items.default_unit_id = item_units.id 
-                            left join customer_vendor_items on items.item_id= customer_vendor_items.item_id and 
-                            customer_vendor_items.user_id = :ware_house_id 
-                            
-                            ";
-                            $columns = "customer_vendor_items.*,items.name,items.item_id,items.time,item_units.unit_name,items.default_unit_id, 
-                            case when customer_vendor_items.id is not null then customer_vendor_items.average_rate else items.purchase_price end
-                            as average_rate,items.purchase_price
-                            ";
-                            if (isset($get_query_data["ware_house_id"])){
-                                $ware_house_id = $get_query_data["ware_house_id"];
-                            }
-                            else{
-                                $first_ware_house = $this->first_ware_house_info();
-                                if($first_ware_house){
-                                    $ware_house_id = $first_ware_house['user_id'];
-                                }
-                            }
-                            $sql_data[":ware_house_id"] =  $ware_house_id;
-                        }
+
 
                         elseif (isset($get_query_data["branch_permission"])){
                             $branch_id = "";
@@ -3560,14 +3510,15 @@
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                         $sql_data[':coordinator']= $common->logged_user_id();
                         $sql_data[':delivery_status']= "delivered";
-                        $sql_data[':pickup_status']= "picked_up";
+                        $sql_data[':pickup_status']= "picked";
                         $sql_data[':instant_receive']= 1;
+
 
                     }
                     elseif ($department_name == 'Pickup'){
                         $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                         $sql_data[':coordinator']= $common->logged_user_id();
-                        $sql_data[':pickup_status']= "picked_up";
+                        $sql_data[':pickup_status']= "picked";
                     }
 
 
@@ -3753,13 +3704,15 @@
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                                     $sql_data[':coordinator']= $common->logged_user_id();
                                     $sql_data[':delivery_status']= "delivered";
-                                    $sql_data[':pickup_status']= "picked_up";
+                                    $sql_data[':pickup_status']= "picked";
                                     $sql_data[':instant_receive']= 1;
+
+
                                 }
                                 elseif ($department_name == 'Pickup'){
                                     $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                                     $sql_data[':coordinator']= $common->logged_user_id();
-                                    $sql_data[':pickup_status']= "picked_up";
+                                    $sql_data[':pickup_status']= "picked";
                                 }
 
 
@@ -3844,13 +3797,15 @@
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                                 $sql_data[':coordinator']= $common->logged_user_id();
                                 $sql_data[':delivery_status']= "delivered";
-                                $sql_data[':pickup_status']= "picked_up";
+                                $sql_data[':pickup_status']= "picked";
                                 $sql_data[':instant_receive']= 1;
+
+
                             }
                             elseif ($department_name == 'Pickup'){
                                 $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                                 $sql_data[':coordinator']= $common->logged_user_id();
-                                $sql_data[':pickup_status']= "picked_up";
+                                $sql_data[':pickup_status']= "picked";
                             }
 
 
@@ -7302,16 +7257,16 @@
             country_info.tag as country_name";
             $branch_info = $this->common->retriever("branches",$columns,$sql,$data);
             if ($branch_info){
-                $service_times = $this->common->retriever("branch_service_times","*","where branch_id = :branch_id and user_id = :user_id and active != :delete",array(
-                    ":branch_id" => $branch_info['branch_id'],
-                    ":user_id" => $this->common->logged_user_id(),
-                    ":delete" => 2
-                ),true);
-                foreach ($service_times as $index => $time_info){
-                    $service_times[$index]['start_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
-                    $service_times[$index]['end_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
-                }
-                $branch_info['service_times'] = $service_times;
+//                $service_times = $this->common->retriever("branch_service_times","*","where branch_id = :branch_id and user_id = :user_id and active != :delete",array(
+//                    ":branch_id" => $branch_info['branch_id'],
+//                    ":user_id" => $this->common->logged_user_id(),
+//                    ":delete" => 2
+//                ),true);
+//                foreach ($service_times as $index => $time_info){
+//                    $service_times[$index]['start_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['start_time']);
+//                    $service_times[$index]['end_time'] = $this->common->next_time(0,0,0,"h:i A",$time_info['end_time']);
+//                }
+//                $branch_info['service_times'] = $service_times;
                 return $branch_info;
             }
             return array();

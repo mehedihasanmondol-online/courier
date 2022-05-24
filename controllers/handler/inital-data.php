@@ -290,19 +290,19 @@
 
                 /// reports
 
-                array(
-                    "id" => 154,
-                    "menu_name" => "Cash book",
-                    "parent_id" => 105,
-                    "link" => "sales-report",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 154,
+//                    "menu_name" => "Cash book",
+//                    "parent_id" => 105,
+//                    "link" => "cash-book-report",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                ),
 
 
                 array(
@@ -331,19 +331,19 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-                array(
-                    "id" => 76,
-                    "menu_name" => "Cash Flow",
-                    "parent_id" => 105,
-                    "link" => "cash-flow-report",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 1,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 76,
+//                    "menu_name" => "Cash Flow",
+//                    "parent_id" => 105,
+//                    "link" => "cash-flow-report",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                ),
                 array(
                     "id" => 155,
                     "menu_name" => "To be received",
@@ -354,7 +354,7 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "promoter" => 0,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1,
                     "side_bar_view" => 1
                 ),
@@ -368,23 +368,23 @@
                     "menu_type" => "single",
                     "admin" => 1,
                     "promoter" => 0,
-                    "worker" => 1,
+                    "worker" => 0,
                     "system_designer" => 1,
                     "side_bar_view" => 1
                 ),
-                array(
-                    "id" => 77,
-                    "menu_name" => "Sales Tax",
-                    "parent_id" => 105,
-                    "link" => "sales-tax-report",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 1,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 77,
+//                    "menu_name" => "Sales Tax",
+//                    "parent_id" => 105,
+//                    "link" => "sales-tax-report",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                ),
 //                array(
 //                    "id" => 78,
 //                    "menu_name" => "Income by Customer",
@@ -682,24 +682,10 @@
             $common->aasort($list,"menu_name");
 
             $top_menus = array(
-//                array(
-//                    "id" => 95,
-//                    "menu_name" => "Invoice",
-//                    "parent_id" => 0,
-//                    "link" => "#",
-//                    "icon" => "<i class='material-icons'>library_books</i>",
-//                    "active" => 1,
-//                    "menu_type" => "multiple",
-//                    "admin" => 1,
-//                    "seller" => 1,
-//                    "worker" => 1,
-//                    "vendor_controller" => 1,
-//                    "customer_controller" => 1,
-//                    "system_designer" => 1
-//                ),
+
                 array(
                     "id" => 96,
-                    "menu_name" => "Invoice",
+                    "menu_name" => "Parcel",
                     "parent_id" => 0,
                     "link" => "invoice/courier",
                     "icon" => "<i class='material-icons'>library_books</i>",
@@ -1509,7 +1495,7 @@
                     "admin" => 0,
                     "seller" => 0,
                     "worker" => 0,
-                    "system_designer" => 1
+                    "system_designer" => 0
                 ),
 //                array(
 //                    "id" => 138,
@@ -1676,386 +1662,298 @@
         }
 
         function document_types($type=""){
-            $data = array(
-                array(
-                    "name" => "Invoice",
-                    "label" => "invoice",
-                    "options" => array(
+//            $data = array(
+//                array(
+//                    "name" => "Invoice",
+//                    "label" => "invoice",
+//                    "options" => array(
+////                        array(
+////                            "name" => "Sales invoice",
+////                            "label" => "cash_sale"
+////                        ),
 //                        array(
-//                            "name" => "Sales invoice",
-//                            "label" => "cash_sale"
-//                        ),
-                        array(
-                            "name" => "Invoice",
-                            "label" => "courier"
-                        ),
-                        array(
-                            "name" => "Request",
-                            "label" => "courier_request"
-                        ),
-
-
-                        array(
-                            "name" => "Cash memo",
-                            "label" => "cash_memo"
-                        ),
-//                        array(
-//                            "name" => "Sales return",
-//                            "label" => "sale_return"
+//                            "name" => "Invoice",
+//                            "label" => "courier"
 //                        ),
 //                        array(
-//                            "name" => "Sale delete",
-//                            "label" => "sale_delete"
+//                            "name" => "Request",
+//                            "label" => "courier_request"
+//                        ),
+//
+//
+//                        array(
+//                            "name" => "Cash memo",
+//                            "label" => "cash_memo"
+//                        ),
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Requisition",
+//                    "label" => "recognition",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Requisition voucher",
+//                            "label" => "sale_recognition"
 //                        ),
 //                        array(
-//                            "name" => "Delivery challan",
-//                            "label" => "delivery_challan"
+//                            "name" => "Stock in voucher",
+//                            "label" => "stock_recognition"
 //                        ),
 //                        array(
-//                            "name" => "Changes memo",
-//                            "label" => "delivery_change"
+//                            "name" => "Stock out voucher",
+//                            "label" => "stock_out_recognition"
+//                        ),
+//
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Withdrawal",
+//                    "label" => "withdrawal",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Merchant",
+//                            "label" => "merchant"
+//                        ),
+//                        array(
+//                            "name" => "Rider",
+//                            "label" => "rider"
+//                        ),
+//                    )
+//                ),
+//
+//                array(
+//                    "name" => "R",
+//                    "label" => "recognition",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Requisition voucher",
+//                            "label" => "sale_recognition"
+//                        ),
+//                        array(
+//                            "name" => "Stock in voucher",
+//                            "label" => "stock_recognition"
+//                        ),
+//                        array(
+//                            "name" => "Stock out voucher",
+//                            "label" => "stock_out_recognition"
+//                        ),
+//
+//
+//                    )
+//                ),
+//
+//
+//                array(
+//                    "name" => "Bill",
+//                    "label" => "bill",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Purchase bill",
+//                            "label" => "cash_bill"
+//                        ),
+//                        array(
+//                            "name" => "Bill memo",
+//                            "label" => "bill_memo"
+//                        ),
+//                        array(
+//                            "name" => "Purchase return",
+//                            "label" => "bill_return"
+//                        ),
+//                        //distribution
+//                        array(
+//                            "name" => "Distribution bill",
+//                            "label" => "distribution_bill"
+//                        ),
+//                        array(
+//                            "name" => "Distributed bill",
+//                            "label" => "distributed_bill"
+//                        ),
+//                        array(
+//                            "name" => "Distributed bill memo",
+//                            "label" => "distributed_bill_memo"
+//                        ),
+//                        // transfer
+//                        array(
+//                            "name" => "Transfer voucher",
+//                            "label" => "transfer_bill"
+//                        ),
+//                        array(
+//                            "name" => "Received voucher",
+//                            "label" => "transferred_bill"
+//                        ),
+//                        array(
+//                            "name" => "Transferred bill memo",
+//                            "label" => "transferred_bill_memo"
+//                        ),
+//                        array(
+//                            "name" => "Return bill delete",
+//                            "label" => "return_bill_delete"
+//                        ),
+//                        // damage out
+//                        array(
+//                            "name" => "Damage out memo",
+//                            "label" => "damage_out"
+//                        ),
+//
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Manufacture",
+//                    "label" => "manufacture",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Finished goods",
+//                            "label" => "materials_and_finished_goods"
+//                        ),
+//                    )
+//                ),
+//                array(
+//                    "name" => "Order",
+//                    "label" => "order",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Order",
+//                            "label" => "customer_order"
+//                        ),
+//                    )
+//                ),
+//                array(
+//                    "name" => "Receipt",
+//                    "label" => "receipt",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Collection",
+//                            "label" => "collection"
+//                        ),
+//                        array(
+//                            "name" => "Payment",
+//                            "label" => "payment"
+//                        ),
+//                        array(
+//                            "name" => "Tax payment",
+//                            "label" => "tax_payment"
 //                        ),
 //
 //                        array(
-//                            "name" => "Undelivered sales",
-//                            "label" => "undelivered_cash_sale"
+//                            "name" => "Receipt memo",
+//                            "label" => "receipt_memo"
+//                        ),
+//
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Service",
+//                    "label" => "service",
+//                    "options" => array(
+//                        array(
+//                            "name" => "One time service",
+//                            "label" => "one_time_service"
 //                        ),
 //                        array(
-//                            "name" => "Undelivered cancel",
-//                            "label" => "undelivered_cancel"
+//                            "name" => "Recurring service",
+//                            "label" => "recurring_service"
 //                        ),
+//                        array(
+//                            "name" => "Service memo",
+//                            "label" => "service_memo"
+//                        ),
+//                        array(
+//                            "name" => "Prescription",
+//                            "label" => "prescription"
+//                        ),
+//
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "SMS",
+//                    "label" => "sms",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Recharge",
+//                            "label" => "sms_recharge"
+//                        ),
+//                        array(
+//                            "name" => "Send sms",
+//                            "label" => "send_sms"
+//                        ),
+//
+//                        array(
+//                            "name" => "SMS memo",
+//                            "label" => "sms_memo"
+//                        ),
+//
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Wallet",
+//                    "label" => "wallet",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Recharge",
+//                            "label" => "wallet_recharge"
+//                        ),
+//                        array(
+//                            "name" => "Send sms",
+//                            "label" => "send_sms"
+//                        ),
+//
+//                        array(
+//                            "name" => "Wallet memo",
+//                            "label" => "wallet_memo"
+//                        ),
+//
+//
+//                    )
+//                ),
+//
+//
+//
+//                array(
+//                    "name" => "Branch item",
+//                    "label" => "branch_item",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Stock increment",
+//                            "label" => "stock_increment"
+//                        ),
+//
+//                    )
+//                ),
+//                array(
+//                    "name" => "Customer vendor item",
+//                    "label" => "customer_vendor_item",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Stock increment",
+//                            "label" => "customer_vendor_stock_increment"
+//                        ),
+//
+//                    )
+//                ),
+//
+//                array(
+//                    "name" => "Bank cash",
+//                    "label" => "bank_cash",
+//                    "options" => array(
+//                        array(
+//                            "name" => "Initial balance",
+//                            "label" => "initial_balance"
+//                        ),
+//                    )
+//                ),
+//
+//
+//
+//            );
 
-
-
-                    )
-                ),
-                array(
-                    "name" => "Requisition",
-                    "label" => "recognition",
-                    "options" => array(
-                        array(
-                            "name" => "Requisition voucher",
-                            "label" => "sale_recognition"
-                        ),
-                        array(
-                            "name" => "Stock in voucher",
-                            "label" => "stock_recognition"
-                        ),
-                        array(
-                            "name" => "Stock out voucher",
-                            "label" => "stock_out_recognition"
-                        ),
-
-
-                    )
-                ),
-                array(
-                    "name" => "Withdrawal",
-                    "label" => "withdrawal",
-                    "options" => array(
-                        array(
-                            "name" => "Merchant",
-                            "label" => "merchant"
-                        ),
-                        array(
-                            "name" => "Rider",
-                            "label" => "rider"
-                        ),
-                    )
-                ),
-
-                array(
-                    "name" => "R",
-                    "label" => "recognition",
-                    "options" => array(
-                        array(
-                            "name" => "Requisition voucher",
-                            "label" => "sale_recognition"
-                        ),
-                        array(
-                            "name" => "Stock in voucher",
-                            "label" => "stock_recognition"
-                        ),
-                        array(
-                            "name" => "Stock out voucher",
-                            "label" => "stock_out_recognition"
-                        ),
-
-
-                    )
-                ),
-
-
-                array(
-                    "name" => "Bill",
-                    "label" => "bill",
-                    "options" => array(
-                        array(
-                            "name" => "Purchase bill",
-                            "label" => "cash_bill"
-                        ),
-                        array(
-                            "name" => "Bill memo",
-                            "label" => "bill_memo"
-                        ),
-                        array(
-                            "name" => "Purchase return",
-                            "label" => "bill_return"
-                        ),
-                        //distribution
-                        array(
-                            "name" => "Distribution bill",
-                            "label" => "distribution_bill"
-                        ),
-                        array(
-                            "name" => "Distributed bill",
-                            "label" => "distributed_bill"
-                        ),
-                        array(
-                            "name" => "Distributed bill memo",
-                            "label" => "distributed_bill_memo"
-                        ),
-                        // transfer
-                        array(
-                            "name" => "Transfer voucher",
-                            "label" => "transfer_bill"
-                        ),
-                        array(
-                            "name" => "Received voucher",
-                            "label" => "transferred_bill"
-                        ),
-                        array(
-                            "name" => "Transferred bill memo",
-                            "label" => "transferred_bill_memo"
-                        ),
-                        array(
-                            "name" => "Return bill delete",
-                            "label" => "return_bill_delete"
-                        ),
-                        // damage out
-                        array(
-                            "name" => "Damage out memo",
-                            "label" => "damage_out"
-                        ),
-
-
-                    )
-                ),
-                array(
-                    "name" => "Manufacture",
-                    "label" => "manufacture",
-                    "options" => array(
-                        array(
-                            "name" => "Finished goods",
-                            "label" => "materials_and_finished_goods"
-                        ),
-                    )
-                ),
-                array(
-                    "name" => "Order",
-                    "label" => "order",
-                    "options" => array(
-                        array(
-                            "name" => "Order",
-                            "label" => "customer_order"
-                        ),
-                    )
-                ),
-                array(
-                    "name" => "Receipt",
-                    "label" => "receipt",
-                    "options" => array(
-                        array(
-                            "name" => "Collection",
-                            "label" => "collection"
-                        ),
-                        array(
-                            "name" => "Payment",
-                            "label" => "payment"
-                        ),
-                        array(
-                            "name" => "Tax payment",
-                            "label" => "tax_payment"
-                        ),
-
-                        array(
-                            "name" => "Receipt memo",
-                            "label" => "receipt_memo"
-                        ),
-
-
-                    )
-                ),
-                array(
-                    "name" => "Service",
-                    "label" => "service",
-                    "options" => array(
-                        array(
-                            "name" => "One time service",
-                            "label" => "one_time_service"
-                        ),
-                        array(
-                            "name" => "Recurring service",
-                            "label" => "recurring_service"
-                        ),
-                        array(
-                            "name" => "Service memo",
-                            "label" => "service_memo"
-                        ),
-                        array(
-                            "name" => "Prescription",
-                            "label" => "prescription"
-                        ),
-
-
-                    )
-                ),
-                array(
-                    "name" => "SMS",
-                    "label" => "sms",
-                    "options" => array(
-                        array(
-                            "name" => "Recharge",
-                            "label" => "sms_recharge"
-                        ),
-                        array(
-                            "name" => "Send sms",
-                            "label" => "send_sms"
-                        ),
-
-                        array(
-                            "name" => "SMS memo",
-                            "label" => "sms_memo"
-                        ),
-
-
-                    )
-                ),
-                array(
-                    "name" => "Wallet",
-                    "label" => "wallet",
-                    "options" => array(
-                        array(
-                            "name" => "Recharge",
-                            "label" => "wallet_recharge"
-                        ),
-                        array(
-                            "name" => "Send sms",
-                            "label" => "send_sms"
-                        ),
-
-                        array(
-                            "name" => "Wallet memo",
-                            "label" => "wallet_memo"
-                        ),
-
-
-                    )
-                ),
-
-
-
-                array(
-                    "name" => "Branch item",
-                    "label" => "branch_item",
-                    "options" => array(
-                        array(
-                            "name" => "Stock increment",
-                            "label" => "stock_increment"
-                        ),
-
-                    )
-                ),
-                array(
-                    "name" => "Customer vendor item",
-                    "label" => "customer_vendor_item",
-                    "options" => array(
-                        array(
-                            "name" => "Stock increment",
-                            "label" => "customer_vendor_stock_increment"
-                        ),
-
-                    )
-                ),
-
-                array(
-                    "name" => "Bank cash",
-                    "label" => "bank_cash",
-                    "options" => array(
-                        array(
-                            "name" => "Initial balance",
-                            "label" => "initial_balance"
-                        ),
-                    )
-                ),
-
-
-
-            );
-
-            // settings wise document type option
-            $retriever = new retrieve($this->connection);
-            $common = new common($this->connection);
-            $software_info = $retriever->software_info();
-            $required_documents = $software_info['required_documents'];
-            /// search in invoice and remove optional document type option
-            $remove_list = array("sale_return");
-            $root_index = $common->index_number_in_array($data,"label","invoice");
-            if (strlen($root_index)){
-                foreach ($remove_list as $key){
-                    if (!$required_documents[$key]){
-                        $options = $data[$root_index]['options'];
-                        $option_index = $common->index_number_in_array($options,"label",$key);
-                        if (strlen($option_index)){
-                            array_splice($data[$root_index]['options'],$option_index,1);
-                        }
-                    }
-
-                }
-            }
-            /// search in bill and remove optional document type option
-            $remove_list = array("bill_return");
-            $root_index = $common->index_number_in_array($data,"label","bill");
-            if (strlen($root_index)){
-                foreach ($remove_list as $key){
-                    if (!$required_documents[$key]){
-                        $options = $data[$root_index]['options'];
-                        $option_index = $common->index_number_in_array($options,"label",$key);
-                        if (strlen($option_index)){
-                            array_splice($data[$root_index]['options'],$option_index,1);
-                        }
-                    }
-
-                }
-            }
-
-            $remove_list = array();
-            if (!$required_documents['distribution_bill']){
-                $remove_list = array_merge($remove_list,array(
-                    "distribution_bill",
-                    "distributed_bill",
-                    "distributed_bill_memo",
-                ));
-            }
-            if (!$required_documents['transfer_bill']){
-                $remove_list = array_merge($remove_list,array(
-                    "transfer_bill",
-                    "transferred_bill",
-                    "transferred_bill_memo",
-                ));
-            }
-
-            $root_index = $common->index_number_in_array($data,"label","bill");
-            if (strlen($root_index)){
-                foreach ($remove_list as $key){
-                    $options = $data[$root_index]['options'];
-                    $option_index = $common->index_number_in_array($options,"label",$key);
-                    if (strlen($option_index)){
-                        array_splice($data[$root_index]['options'],$option_index,1);
-                    }
-
-                }
-            }
+            $document_type_instance = new DocumentType($this->connection);
+            $data = $document_type_instance->document_types;
 
 
             if ($type){
@@ -3260,6 +3158,21 @@
                     "table" => "documents",
                     "column" => "id,document_id",
                 ),
+                array(
+                    "name" => "Parcel payment",
+                    "label" => "parcel_payment",
+                    "icon" => "payment",
+                    "table" => "documents",
+                    "column" => "id,document_id",
+                ),
+                array(
+                    "name" => "Withdrawal payment",
+                    "label" => "withdrawal_payment",
+                    "icon" => "payment",
+                    "table" => "documents",
+                    "column" => "id,document_id",
+                ),
+
                 array(
                     "name" => "Purchase add",
                     "label" => "purchase",

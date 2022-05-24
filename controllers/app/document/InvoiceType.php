@@ -13,7 +13,8 @@ class InvoiceType implements DocumentTypeMeta
     {
         $this->set_document_meta("Sales",1,"invoice");
 
-        $this->add_document_option("Invoice",1,"courier",( new CourierInvoiceOption())->options,array());
+        $this->add_document_option("Parcel",1,"courier",( new CourierInvoiceOption())->options,array());
+        $this->add_document_option("Request",2,"courier_request",array(),array());
 
     }
 
