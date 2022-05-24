@@ -179,11 +179,11 @@
                     // send the user data
                     $columns = "user_id,member_id,name,mobile,email,password,active,joining_date,nid,basic_salary,designation,
                     second_contact,blood_group,time,image,department,address,signature,login_schedule_switch,login_schedule,signature_switch,
-                    expert,biography,time_per_patient,commission";
+                    expert,biography,time_per_patient,commission,return_commission";
 
                     $values = ":user_id,:member_id,:name,:mobile,:email,:password,:active,:joining_date,:nid,:basic_salary,
                     :designation,:second_contact,:blood_group,:time,:image,:department,:address,:signature,
-                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,:commission";
+                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,:commission,:return_commission";
                     $data[':nid'] = $nid_file_name;
                     $data[':image'] = $profile_file_name;
                     $data[':signature'] = $signature_file_name;
@@ -218,6 +218,7 @@
                     if (!$common->error_in_object($return_object)){
                         if ($data){
                             try{
+
                                 $send = $common->creator("controllers",$columns,$values,$data);
                                 if ($send){
                                     /// create referrer token
