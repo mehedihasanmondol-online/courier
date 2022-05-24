@@ -709,7 +709,7 @@
                     "admin" => 0,
                     "worker" => 1,
                     "seller" => 0,
-                    "vendor_controller" => 0,
+                    "vendor_controller" => 1,
                     "customer_controller" => 0,
                     "system_designer" => 0
                 ),

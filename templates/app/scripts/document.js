@@ -173,6 +173,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
                         $scope.default_document_sub_type = 'rider';
                     }
+                    else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "vendor_controller"){
+                        $scope.default_document_sub_type = 'merchant';
+                    }
+
 
                     $scope.document_switch_on = function(type){
                         for (let x in $scope.document_manager){

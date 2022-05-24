@@ -3698,7 +3698,7 @@
                                 if ($common->id_type_name($common->logged_user_id()) == "worker"){
                                     $sql_data[':user_id'] = $common->logged_user_id();
                                 }
-                                elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controllers"){
+                                elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
                                     $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                                 }
 
@@ -3809,7 +3809,7 @@
                             if ($common->id_type_name($common->logged_user_id()) == "worker"){
                                 $sql_data[':user_id'] = $common->logged_user_id();
                             }
-                            elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controllers"){
+                            elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
                                 $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
 
