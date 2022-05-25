@@ -49,11 +49,9 @@
                                         </div>
                                     </span>
 
-                                    <span class="uk-text-small uk-text-muted uk-display-inline" ng-if="document.receiver_name">((document.receiver_name)) , ((document.flag))</span>
-<!--                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_bill' && software_info.required_documents.distribution_bill == 1">-->
-<!--                                        <span ng-if="document.distribution_status==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Distributional</span>-->
-<!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
-<!--                                    </div>-->
+                                    <span class="uk-text-small uk-text-muted uk-display-inline" ng-if="document.receiver_name">((document.receiver_name)) , ((document.flag))
+                                    </span>
+
 
                                     <div class="uk-display-inline" ng-if="(document.type_option == 'courier' && document_sub_type != 'courier_request') || document.type_option == 'payment'  || document.type_option == 'collection' ">
                                         <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
@@ -66,6 +64,10 @@
                                         <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
                                         <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
                                         <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
+                                    </div>
+                                    <div class="uk-display-inline" ng-if="logged_user_type == 'vendor_controller'">
+                                        <span ng-if="document.invoice_active==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Pending</span>
+                                        <span ng-if="document.invoice_active==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Accepted</span>
                                     </div>
                                     <div class="uk-display-inline" ng-if="document.type_option === 'sale_recognition' || document.type_option === 'stock_recognition'">
                                         <span ng-if="document.recognition_status == 'pending'" class="uk-badge uk-badge-danger payment-status">Pending</span>
@@ -137,10 +139,11 @@
                                     </span>
 
                                 <span class="uk-text-small uk-text-muted uk-display-inline" ng-if="document.receiver_name">((document.receiver_name)) , ((document.flag))</span>
-                                <!--                                    <div class="uk-display-inline" ng-if="document.type_option === 'cash_bill' && software_info.required_documents.distribution_bill == 1">-->
-                                <!--                                        <span ng-if="document.distribution_status==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Distributional</span>-->
-                                <!--                                        <span ng-if="document.distribution_status==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Distributed</span>-->
-                                <!--                                    </div>-->
+
+                                <div class="uk-display-inline" ng-if="document.type_option == 'courier_request'">
+                                    <span ng-if="document.invoice_active==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Pending</span>
+                                    <span ng-if="document.invoice_active==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Accepted</span>
+                                </div>
 
                                 <div class="uk-display-inline" ng-if="(document.type_option == 'courier' && document_sub_type != 'courier_request') || document.type_option == 'payment'  || document.type_option == 'collection' ">
                                     <span ng-if="document.payment_status == 'unpaid'" class="uk-badge uk-badge-danger payment-status">Unpaid</span>
@@ -153,6 +156,10 @@
                                     <span ng-if="document.delivery_status == 'delivered'" class="uk-badge uk-badge-success delivery-status">Delivered</span>
                                     <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
                                     <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
+                                </div>
+                                <div class="uk-display-inline" ng-if="logged_user_type == 'vendor_controller'">
+                                    <span ng-if="document.invoice_active==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Pending</span>
+                                    <span ng-if="document.invoice_active==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Accepted</span>
                                 </div>
                                 <div class="uk-display-inline" ng-if="document.type_option === 'sale_recognition' || document.type_option === 'stock_recognition'">
                                     <span ng-if="document.recognition_status == 'pending'" class="uk-badge uk-badge-danger payment-status">Pending</span>

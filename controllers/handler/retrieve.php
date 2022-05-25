@@ -3442,9 +3442,13 @@
                 );
 
                 if ($_REQUEST['type_option'] == "courier_request"){
-                    $sql .= "  and invoice_bills.active=:invoice_active ";
-                    $sql_data[':invoice_active'] = 0;
+                    if ($common->logged_user_type() != "vendor_controller"){
+                        $sql .= "  and invoice_bills.active=:invoice_active ";
+                        $sql_data[':invoice_active'] = 0;
+                    }
+
                 }
+
 
                 elseif ($_REQUEST['type_option'] == "courier"){
                     $sql .= "  and invoice_bills.active=:invoice_active ";
@@ -3668,16 +3672,21 @@
                                 $sql_data[':deliverable_status'] = 1;
                             }
                             elseif ($_REQUEST['type_option'] == "courier"){
-                                $join_query .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
-                                 left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                                $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id
+                                 left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                                  ";
                                 $sql .= " and invoice_bills.active = :active ";
                                 $sql_data[':active'] = 1;
 
                             }
                             elseif ($_REQUEST['type_option'] == "courier_request"){
                                 $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
-                                $sql .= " and invoice_bills.active = :active ";
-                                $sql_data[':active'] = 0;
+                                if ($common->logged_user_type() != "vendor_controller"){
+                                    $sql .= " and invoice_bills.active = :active ";
+                                    $sql_data[':active'] = 0;
+                                }
+
+
                             }
 
 
@@ -3782,15 +3791,20 @@
                             $sql_data[':deliverable_status'] = 1;
                         }
                         elseif ($_REQUEST['type_option'] == "courier"){
-                            $join_query .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
-                                 left join invoice_bills on invoice_bills.document_row_id = documents.id ";
+                            $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id
+                             left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped' 
+                                  ";
                             $sql .= " and invoice_bills.active = :active ";
                             $sql_data[':active'] = 1;
                         }
                         elseif ($_REQUEST['type_option'] == "courier_request"){
                             $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
-                            $sql .= " and invoice_bills.active = :active ";
-                            $sql_data[':active'] = 0;
+                            if ($common->logged_user_type() != "vendor_controller"){
+                                $sql .= " and invoice_bills.active = :active ";
+                                $sql_data[':active'] = 0;
+                            }
+
+
                         }
                         elseif ($type_option == "customer_order" and $customer_id){
                             $join_query .= " left join orders on orders.document_row_id = documents.id ";
@@ -3883,8 +3897,9 @@
                     documents.authorization_status as authorized,checked_documents.status as check_status_text
                     ";
                     if ($type_option == "courier"){
-                        $columns .= ",customer_vendors.name as receiver_name,customer_vendors.mobile as flag";
+                        $columns .= ",customer_vendors.name as receiver_name,customer_vendors.mobile as flag,invoice_bills.active as invoice_active";
                     }
+
                     elseif ($type_option == "sale_return"){
                         $columns .= ",customer_vendors.company_name as receiver_name,controllers.name as flag,customer_vendors.image as receiver_image";
                     }

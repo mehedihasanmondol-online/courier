@@ -1138,7 +1138,7 @@
 //                ),
                 array(
                     "id" => 151,
-                    "menu_name" => "Invoice",
+                    "menu_name" => "Parcel",
                     "parent_id" => 146,
                     "link" => "invoice/courier_request",
                     "icon" => "",

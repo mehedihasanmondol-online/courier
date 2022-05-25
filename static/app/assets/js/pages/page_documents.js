@@ -2125,7 +2125,7 @@ altair_documents  = {
 
                 }
 
-                if ($scope.document_sub_type === "courier"){
+                if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                     $(window).resize(function () {
                         info_helper_width();
                     });
