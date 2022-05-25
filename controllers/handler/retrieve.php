@@ -3352,24 +3352,6 @@
                     $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  ";
                     $sql .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped'  ";
 
-
-                    if ($keyword){
-//                        $sql .= " left join delivery_challans on delivery_challans.document_row_id_of = invoice_bills.document_row_id ";
-//                        $sql .= "left join documents as delivery_info on delivery_info.id = delivery_challans.document_row_id ";
-//                        $sql .= "left join invoice_bill_returns on invoice_bill_returns.document_row_id_of = invoice_bills.document_row_id ";
-//                        $sql .= "left join documents as return_info on return_info.id = invoice_bill_returns.document_row_id ";
-//                        $sql .= "left join delivery_changes on delivery_changes.document_row_id_of = delivery_challans.document_row_id ";
-//                        $sql .= "left join documents as change_info on change_info.id = delivery_changes.document_row_id ";
-//
-//                        $sql .= "left join recognition_slips on recognition_slips.document_row_id_of = invoice_bills.document_row_id ";
-//                        $sql .= "left join documents as recognition_info on recognition_info.id = recognition_slips.document_row_id ";
-//
-//                        $sql .= "left join undelivered_cancel_records on undelivered_cancel_records.document_row_id_of = invoice_bills.document_row_id ";
-//                        $sql .= "left join documents as cancel_info on cancel_info.id = undelivered_cancel_records.document_row_id
-//
-//
-//                        ";
-                    }
                 }
 
                 elseif ($type_option == "delivery_challan"){
@@ -3398,6 +3380,12 @@
                     left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id
                     left join user_sales_records on user_sales_records.document_row_id = invoice_bills.document_row_id
                     left join controllers on controllers.user_id = user_sales_records.user_id 
+                    ";
+                }
+                elseif($document_type == "withdrawal"){
+                    $sql .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
+                    inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
+                    inner join payments on payments.request_row_id = payment_requests.id 
                     ";
                 }
 
@@ -3524,6 +3512,18 @@
                         $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                         $sql_data[':coordinator']= $common->logged_user_id();
                         $sql_data[':pickup_status']= "picked";
+                    }
+
+
+                }
+                elseif($document_type == "withdrawal"){
+                    $sql .= " and withdrawals.user_id = :user_id ";
+
+                    if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                        $sql_data[':user_id'] = $common->logged_user_id();
+                    }
+                    elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
+                        $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                     }
 
 
@@ -3701,7 +3701,10 @@
                                 $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
                             elseif($document_type == "withdrawal"){
-                                $join_query .= " left join withdrawals on withdrawals.document_row_id = documents.id ";
+                                $join_query .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
+                                inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
+                                inner join payments on payments.request_row_id = payment_requests.id 
+                                ";
                                 $sql .= " and withdrawals.user_id = :user_id ";
 
                                 if ($common->id_type_name($common->logged_user_id()) == "worker"){
@@ -3817,7 +3820,9 @@
                             $sql_data[':receiver_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
                         elseif($document_type == "withdrawal"){
-                            $join_query .= " left join withdrawals on withdrawals.document_row_id = documents.id ";
+                            $join_query .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
+                            inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
+                                inner join payments on payments.request_row_id = payment_requests.id  ";
                             $sql .= " and withdrawals.user_id = :user_id ";
 
                             if ($common->id_type_name($common->logged_user_id()) == "worker"){
