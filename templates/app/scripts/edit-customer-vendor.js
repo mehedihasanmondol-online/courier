@@ -8,7 +8,7 @@ app.register.controller("edit_customer_vendor",['$scope','$http','$rootScope','s
         $scope.business_category_switch = 1;
     }
     else if (page_name === "edit-customer"){
-        $scope.page_title = "Edit patient";
+        $scope.page_title = "Edit customer";
     }
     if (page_name === "edit-vendor"){
         $scope.page_title = "Edit merchant";
