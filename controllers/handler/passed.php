@@ -6171,7 +6171,7 @@
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
-//            $return_object['data'] = $_REQUEST;
+
 
 
             $user_cookies = $common->user_cookies_data();
@@ -6187,6 +6187,7 @@
             $update_amount = 0;
             $document_type = "";
             $_REQUEST['issue_date'] = date("Y-m-d");
+
             $_REQUEST['receiver_id'] = $this->retriever->get_customer_id_by_controller_id($logged_user_id);
             $validation = $this->validator->vendor_withdrawal_info_validator();
             if (!$validation['status']){
@@ -6196,26 +6197,36 @@
                 $return_object['messages'] = $messages;
             }
             else {
+
                 try{
-                    $document_creator = $common->document_creator("withdrawal","merchant");
-                    if ($document_creator) {
-                        $document_row_id = $document_creator["row_id"];
-                        $data = $validation['data'];
-                        $data[':document_row_id'] = $document_row_id;
-                        $columns = "document_row_id,user_id,description,amount,time,active";
-                        $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
+                    $account_info = $this->retriever->get_customer_by_controller($logged_user_id);
 
-                        $save = $common->creator("withdrawals",$columns,$values,$data);
-                        if(!$save){
-                            $return_object['errors'][] = "vendor withdrawal data not saved";
-                        }
-                        else{
-                            $return_object['Added successfully'] = 1;
-                            $return_object['status'] = 1;
-                        }
-
-
+                    if ($account_info['balance'] < $validation['data'][':amount']){
+                        $return_object['messages'][] = "Insufficient Balance";
                     }
+                    else{
+                        $document_creator = $common->document_creator("withdrawal","merchant");
+                        if ($document_creator) {
+                            $document_row_id = $document_creator["row_id"];
+                            $data = $validation['data'];
+                            $data[':document_row_id'] = $document_row_id;
+                            $columns = "document_row_id,user_id,description,amount,time,active";
+                            $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
+
+                            $save = $common->creator("withdrawals",$columns,$values,$data);
+                            if(!$save){
+                                $return_object['errors'][] = "vendor withdrawal data not saved";
+                            }
+                            else{
+                                $return_object['Added successfully'] = 1;
+                                $return_object['status'] = 1;
+                            }
+
+
+                        }
+                    }
+
+
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
@@ -6270,25 +6281,34 @@
                 $return_object['messages'] = $messages;
             }
             else {
+
                 try{
-                    $document_creator = $common->document_creator("withdrawal","rider");
-                    if ($document_creator) {
-                        $document_row_id = $document_creator["row_id"];
-
-                        $data = $validation['data'];
-                        $data[':document_row_id'] = $document_row_id;
-                        $columns = "document_row_id,user_id,description,amount,time,active";
-                        $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
-                        $save = $common->creator("withdrawals",$columns,$values,$data);
-                        if(!$save){
-                            $return_object['errors'][] = "worker withdrawal data not saved";
-                        }
-                        else{
-                            $return_object['Added successfully'] = 1;
-                            $return_object['status'] = 1;
-                        }
-
+                    $worker_info = $this->retriever->simple_controller_info($logged_user_id);
+                    if ($worker_info['balance'] < $validation['data'][':amount']){
+                        $return_object['messages'][] = "Insufficient Balance";
                     }
+                    else{
+                        $document_creator = $common->document_creator("withdrawal","rider");
+                        if ($document_creator) {
+                            $document_row_id = $document_creator["row_id"];
+
+                            $data = $validation['data'];
+                            $data[':document_row_id'] = $document_row_id;
+                            $columns = "document_row_id,user_id,description,amount,time,active";
+                            $values = ":document_row_id,:user_id,:description,:amount,:time,:active";
+                            $save = $common->creator("withdrawals",$columns,$values,$data);
+                            if(!$save){
+                                $return_object['errors'][] = "worker withdrawal data not saved";
+                            }
+                            else{
+                                $return_object['Added successfully'] = 1;
+                                $return_object['status'] = 1;
+                            }
+
+                        }
+                    }
+
+
                 }catch (Exception $exception){
                     $return_object['errors'][] = $exception->getMessage();
                 }
