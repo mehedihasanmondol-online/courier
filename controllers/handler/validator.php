@@ -231,7 +231,7 @@
                     if ($menus_ids[0] == "all"){
                         $active = 1;
                     }
-                    $first_stage_ids = array(95,42,93,99,100,105,145,146);
+                    $first_stage_ids = array(95,42,93,99,100,105,145,146,159);
                     $selected_first_stage_ids = array();
                     $time = $this->common->custom_time();
                     foreach ($estimate_menu_ids as $item){
@@ -2276,6 +2276,31 @@
                 }
                 $return_object['data'] = $data;
             }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+        function rider_assign_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $rules = [
+                'department' => 'required',
+                'user_id' => 'required',
+                'document_row_ids' => 'array',
+                'document_row_ids.*' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+
             if (!$this->common->error_in_object($return_object)){
                 $return_object['status'] = 1;
             }
@@ -4919,8 +4944,8 @@
                 $edit = true;
             }
             $rules = [
-                'document_type' => 'required',
-                'type_option' => 'required',
+//                'document_type' => 'required',
+//                'type_option' => 'required',
                 'document_row_id' => 'required',
             ];
             if (isset($_REQUEST['type_option'])){

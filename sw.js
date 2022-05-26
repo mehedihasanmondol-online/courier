@@ -1,4 +1,4 @@
-let AppVersion = 'digitcare-0.10';
+let AppVersion = 'digitcare-0.11';
 let assets = [
     "templates/app/pages/offline.html",
     "static/app/assets/img/default/no-image.png",

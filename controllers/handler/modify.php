@@ -4460,6 +4460,59 @@
             }
             return $return_object;
         }
+        function assign_rider(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            require_once PROJECT_ROOT."controllers/handler/security.php";
+
+            $common = $this->common;
+            $user_cookies = $common->user_cookies_data();
+            $logged_user_id = $user_cookies['logged_user_id'];
+            $logged_user_row_id = $user_cookies['logged_user_row_id'];
+            $device = $user_cookies['device'];
+
+            $validation = $this->validator->rider_assign_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else{
+
+                $department = $_REQUEST['department'] ?? '';
+
+                foreach ($_REQUEST['document_row_ids'] as $document_row_id){
+                    $invoice_bill = $this->common->retriever("invoice_bills","note,memo_number,pickup_agent,delivery_agent",'where document_row_id = :document_row_id',array(
+                        ":document_row_id" => $document_row_id
+                    ));
+                    $_REQUEST['document_row_id'] = $document_row_id;
+                    $_REQUEST['document_type'] = 'invoice';
+                    $_REQUEST['type_option'] = 'parcel';
+                    $_REQUEST['note'] = $invoice_bill['note'];
+                    $_REQUEST['memo_number'] = $invoice_bill['memo_number'];
+                    $_REQUEST['pickup_agent'] = $department == "Pickup" ? $_REQUEST['user_id'] : $invoice_bill['pickup_agent'];
+                    $_REQUEST['delivery_agent'] = $department == "Delivery" ? $_REQUEST['user_id'] : $invoice_bill['delivery_agent'];
+
+                    $update = $this->edit_invoice_bill();
+                    if (!$update['status']){
+                        $return_object = $common->merge_return_objects($return_object,$update);
+                    }
+
+                }
+
+            }
+
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+
+            return $return_object;
+        }
+
 
         function remove_item_in_specification($row_id){
             $return_object = array(
@@ -6383,7 +6436,7 @@
 
             }
             else{
-                $document_sub_type = $_REQUEST['type_option'];
+
                 $data = $validation['data'];
                 $document_row_id = $data[":document_row_id"];
                 $invoice_bill_info = $common->retriever("invoice_bills","*","where document_row_id = :document_row_id",array(
@@ -6395,13 +6448,21 @@
 
                         $before_pickup_agent = $invoice_bill_info['pickup_agent'];
                         $before_delivery_agent = $invoice_bill_info['delivery_agent'];
+                        $current_pickup_agent = $data[':pickup_agent'];
+                        $current_delivery_agent = $data[':delivery_agent'];
+
+                        $dynamic_columns = "";
+                        $dynamic_columns .= ",pickup_agent=:pickup_agent";
+                        $dynamic_columns .= ",delivery_agent=:delivery_agent";
+
+
                         $sql = "
-                        memo_number = :memo_number,note=:note,pickup_agent=:pickup_agent,delivery_agent=:delivery_agent
+                        memo_number = :memo_number,note=:note $dynamic_columns
                         where document_row_id = :document_row_id";
                         $update = $common->modifier("invoice_bills",$sql,$data);
                         if ($update){
 
-                            if ($before_pickup_agent != $data[':pickup_agent']){
+                            if ($before_pickup_agent != $current_pickup_agent){
                                 if ($data[':pickup_agent']){
                                     $check_before_status = $common->retriever("invoice_status","id","where document_row_id = :id and active != :delete and status = :status",array(
                                         ":id" => $document_row_id,
@@ -6420,7 +6481,7 @@
 
 
 
-                            if ($before_delivery_agent != $data[':delivery_agent']){
+                            if ($before_delivery_agent != $current_delivery_agent){
                                 if ($data[':delivery_agent']){
                                     $check_before_status = $common->retriever("invoice_status","id","where document_row_id = :id and active != :delete and status = :status",array(
                                         ":id" => $document_row_id,

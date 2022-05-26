@@ -1,0 +1,79 @@
+
+<div id="page_content_inner" data-ng-controller="rider_assign">
+    <form method="post" class="rider-assign" id="form" data-ng-submit="submit()">
+        <div class="md-card user_content">
+
+            <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
+                <div class="uk-width-medium-7-10 ">
+                    <h4 class="heading_c uk-margin-bottom ">Rider assign</h4>
+                    <div class="uk-grid" data-uk-grid-margin="">
+                        <div class="uk-width-medium-8-10">
+                            <label for="address">Enter shipping address</label>
+                            <input type="text" class="md-input" name="search_keyword" id="address" data-ng-keyup="search()">
+                        </div>
+                        <div class="uk-width-medium-2-10">
+                            <button type="button" class="md-btn" data-ng-click="search()">Search</button>
+                        </div>
+
+
+                    </div>
+                    <div class="parsley-row parcel-container uk-margin-large-top"></div>
+
+                </div>
+
+                <div class="uk-width-medium-3-10 uk-margin-top">
+                    <div  data-uk-tooltip="" title="Rider">
+                        <select class="controller-finder double-selectize-height" name="user_id">
+                            <option value="">Rider</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="uk-grid">
+                <div class="uk-width-large-1-2">
+                    <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+                    <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="template" id="parcels">
+    <table class="uk-table">
+        <thead>
+            <tr>
+                <th>Parcel</th>
+                <th>Shipping address</th>
+                <th>Amount</th>
+                <th class="mark-all">
+                    <input type="checkbox" name="d" id="mark_all" value="1" data-md-icheck />
+                    <label for="mark_all" class="inline-label">Mark</label>
+                </th>
+            </tr>
+
+        </thead>
+        <tbody>
+            {{#each data}}
+            <tr>
+                <td>{{member_id}}</td>
+                <td>{{shipping_address}}</td>
+                <td>{{net_payable_amount}}</td>
+                <td>
+                    <input type="checkbox" name="document_row_ids[]" id="document_row_id{{document_row_id}}" value="{{document_row_id}}" data-md-icheck />
+                    <label for="document_row_id{{document_row_id}}" class="inline-label">Mark</label>
+                </td>
+            </tr>
+            {{/each}}
+        </tbody>
+
+    </table>
+
+    {{#if data.length}}
+    {{else}}
+    <h3 class="uk-text-center">No more found</h3>
+    {{/if}}
+
+</script>

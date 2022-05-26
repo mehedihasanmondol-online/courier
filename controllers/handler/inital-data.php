@@ -714,6 +714,49 @@
                     "system_designer" => 0
                 ),
                 array(
+                    "id" => 159,
+                    "menu_name" => "Rider assign",
+                    "parent_id" => 0,
+                    "link" => "",
+                    "icon" => "<i class='material-icons'>how_to_reg</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "worker" => 0,
+                    "seller" => 0,
+                    "vendor_controller" => 0,
+                    "customer_controller" => 0,
+                    "system_designer" => 1
+                ),
+                array(
+                    "id" => 161,
+                    "menu_name" => "Pickup agent",
+                    "parent_id" => 159,
+                    "link" => "rider-assign/Pickup",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+                array(
+                    "id" => 160,
+                    "menu_name" => "Delivery agent",
+                    "parent_id" => 159,
+                    "link" => "rider-assign/Delivery",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+
+
+                array(
                     "id" => 146,
                     "menu_name" => "Requests",
                     "parent_id" => 0,

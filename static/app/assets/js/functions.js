@@ -10375,7 +10375,10 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
 
         }
     };
+
     Object.assign(default_options,options);
+    default_options.key_name += default_options.department + default_options.designation + default_options.controller_type;
+
     if ($rootScope[default_options.key_name] === undefined){
         $rootScope[default_options.key_name] = {
             items:[],
@@ -10436,14 +10439,14 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
     }
 
     Models.custom_selectize(default_options.element,{
-        create: function(input) {
-            return {
-                value: 'new',
-                label: input,
-                name: input,
-                speciality: "",
-            }
-        },
+        // create: function(input) {
+        //     return {
+        //         value: 'new',
+        //         label: input,
+        //         name: input,
+        //         speciality: "",
+        //     }
+        // },
         onChange:function(value){
             default_options.onChange(value,this);
             Models.selectize_height_reinitialized(this);
@@ -10452,6 +10455,13 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
             let that = this;
             let default_value = $(that.$input).attr("data-default-value");
             let items  = $rootScope[default_options.key_name].items;
+
+            if (default_options.department){
+                items = Models.filter_in_array(items,{
+                    department:default_options.department
+                },true);
+            }
+
             if (!items.length){
                 if (default_value !== undefined){
                     search(that,"",function () {
@@ -10470,6 +10480,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
 
             }
             else{
+
                 for (let item of items){
                     item.label = item.name;
                     item.value = item.user_id;

@@ -8756,7 +8756,7 @@
                 $limit = 100;
                 $sql .= " limit $skip,$limit ";
 
-                $columns = "controllers.*,designation_info.tag as designation";
+                $columns = "controllers.*,designation_info.tag as designation,department_info.tag as department";
                 $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
 
 
@@ -13075,6 +13075,53 @@
             return $return_object;
         }
 
+        function unassigned_parcels($department){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array(),
+            );
+            $keyword = $_REQUEST['search_keyword'] ?? '';
+
+            $common = $this->common;
+            $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
+            
+                where documents.active != :delete and invoice_bills.active = :active";
+
+            $stock_sql_data = array(
+                ":delete" => 2,
+                ":active" => 1
+            );
+
+            if ($department == 'Delivery'){
+                $stock_sql.= " and invoice_bills.delivery_agent = :rider_id ";
+                $stock_sql_data[':rider_id'] = '';
+            }
+            elseif ($department == 'Pickup'){
+                $stock_sql.= " and invoice_bills.pickup_agent = :rider_id   ";
+                $stock_sql_data[':rider_id'] = '';
+            }
+
+            if ($keyword){
+                $stock_sql.= " and invoice_bills.shipping_address like :shipping_address   ";
+                $stock_sql_data[':shipping_address'] = "%$keyword%";
+            }
+
+
+
+
+            $stock_sql .= " group by invoice_bills.document_row_id ";
+
+            $sales_columns = "documents.member_id,invoice_bills.shipping_address,invoice_bills.net_payable_amount,invoice_bills.document_row_id";
+            $return_object['data'] = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);
+
+
+            $return_object['status'] = 1;
+
+
+            return $return_object;
+        }
+
         function rider_task_report($export=false){
             $return_object = array(
                 "status" => 0,
@@ -13659,14 +13706,11 @@
             $payments_sql = " left join payment_requests on payments.request_row_id = payment_requests.id 
             where payment_requests.document_row_id in($join_document_row_ids) and 
             date(payments.time) = :current_date";
-            $payments_columns = "time(payments.time) as date,payments.amount";
+            $payments_columns = "time(payments.time) as date,payment_requests.amount";
             $payment_sql_data = array(
                 ":current_date" => $current_date,
             );
-            if ($common->logged_user_type() == "seller"){
-                $payments_sql .= " and appointments.doctor_id = :user_id ";
-                $payment_sql_data[':user_id'] = $common->logged_user_id();
-            }
+
 
             $payments = $common->retriever("payments",$payments_columns,$payments_sql,$payment_sql_data,true);
 
