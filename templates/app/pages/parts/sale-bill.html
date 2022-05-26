@@ -202,10 +202,10 @@
                         <thead>
                         <tr class="uk-text-upper uk-text-bold">
                             <th>Sl</th>
-                            <th>Item name</th>
-                            <th class="">Quantity</th>
-                            <th class="">Charge</th>
-
+                            <th>Name</th>
+                            <th class="">Weight</th>
+                            <th class="">Delivery charge</th>
+                            <th class="">Item price</th>
 
                         </tr>
 
@@ -220,6 +220,7 @@
 
                             <td>{{quantity}} KG</td>
                             <td >{{charge}} </td>
+                            <td >{{rate}} </td>
 
                         </tr>
                         {{/each}}
@@ -398,11 +399,11 @@
                         <table class="uk-table">
                             {{#ifCond total_rate '>' 0}}
                             <tr>
-                                <td> Item value:</td>
+                                <td> Item price:</td>
                                 <td class="uk-text-right">{{total_rate}} {{currency}}</td>
                             </tr>
                             <tr>
-                                <td> Service charge:</td>
+                                <td> Delivery charge:</td>
                                 <td class="uk-text-right">{{total_charge}} {{currency}}</td>
                             </tr>
 
@@ -777,14 +778,14 @@
             <input type="hidden" name="company_name">
         </div>
 
-        <div class="uk-width-medium-1-1 parsley-row">
-            <label>Name</label>
-            <input class="md-input" type="text" name="name">
-        </div>
-
         <div class="uk-width-medium-1-1">
             <label for="mobile">Mobile</label>
             <input class="md-input" type="tel" name="mobile" id="mobile" >
+        </div>
+
+        <div class="uk-width-medium-1-1 parsley-row">
+            <label>Name</label>
+            <input class="md-input" type="text" name="name">
         </div>
 
         <div class="uk-width-medium-1-1">
@@ -835,7 +836,7 @@
                     <input type="tel" class="md-input" name="charge[]" readonly>
                 </div>
                 <div class="uk-width-medium-2-10">
-                    <label>Rate</label>
+                    <label>Item price</label>
                     <input type="tel" class="md-input" name="rate[]" >
                 </div>
                 <div class="uk-width-medium-1-10">

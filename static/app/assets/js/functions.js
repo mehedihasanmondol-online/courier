@@ -10643,6 +10643,7 @@ Models.customer_vendor_finder = function ($http,$rootScope,options = {}) {
     Models.custom_selectize(default_options.element,{
         create: create,
         optgroupField:"user_type",
+        searchField: ['label','name','mobile'],
         onChange:function(value){
             default_options.onChange(value,this);
             Models.selectize_height_reinitialized(this);

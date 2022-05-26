@@ -13149,6 +13149,8 @@
                     $stock_sql_data[':done'] = "picked";
                 }
 
+                $stock_sql .= " group by invoice_bills.document_row_id ";
+
                 $sales_columns = "documents.member_id,documents.type,documents.type_option,customer_vendors.name as customer_name,invoice_bills.shipping_address,
                 customer_vendors.mobile as customer_mobile,invoice_bills.net_payable_amount";
                 $sales_data = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);

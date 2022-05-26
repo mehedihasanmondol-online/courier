@@ -835,7 +835,7 @@ altair_documents  = {
                                                 let user_name = data.company_name;
                                                 data.label = user_name;
                                                 data.value = data.user_id;
-                                                user_selectize.removeOption(user_name);
+                                                user_selectize.removeOption(data.mobile);
                                                 user_selectize.addOption(data);
                                                 user_selectize.setValue(data.user_id);
                                                 user_form.addClass("uk-hidden").empty();
@@ -890,7 +890,7 @@ altair_documents  = {
                                             user_type:user_type
                                         });
                                         user_form.html(output);
-                                        let name_field = user_form.find("[name='name']");
+                                        let name_field = user_form.find("[name='mobile']");
                                         name_field.val(value);
                                         Models.scroll_by_document_service(user_form);
                                         altair_uikit.reinitialize_grid_margin();

@@ -121,6 +121,13 @@ app.register.controller("supplier_balance_report",['$scope','$http','$rootScope'
 
                 };
 
+                Models.customer_vendor_finder($http,$rootScope,{
+                    key_name:"document_customer_vendor",
+                    element:".end-user-finder",
+                    user_type:"vendor"
+
+                });
+
 
                 Models.controller_finder($http,$rootScope,{
                     key_name:"reference",

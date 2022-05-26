@@ -14,6 +14,7 @@ class RiderBalanceReport
     public $active = 1;
     public $amount_type = 'without_zero';
     public $user_id = '';
+    public $vendor_id = '';
 
     public function __construct($connection = null)
     {
@@ -46,8 +47,66 @@ class RiderBalanceReport
         $this->active = $_REQUEST['active'] ?? $this->active;
         $this->amount_type = $_REQUEST['amount_type'] ?? $this->amount_type;
         $this->user_id = $_REQUEST['user_id'] ?? $this->user_id;
+        $this->vendor_id = $_REQUEST['vendor_id'] ?? $this->vendor_id;
 
         return true;
+    }
+    
+    public function vendor_balance_data($user_id){
+        $columns = "customer_vendors.mobile,customer_vendors.name,balance_update.accural_balance as balance,customer_vendors.address_line_1 as department";
+        $sql = "
+           
+            left join accounts_last_updates as balance_update on balance_update.user_id = customer_vendors.user_id and 
+            balance_update.account_id = :payable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+            balance_update.additional_service_id = '' and balance_update.connector_id = ''  
+           
+                where customer_vendors.id > :start ";
+
+        $sql_data = array(
+            ":start" => 0,
+            ":payable_account_id" => (new AccountsMask($this->assistant->crud->connection))->get_receivable_account(),
+
+        );
+
+        if ($this->active != 3){
+            $sql .= " and customer_vendors.active = :active ";
+            $sql_data[':active'] = $this->active;
+        }
+
+        if ($user_id){
+            $sql .= " and customer_vendors.user_id = :user_id ";
+            $sql_data[':user_id'] = $user_id;
+        }
+
+        if ($this->amount_type == 'without_zero'){
+            $sql .= " and balance_update.accural_balance != :zero ";
+            $sql_data[':zero'] = 0;
+        }
+        elseif ($this->amount_type == 'zero'){
+            $sql .= " and (balance_update.accural_balance = :zero or balance_update.id is null) ";
+            $sql_data[':zero'] = 0;
+        }
+
+        $sql .= " and customer_vendors.user_id like :user_id_like ";
+        $sql_data[':user_id_like'] = (new common($this->assistant->crud->connection))->id_type("vendor")."%";
+
+
+        $result = $this->assistant->crud->retriever("customer_vendors",$columns,$sql,$sql_data,true);
+
+        foreach ($result as $index => $item){
+            $item['balance'] = $this->assistant->number->amount($item['balance']);
+            if ($item['balance'] < 0){
+                $item['balance'] = abs($item['balance']);
+            }
+            elseif ($item['balance'] > 0){
+                $item['balance'] = $this->assistant->number->amount($item['balance']);
+            }
+
+            $result[$index]['balance'] = $item['balance'];
+        }
+
+        return $result;
+
     }
 
     public function get_report($export=false){
@@ -87,6 +146,14 @@ class RiderBalanceReport
                 $report_info .= "<p>Rider: ".$profile['name'];
                 $report_info_array[] = "Rider: ".$profile['name'];
             }
+
+            if ($this->vendor_id){
+                $profile = $retriever->simple_controller_info($this->vendor_id);
+
+                $report_info .= "<p>Merchant: ".$profile['name'];
+                $report_info_array[] = "Merchant: ".$profile['name'];
+            }
+
 
 
             $debugger->add_property('report_info',$report_info);
@@ -138,9 +205,17 @@ class RiderBalanceReport
             $sql_data[':user_id_like'] = (new common($this->assistant->crud->connection))->id_type("worker")."%";
 
 
+            if (!$this->user_id and !$this->vendor_id){
+                $debugger->data = $this->assistant->crud->retriever("controllers",$columns,$sql,$sql_data,true);
+                $debugger->data = array_merge($debugger->data,$this->vendor_balance_data($this->vendor_id));
+            }
+            else if (!$this->vendor_id and $this->user_id){
+                $debugger->data = $this->assistant->crud->retriever("controllers",$columns,$sql,$sql_data,true);
+            }
+            else if ($this->vendor_id and !$this->user_id){
+                $debugger->data = $this->vendor_balance_data($this->vendor_id);
+            }
 
-
-            $debugger->data = $this->assistant->crud->retriever("controllers",$columns,$sql,$sql_data,true);
 
             $total_due = 0;
             $total_advance = 0;
@@ -171,15 +246,14 @@ class RiderBalanceReport
                 $excel_rows = array();
                 if ($debugger->data){
                     $excel_file_instance = new ExcelFile($this->assistant->crud->connection);
-                    $excel_rows[] = array("simple_row" => "Rider balance report");
+                    $excel_rows[] = array("simple_row" => "Net to be paid out report");
                     foreach ($report_info_array as $line){
                         $excel_rows[] = array("simple_row" => $line);
                     }
                     $excel_rows[] = $debugger->data;
 
                     try{
-                        $result = $excel_file_instance->excel_file_maker_by_group($excel_rows,"rider balance report");
-                        if ($result->status){
+                        $result = $excel_file_instance->excel_file_maker_by_group($excel_rows,"net_to_be_paid_out_report");                      if ($result->status){
                             $debugger = $result;
 
                         }
