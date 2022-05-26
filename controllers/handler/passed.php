@@ -179,11 +179,13 @@
                     // send the user data
                     $columns = "user_id,member_id,name,mobile,email,password,active,joining_date,nid,basic_salary,designation,
                     second_contact,blood_group,time,image,department,address,signature,login_schedule_switch,login_schedule,signature_switch,
-                    expert,biography,time_per_patient,commission,return_commission";
+                    expert,biography,time_per_patient,commission,return_commission,location,website,bank_information,verify,parcel_create_permission";
 
                     $values = ":user_id,:member_id,:name,:mobile,:email,:password,:active,:joining_date,:nid,:basic_salary,
                     :designation,:second_contact,:blood_group,:time,:image,:department,:address,:signature,
-                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,:commission,:return_commission";
+                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,:commission,:return_commission,
+                    :location,:website,:bank_information,:verify,:parcel_create_permission";
+
                     $data[':nid'] = $nid_file_name;
                     $data[':image'] = $profile_file_name;
                     $data[':signature'] = $signature_file_name;
@@ -206,9 +208,6 @@
                         $data[':maximum_device_allow'] = $_REQUEST['maximum_device_allow'];
 
                     }
-
-
-
 
                     //if this id is system designer. if true pass has been changed with a secret password
                     if ($controller_type == "system_designer"){
@@ -318,7 +317,7 @@
                                         }
                                     }
                                     /// access menu and permission part access data entry
-                                    if ($controller_type == "admin" or $controller_type == "worker" or $controller_type == "seller"){
+                                    if ($controller_type == "admin" or $controller_type == "worker"){
                                         //access menus
                                         if ($controller_type == "admin"){
                                             if (isset($validation['estimate_access_menus'])){

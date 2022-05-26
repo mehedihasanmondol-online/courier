@@ -728,6 +728,7 @@
                     "customer_controller" => 0,
                     "system_designer" => 1
                 ),
+
                 array(
                     "id" => 161,
                     "menu_name" => "Pickup agent",
@@ -754,6 +755,7 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
+
 
 
                 array(

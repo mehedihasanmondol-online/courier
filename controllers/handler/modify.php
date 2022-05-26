@@ -49,6 +49,30 @@
             $common->connection = $original_connection;
             return $return_object;
         }
+
+        function merchant_verify($user_id){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $common = $this->common;
+
+            $update = $common->modifier("controllers",
+                "active=:active,verify=:verify,parcel_create_permission=:parcel_create_permission
+                where user_id = :user_id",array(
+                    ":active" => 1,
+                    ":verify" => 1,
+                    ":parcel_create_permission" => 1,
+                    ":user_id" => $user_id,
+                ));
+            if ($update){
+                $return_object['status'] = 1;
+            }
+
+            return $return_object;
+        }
+
         function edit_profile($sub_domain=null){
 
             $return_object = array(
@@ -65,6 +89,7 @@
             $before_image = $_REQUEST['before_image'];
             $before_nid = $_REQUEST['before_nid'];
             $before_signature = $_REQUEST['before_signature'];
+            $before_parcel_create_permission = $_REQUEST['before_parcel_create_permission'];
             $before_image_delete_path = "";
             $before_nid_delete_path = "";
             $before_signature_delete_path = "";
@@ -235,7 +260,8 @@
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,
                     login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,commission=:commission,return_commission=:return_commission,
-                    signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient 
+                    signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient,
+                    location=:location,website=:website,bank_information=:bank_information,parcel_create_permission=:parcel_create_permission,verify=:verify 
                     where user_id=:user_id";
                     $data[':nid'] = $nid_file_name;
                     $data[':image'] = $profile_file_name;
@@ -246,6 +272,11 @@
                         if (isset($_REQUEST['before_active'])){
                             $data[":active"] = $_REQUEST['before_active'];
                         }
+
+                        if (isset($_REQUEST['before_parcel_create_permission'])){
+                            $data[":parcel_create_permission"] = $_REQUEST['before_parcel_create_permission'];
+                        }
+
                     }
                     if (!$return_object['errors'] and !$return_object['messages']){
                         if ($data){

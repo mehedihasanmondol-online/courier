@@ -73,8 +73,9 @@
             if ($controller_type !== "system_designer" and $controller_type !== "admin" and $controller_type !== "seller" and $controller_type !== "customer_controller" and $controller_type !== "vendor_controller"){
                 $rules['department'] = "required";
             }
+
             if ($controller_type == "seller"){
-                $rules['speciality'] = "required";
+                $rules['nid'] = "required|uploaded_file";
             }
             if ($controller_type == "customer_controller" or $controller_type == "vendor_controller"){
                 unset($rules['email']);
@@ -105,17 +106,37 @@
             }
             $software_info = $this->retriever->software_info_without_error(array(),$this->common->connection);
 
-
-            $validation = $this->validate($rules);
+            $validation = $this->validate($rules,[
+                "nid" => "Nid/Passport/License required"
+            ]);
             if (!$validation->status){
                 $return_object['messages'] = $validation->messages;
             }
             else{
+
                 $md_5_password = md5($_REQUEST['password']);
                 $active = 0;
                 if (isset($_REQUEST['active'])){
                     $active = $_REQUEST['active'];
                 }
+
+                if (isset($_REQUEST['registration'])){
+                    $_REQUEST['verify'] = 0;
+                }
+
+
+                $verify = 1;
+                if (isset($_REQUEST['verify'])){
+                    $verify = $_REQUEST['verify'];
+                }
+                
+
+                $parcel_create_permission = 0;
+                if (isset($_REQUEST['parcel_create_permission'])){
+                    $parcel_create_permission = $_REQUEST['parcel_create_permission'];
+                }
+
+
                 $signature_switch = 0;
                 if (isset($_REQUEST['signature_switch'])){
                     $signature_switch = $_REQUEST['signature_switch'];
@@ -127,6 +148,9 @@
                 }
 
                 $commission = 0;
+                if ($controller_type == "seller" and isset($_REQUEST['registration'])){
+                    $commission = 1;
+                }
                 if (isset($_REQUEST['commission'])){
                     $commission = $_REQUEST['commission'];
                 }
@@ -147,10 +171,10 @@
                     ":email" => $_REQUEST['email'],
                     ":second_contact" => $_REQUEST['second_contact'],
                     ":password" => $md_5_password,
-                    ":designation" => $_REQUEST['designation'],
-                    ":joining_date" => $_REQUEST['joining_date'],
-                    ":basic_salary" => $_REQUEST['basic_salary'],
-                    ":blood_group" => $_REQUEST['blood_group'],
+                    ":designation" => $_REQUEST['designation'] ?? '',
+                    ":joining_date" => $_REQUEST['joining_date'] ?? '',
+                    ":basic_salary" => $_REQUEST['basic_salary'] ?? 0,
+                    ":blood_group" => $_REQUEST['blood_group'] ?? '',
                     ":active" => $active,
                     ":department" => $department,
                     ":commission" => $commission,
@@ -163,10 +187,14 @@
                     ":expert" => isset($_REQUEST['expert']) ? $_REQUEST['expert'] : "",
                     ":biography" => isset($_REQUEST['biography']) ? $_REQUEST['biography'] : "",
                     ":time_per_patient" => isset($_REQUEST['time_per_patient']) ? $_REQUEST['time_per_patient'] : "",
+                    ":location" => $_REQUEST['location'] ?? '',
+                    ":website" => $_REQUEST['website'] ?? '',
+                    ":bank_information" => $_REQUEST['bank_information'] ?? '',
+                    ":parcel_create_permission" => $parcel_create_permission,
+                    ":verify" => $verify,
                 );
-//                if (!$_REQUEST['login_schedule_switch']){
-//                    $data[":login_schedule"] = $_REQUEST['login_schedule'];
-//                }
+
+
                 $return_object['data'] = $data;
                 // mobile number existence
                 try{

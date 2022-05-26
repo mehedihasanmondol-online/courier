@@ -25,6 +25,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
         Models.request_sender($http,"get","controller_info",function (data) {
 
+            data.parcel_create_permission = Number(data.parcel_create_permission);
             $scope.user = data;
             $scope.user_type = Models.id_type_name($scope.user.user_id,$rootScope);
             if ($scope.user.login_schedule === ""){
@@ -137,25 +138,6 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 },options);
 
-                if ($scope.user_type == "seller"){
-                    let speciality_ids = [];
-                    for(let item of $scope.user.specialities){
-                        speciality_ids.push(item.speciality);
-                    }
-                    options = {
-                        type:"speciality",
-                        class_name:".speciality-chooser",
-                        multiple:true,
-                        default_value:speciality_ids
-                    };
-                    if (Models.logged_user_type($rootScope) === "seller"){
-                        options.editable=false;
-                    }
-
-                    Models.tag_chooser($http,$scope,function (element) {
-
-                    },options);
-                }
 
 
                 let weekly_calender = null;
@@ -243,7 +225,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                         $timeout(function () {
                             Models.tree_script_loader(function () {
                                 altair_tree.tree_a();
-                                if ($scope.controller_type === "admin" || $scope.controller_type === "worker" || $scope.controller_type === "seller"){
+                                if ($scope.controller_type === "admin" || $scope.controller_type === "worker"){
                                     altair_tree.tree_a(".access-permission-branches");
                                     altair_tree.tree_a(".access-permission-parts");
                                     if ($scope.controller_type === "admin"){
@@ -321,6 +303,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     before_nid: $scope.user.nid,
                     before_signature: $scope.user.signature,
                     before_active: $scope.user.active,
+                    before_parcel_create_permission: $scope.user.parcel_create_permission,
                     before_designation: $scope.user.designation_id,
                     before_commission: $scope.user.commission,
                     before_login_schedule: "",
@@ -329,9 +312,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 }
             };
-            if ($scope.controller_type === "seller"){
-                others.data.biography = ck_instance_1.getData()
-            }
+
             if ($scope.user.login_schedule){
                 others.data.login_schedule = $scope.user.login_schedule;
             }

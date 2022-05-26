@@ -6,6 +6,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
     $scope.permission_parts_branches = 0;
     $scope.device_permission = 0;
     $scope.mpo_switch = 0;
+    $scope.registration = 0;
     let page_name = Models.page_name($location);
     $scope.mpo_switch_on = function(){
         // assign territory selector
@@ -41,6 +42,13 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
         $scope.controller_type = "customer_controller";
         controller_type = "customer_controller";
     }
+    if(page_name === "merchant-registration"){
+        $scope.page_title = "Merchant registration";
+        $scope.controller_type = "seller";
+        $scope.registration = 1;
+        controller_type = "seller";
+    }
+
 
 
     if ($scope.page_title !== ""){
@@ -58,9 +66,6 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
             }
             else if ($scope.controller_type === "worker"){
                 // $scope.permission_parts_switch = 1;
-                $scope.permission_branches_switch = 1;
-            }
-            else if ($scope.controller_type === "seller"){
                 $scope.permission_branches_switch = 1;
             }
 
@@ -81,6 +86,10 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
             if (page_name === 'customer-registration'){
                 enrole_other.data.registration = true;
             }
+            else if (page_name === 'merchant-registration'){
+                enrole_other.data.registration = true;
+            }
+
             Models.request_sender($http,"get","controller_enrol_basic_info",function (data) {
                 // console.log(data);
                 if (data.status){
@@ -246,6 +255,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
 
 
             });
+
             $scope.submit = function () {
                 let others = {
                     form_name:".add-controller",
@@ -253,6 +263,9 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                 };
                 others.data.login_schedule_switch = 0;
                 others.data.login_schedule = "";
+                if ($scope.registration){
+                    others.data.registration = 1;
+                }
                 let login_schedule_switch = $(".login-schedule [data-switchery]").prop("checked");
                 if (login_schedule_switch){
                     others.data.login_schedule_switch = 1;
@@ -327,13 +340,8 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                             $location.path("/login-info-helper");
                             Models.add_action(data,$location);
                         }
-                        else if ($scope.controller_type === "customer_controller"){
-                            /// auto login
-                            let elements = $("#header_main,#sidebar_main");
-                            let body = $("body");
-                            let page_content = $("#page_content");
-                            Models.notify("Registration success");
-                            $rootScope.login($scope,page_content,elements,body,others);
+                        else if ($scope.registration){
+                            $location.path("/registration-success");
 
                         }
 

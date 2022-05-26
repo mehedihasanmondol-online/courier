@@ -49,7 +49,7 @@
                                             <input class="md-input" id="user_name" required type="text" name="name" ng-model="name">
                                         </div>
 
-                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+                                        <div class="uk-width-medium-1-2">
                                             <label for="member_id">Member id</label>
                                             <input class="md-input" type="text" id="member_id" required name="member_id" ng-model="member_id">
                                         </div>
@@ -62,35 +62,10 @@
                                             <label for="email">Email</label>
                                             <input class="md-input" type="text" id="email" name="email" value="((user.email))"/>
                                         </div>
-                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
-                                            <label for="expert">Expert</label>
-                                            <input class="md-input" type="text" id="expert" required name="expert" value="((user.expert))">
-                                        </div>
-                                        <!--time per patient only minute/hour-->
-                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
-                                            <div class="uk-input-group time-per-patient-chooser" data-uk-tooltip="" title="Time per patient">
-                                                <select name="time_per_patient">
-                                                    <option value="">Time per patient</option>
-                                                </select>
-                                                <span class="uk-input-group-addon">
-                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
-                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
-                                                </span>
-                                            </div>
-                                        </div>
 
-                                        <div class="uk-width-medium-1-2 parsley-row" ng-if="user_type == 'seller'">
-                                            <div class="uk-input-group speciality-chooser" data-uk-tooltip="" title="Speciality">
-                                                <select name="speciality[]" multiple>
-                                                    <option value="">Select speciality</option>
-                                                </select>
-                                                <span class="uk-input-group-addon">
-                                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
-                                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
+
+
+                                        <div class="uk-width-medium-1-2">
                                             <label for="second_contact">Second contact</label>
                                             <input class="md-input" type="tel" name="second_contact" id="second_contact" value="((user.second_contact))">
                                         </div>
@@ -103,7 +78,7 @@
                                             <input class="md-input" type="password"  id="password" name="password" autocomplete="new-password">
                                             <span class="password-show-button"><i class="material-icons md-icon">remove_red_eye</i> </span>
                                         </div>
-                                        <div class="uk-width-medium-1-2 parsley-row"  ng-if="controller_type != 'seller' && designation_switch">
+                                        <div class="uk-width-medium-1-2 parsley-row"  ng-if="designation_switch">
                                             <div class="uk-input-group tag-chooser" data-uk-tooltip="" title="Designation">
                                                 <select name="designation" required>
                                                     <option value="">Select Designation</option>
@@ -114,6 +89,7 @@
                                                 </span>
                                             </div>
                                         </div>
+
                                         <div class="uk-width-medium-1-2" ng-if="controller_type != 'seller'">
                                             <label for="joining_date">Joining date</label>
                                             <input class="md-input" type="text" id="joining_date" name="joining_date" value="((user.joining_date))" data-uk-datepicker="{format:'YYYY-MM-DD'}">
@@ -164,8 +140,25 @@
                                             <label for="address">Address</label>
                                             <input class="md-input"  type="text" id="address" name="address" value="((user.address))">
                                         </div>
-                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker') && (basic_info.logged_user_id !== user.user_id)" >
-                                            <label for="commission">Commission (%)</label>
+
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <label for="location">Location</label>
+                                            <input class="md-input" type="text" id="location" name="location" value="((user.location))">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <label for="website">Website</label>
+                                            <input class="md-input" type="text" id="website" name="website" value="((user.website))">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'seller'">
+                                            <label for="bank_information">Payment bank information</label>
+                                            <input class="md-input" type="text" id="bank_information" name="bank_information" value="((user.bank_information))">
+                                        </div>
+
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker' || controller_type == 'seller') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="commission">
+                                                <span ng-if="controller_type == 'seller'">COD charge</span>
+                                                <span ng-if="controller_type != 'seller'">Commission</span>
+                                                (%)</label>
                                             <input class="md-input" type="text" id="commission" name="commission" value="((user.commission))">
                                         </div>
 
@@ -196,10 +189,6 @@
                                             <input type="hidden" name="member_id" value="((user.member_id))">
                                             <input type="hidden" name="basic_salary" value="((user.basic_salary))">
                                         </div>
-                                        <div class="uk-width-medium-1-1" ng-if="controller_type == 'seller'">
-                                            <label for="expert">Biography</label>
-                                            <textarea id="description" ng-bind-html="((user.biography))" name="biography" ></textarea>
-                                        </div>
                                     </div>
 
                                     <div class="uk-grid uk-hidden-small" data-uk-grid-margin>
@@ -225,6 +214,13 @@
                                 <input ng-if="!user.active" type="checkbox" data-switchery id="user_edit_active" name="active" value="1">
                                 <label for="user_edit_active" class="inline-label">Active</label>
                             </div>
+
+                            <div class="uk-form-row">
+                                <input ng-if="user.parcel_create_permission" type="checkbox" checked data-switchery id="parcel_create_permission" name="parcel_create_permission" value="1">
+                                <input ng-if="!user.parcel_create_permission" type="checkbox" data-switchery id="parcel_create_permission" name="parcel_create_permission" value="1">
+                                <label for="parcel_create_permission" class="inline-label">Create parcel</label>
+                            </div>
+
                             <div class="" ng-if="mpo_switch" ng-init="mpo_switch_on()">
                                 <hr class="md-hr">
                                 <h5>Territory</h5>
@@ -306,8 +302,7 @@
                         </div>
 
 
-                        <h5 class="uk-margin-top" ng-if="controller_type == 'seller'">Achievement (image)</h5>
-                        <h5 class="uk-margin-top" ng-if="controller_type != 'seller'">Nid (image)</h5>
+                        <h5 class="uk-margin-top">Nid/Passport/License (image)</h5>
                         <div class="nid-image">
                             <input type="file" data-default-file="((user.nid))" class="dropify" name="nid" accept="image/*">
                         </div>

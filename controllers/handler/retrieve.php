@@ -664,6 +664,7 @@
             );
             return $return_object;
         }
+
         function next_member_id($type,$connection = null){
             $return_object = array(
                 "status" => 0,
@@ -977,7 +978,13 @@
 
 
                         }else{
-                            $return_object['messages'][] = "You are suspended now!";
+                            if (!$find['verify'] and $this->common->id_type_name($find['user_id']) == "seller"){
+                                $return_object['messages'][] = "Verification process running!";
+                            }
+                            else{
+                                $return_object['messages'][] = "You are suspended now!";
+                            }
+
                         }
                     }
 

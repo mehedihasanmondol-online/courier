@@ -6189,6 +6189,7 @@
         function public_pages(){
             $public_pages = array(
                 "add-controller/system_designer",
+                "merchant-registration",
                 "login",
                 "logout",
                 "profile",

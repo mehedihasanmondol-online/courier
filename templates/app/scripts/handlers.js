@@ -42,6 +42,7 @@ app.register.controller("controllers-contact-list",['$scope','$http','$rootScope
     else if(controller_type === "seller"){
         $scope.all_switch_off();
         $scope.seller_switch = 1;
+        $scope.page_title = "Merchant";
     }
     else if(controller_type === "worker"){
         $scope.all_switch_off();

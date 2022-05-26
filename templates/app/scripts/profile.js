@@ -25,6 +25,19 @@ app.register.controller("profile",['$scope','$http','$rootScope','service','$loc
                 }
             }
 
+            $timeout(function () {
+
+                $(".seller-verified").click(function () {
+                    Models.request_sender($http,"update","merchant_verify",function (response) {
+                        if (response.status){
+                            $route.reload();
+                            Models.notify("Verified");
+                        }
+                    },["'"+$scope.user.user_id+"'"]);
+                });
+
+            })
+
         },true);
     });
 }]);
