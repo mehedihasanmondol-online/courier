@@ -1667,9 +1667,17 @@
 
                             );
 
-                            $sender_info = $this->retriever->customer_vendor_info($invoice_bill_sql_data[':sender_id']);
+                            $sender_info = $this->retriever->simple_controller_info($invoice_bill_sql_data[':sender_id']);
                             if($sender_info){
-                                $invoice_bill_sql_data[':total_commission'] = $total_info['total_rate'] * $sender_info['commission'] / 100;
+                                $total_commission = 0;
+                                foreach ($invoice_items as $item){
+                                    if ($item[':cash_on_delivery']){
+                                        $total_commission += $item[':rate'] * $sender_info['commission'] / 100;
+
+                                    }
+                                }
+
+                                $invoice_bill_sql_data[':total_commission'] = $total_commission;
                                 $invoice_bill_sql_data[':commission_percent'] = $sender_info['commission'];
                             }
 
@@ -1689,8 +1697,6 @@
                                 $invoice_bill_sql_data[':active'] = 0;
                             }
 
-
-
                             //// send invoice_bill data
                             $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type,commission_percent,total_commission,delivery_agent,pickup_agent,instant_receive";
                             $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type,:commission_percent,:total_commission,:delivery_agent,:pickup_agent,:instant_receive";
@@ -1701,21 +1707,16 @@
                                 $item_send = $common->creator("invoice_bill_items",$item_columns,$item_values,$invoice_items,true);
                                 if ($item_send){
 
-                                    if ($common->logged_user_type() != "vendor_controller"){
+                                    if ($invoice_bill_data['sender_id']){
                                         $settings_instance = new Setting($common->connection);
                                         $settings_instance->update_property();
 
                                         $account_manager = new AccountsManager($common->connection,$document_id,$settings_instance->business_type_id,$logged_branch_id,1);
-                                        foreach ($invoice_items as $item){
-                                            $account_manager->add_registry(1,$invoice_bill_data['sender_id'] ? $invoice_bill_data['sender_id'] : $invoice_bill_data['receiver_id'],$invoice_bill_sql_data[':courier_area'],$item[':charge'],$item[':name'],'',join(",",array($invoice_bill_data['pickup_agent'],$invoice_bill_data['delivery_agent'])));
 
-                                            if ($item[':cash_on_delivery']){
-                                                $commission = $item[':rate'] * $sender_info['commission'] / 100;
-                                                $account_manager->add_registry(2,$invoice_bill_data['sender_id'],$invoice_bill_sql_data[':courier_area'],$commission,$item[':name'],'',join(",",array($invoice_bill_data['pickup_agent'],$invoice_bill_data['delivery_agent'])),$sender_info['commission']);
+                                        $account_manager->add_registry(1,$invoice_bill_data['sender_id'] ,$invoice_bill_sql_data[':courier_area'],$invoice_bill_sql_data[':total_charge'],"Delivery charge - ".$document_creator['member_id'],'',$invoice_bill_data['receiver_id']);
 
-                                            }
+                                        $account_manager->add_registry(2,$invoice_bill_data['sender_id'],$invoice_bill_sql_data[':courier_area'],$invoice_bill_sql_data[':total_commission'],"Cash on delivery commission",'',$invoice_bill_data['receiver_id'],$sender_info['commission']);
 
-                                        }
                                         $account_manager->execute();
                                     }
 
@@ -2306,7 +2307,7 @@
                 $invoice_info = $this->common->retriever("invoice_bills",
                     "customer_vendors.mobile,invoice_bills.confirm,
                 invoice_bills.confirmation_code,invoice_bills.confirmation_expire,invoice_bills.total_return,
-                invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id
+                invoice_bills.delivery_agent,invoice_bills.total_charge,invoice_bills.receiver_id,documents.branch_id,documents.document_id,documents.member_id
                 ",
                     $sql,array(
                     ":document_row_id" => $document_row_id
@@ -2333,11 +2334,11 @@
                                     $settings->update_property();
                                     $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
 
-                                    $account_manager->add_registry(4,$sale_info['delivery_agent'],'',$commission,"delivery commission",'',$sale_info['delivery_agent'],$sale_info['total_charge']);
+                                    $account_manager->add_registry(7,$sale_info['delivery_agent'],'',$commission,"Delivery commission - ".$sale_info['member_id'],'',$sale_info['receiver_id'],$sale_info['total_charge']);
 
                                     if ($sale_info['total_return'] and $agent_info['return_commission']){
                                         $return_commission = (new NumberAction())->amount($sale_info['total_return'] * $agent_info['return_commission'] / 100);
-                                        $account_manager->add_registry(6,$sale_info['delivery_agent'],'',$return_commission,"delivery return fine commission",'',$sale_info['delivery_agent'],$sale_info['total_return']);
+                                        $account_manager->add_registry(6,$sale_info['delivery_agent'],'',$return_commission,"Delivery return fine commission - ".$sale_info['member_id'],'',$sale_info['receiver_id'],$sale_info['total_return']);
 
                                     }
                                     $result = $account_manager->execute();
@@ -2433,7 +2434,7 @@
                     $sale_info = array();
 
                     if ($status == "received"){
-                        $sale_info = $this->common->retriever("documents","invoice_bills.pickup_agent,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id",
+                        $sale_info = $this->common->retriever("documents","invoice_bills.pickup_agent,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id,documents.member_id",
                             "
                             left join invoice_bills on invoice_bills.document_row_id = documents.id 
                             where documents.id = :document_id
@@ -2449,7 +2450,7 @@
                                 $settings = new Setting($this->common->connection);
                                 $settings->update_property();
                                 $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
-                                $account_manager->add_registry(4,$sale_info['pickup_agent'],'',$commission,"Pickup commission",'',$sale_info['pickup_agent'],$sale_info['total_charge']);
+                                $account_manager->add_registry(4,$sale_info['pickup_agent'],'',$commission,"Pickup commission - ".$sale_info['member_id'],'',$sale_info['receiver_id'],$sale_info['total_charge']);
                                 $result = $account_manager->execute();
                                 if (!$result->status){
                                     $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
@@ -2459,6 +2460,33 @@
                         }
 
                     }
+                    elseif ($status == "shipped"){
+                        $sale_info = $this->common->retriever("documents","invoice_bills.delivery_agent,invoice_bills.sender_id,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id,documents.member_id",
+                            "
+                            left join invoice_bills on invoice_bills.document_row_id = documents.id 
+                            where documents.id = :document_id
+                        ",array(
+                                ":document_id" => $document_row_id
+                            ));
+
+
+                        $settings = new Setting($this->common->connection);
+                        $settings->update_property();
+                        $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
+
+
+                        if (!$sale_info['sender_id']){
+                            $account_manager->add_registry(1,$sale_info['delivery_agent'],'',$sale_info['total_charge'],"Delivery charge - ".$sale_info['member_id'],'',$sale_info['receiver_id']);
+
+                        }
+
+                        $result = $account_manager->execute();
+                        if (!$result->status){
+                            $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
+                        }
+
+                    }
+
 
                     if (!$common->error_in_object($return_object)){
                         $note = "";
@@ -7707,8 +7735,8 @@
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.total_charge,invoice_bills.coordinator,
-                    documents.branch_id
+                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.total_charge,invoice_bills.delivery_agent,
+                    documents.branch_id,documents.member_id
                     ";
                 $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
                     ":id" => $document_row_id
@@ -7757,17 +7785,15 @@
 
                                 $this->add_invoice_status($document_row_id,"return");
 
-                                if ($invoice_info['sender_id']){
-                                    $sale_info = $invoice_info;
+                                $sale_info = $invoice_info;
 
-                                    $settings = new Setting($this->common->connection);
-                                    $settings->update_property();
-                                    $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
-                                    $account_manager->add_registry(5,$invoice_info['sender_id'] ? $invoice_info['sender_id'] : $invoice_info['receiver_id'],'',$amount,"Pickup commission",'','',0);
-                                    $result = $account_manager->execute();
-                                    if (!$result->status){
-                                        $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
-                                    }
+                                $settings = new Setting($this->common->connection);
+                                $settings->update_property();
+                                $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
+                                $account_manager->add_registry(5,$invoice_info['sender_id'] ? $invoice_info['sender_id'] : $invoice_info['delivery_agent'],'',$amount,"Return fine - ".$sale_info['member_id'],'','',0);
+                                $result = $account_manager->execute();
+                                if (!$result->status){
+                                    $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
                                 }
 
 
@@ -8212,7 +8238,7 @@
                     $sql_data = array(
                         ":document_row_id" => $document_row_id
                     );
-                    $columns = "invoice_bills.*";
+                    $columns = "invoice_bills.*,invoice_bills.delivery_agent as receiver_id";
                     $table_name = "invoice_bills";
                     $activity_name = "parcel_payment";
                     if (isset($_REQUEST['document_sub_type'])){

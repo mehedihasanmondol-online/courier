@@ -432,6 +432,11 @@
                                 <th>Net payable amount</th>
                                 <td class="uk-text-right uk-text-bold">{{net_payable_amount}} {{currency}}</td>
                             </tr>
+                            <tr>
+                                <th class=" uk-text-primary">Due amount</th>
+                                <td class="uk-text-right uk-text-bold uk-text-primary">{{due_amount}} {{currency}}</td>
+                            </tr>
+
                         </table>
 
                     </div>
@@ -584,7 +589,7 @@
                     </div>
                     <div class="user-info" data-user-type="customer"></div>
                 </div>
-                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                {{#ifCond logged_user_type '!==' 'seller' }}
                 <div class="uk-width-medium-5-10">
                     <div class="uk-text-center vendor-input-button">
                         <button type="button" class="md-btn md-btn-small"><i class="material-icons">control_point_duplicate</i> Merchant</button>

@@ -168,12 +168,12 @@ app.register.controller("transactions_report",['$scope','$http','$rootScope','se
                                 element:".reference-selectize",
                                 key_name:"reference",
                                 sale_reference:true,
-                                controller_type:"worker"
                             });
 
                             Models.customer_vendor_finder($http,$rootScope,{
                                 key_name:"document_customer_vendor",
                                 element:".end-user-finder",
+                                user_type:"customer",
                                 onInitialize:function (instance) {
                                     instance.addOption({
                                         label:"All",

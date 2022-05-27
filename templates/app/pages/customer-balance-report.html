@@ -19,9 +19,9 @@
                     <div class="uk-grid" data-uk-grid-margin="">
 
                         <div class="uk-width-medium-1-4">
-                            <div  data-uk-tooltip="" title="Customer">
-                                <select class="end-user-finder double-selectize-height" name="customer_id">
-                                    <option value="">Customer</option>
+                            <div  data-uk-tooltip="" title="Agent">
+                                <select class="controller-finder double-selectize-height" name="user_id">
+                                    <option value="">Agent</option>
                                 </select>
                             </div>
                         </div>
@@ -73,22 +73,6 @@
 
                     <div class="uk-text-center md-bg-grey-100 uk-margin-top calculation-summery">
                         <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom">Customer due</span>
-                            <span class="uk-display-block md-24">((equation.total_due)) ((currency))</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom"> </span>
-                            <span class="uk-display-block md-24">-</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom">Customer advance</span>
-                            <span class="uk-display-block md-24">((equation.total_advance)) ((currency))</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom"></span>
-                            <span class="uk-display-block md-24">=</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                             <span class="uk-display-block uk-margin-bottom">Net to be received</span>
                             <span class="uk-display-block md-24">((equation.net_balance)) ((currency))</span>
                         </div>
@@ -103,7 +87,7 @@
                             <thead>
                             <tr>
                                 <th>Name</th>
-                                <th>Address</th>
+                                <th>Department</th>
                                 <th>Mobile</th>
                                 <th class="uk-text-right">Balance</th>
 
@@ -112,7 +96,7 @@
                             <tbody>
                             <tr ng-repeat="row in rows">
                                 <td>((row.name))</td>
-                                <td>((row.address))</td>
+                                <td>((row.department))</td>
                                 <td>((row.mobile))</td>
                                 <td class="uk-text-right">((row.balance)) ((currency))</td>
                             </tr>
@@ -159,7 +143,7 @@
     {{#each this}}
     <tr class="data-row">
         <td>{{name}}</td>
-        <td>{{address}}</td>
+        <td>{{department}}</td>
         <td>{{mobile}}</td>
         <td class="uk-text-right">{{balance}} {{currency}}</td>
     </tr>

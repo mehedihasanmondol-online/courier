@@ -15,7 +15,7 @@ app.register.controller("customer_balance_report",['$scope','$http','$rootScope'
                     let other = {
                         form_name:".report-form"
                     };
-                    Models.request_sender($http,"get","customer_balance_report",function (response) {
+                    Models.request_sender($http,"get","to_be_received_balance_report",function (response) {
                         // console.log(response);
                         $scope.report_switch = 1;
                         $timeout(function () {
@@ -111,7 +111,7 @@ app.register.controller("customer_balance_report",['$scope','$http','$rootScope'
                     let other = {
                         form_name:".report-form"
                     };
-                    Models.request_sender($http,"get","customer_balance_report",function (response) {
+                    Models.request_sender($http,"get","to_be_received_balance_report",function (response) {
                         if (response.status){
                             Models.file_downloader($http,response,function () {
 
@@ -121,26 +121,12 @@ app.register.controller("customer_balance_report",['$scope','$http','$rootScope'
 
                 };
 
-                Models.customer_vendor_finder($http,$rootScope,{
-                    key_name:"document_customer_vendor",
-                    element:".end-user-finder",
-                    onInitialize:function (instance) {
-                        // instance.addOption({
-                        //     label:"All",
-                        //     value:"all",
-                        //     name:"All",
-                        //     address:"",
-                        //     user_type:"",
-                        //     mobile:""
-                        //
-                        // });
-                        //
-                        // instance.setValue('all');
-                        // if (user_id !== undefined){
-                        //     instance.setValue(user_id);
-                        // }
-                    }
+                Models.controller_finder($http,$rootScope,{
+                    key_name:"reference",
+                    sale_reference:true,
+                    onInitialize:function () {
 
+                    }
                 });
 
                 Models.custom_selectize(".amount-type-selectize",{

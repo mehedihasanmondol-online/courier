@@ -904,12 +904,17 @@ altair_documents  = {
                             }
                         }
                     });
-                    Models.customer_vendor_finder($http,$scope.root,{
-                        key_name:"document_vendor",
-                        element:".vendor-finder",
-                        user_type:"vendor",
 
+
+                    Models.controller_finder($http,$scope.root,{
+                        key_name:"merchant",
+                        element:".vendor-finder",
+                        controller_type:'seller',
+                        onInitialize:function () {
+
+                        }
                     });
+
                     Models.custom_selectize(".area-selector",{
                         onInitialize:function () {
                             let that = this;

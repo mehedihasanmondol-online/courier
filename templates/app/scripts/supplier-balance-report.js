@@ -15,7 +15,7 @@ app.register.controller("supplier_balance_report",['$scope','$http','$rootScope'
                     let other = {
                         form_name:".report-form"
                     };
-                    Models.request_sender($http,"get","rider_balance_report",function (response) {
+                    Models.request_sender($http,"get","to_be_paid_balance_report",function (response) {
                         // console.log(response);
                         $scope.report_switch = 1;
                         $timeout(function () {
@@ -111,7 +111,7 @@ app.register.controller("supplier_balance_report",['$scope','$http','$rootScope'
                     let other = {
                         form_name:".report-form"
                     };
-                    Models.request_sender($http,"get","rider_balance_report",function (response) {
+                    Models.request_sender($http,"get","to_be_paid_balance_report",function (response) {
                         if (response.status){
                             Models.file_downloader($http,response,function () {
 
@@ -121,18 +121,9 @@ app.register.controller("supplier_balance_report",['$scope','$http','$rootScope'
 
                 };
 
-                Models.customer_vendor_finder($http,$rootScope,{
-                    key_name:"document_customer_vendor",
-                    element:".end-user-finder",
-                    user_type:"vendor"
-
-                });
-
-
                 Models.controller_finder($http,$rootScope,{
                     key_name:"reference",
                     sale_reference:true,
-                    controller_type:"worker",
                     onInitialize:function () {
 
                     }

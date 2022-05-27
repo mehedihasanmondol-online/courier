@@ -5701,8 +5701,6 @@
                     $invoice_data['return_delivery_possible'] = 1;
                 }
 
-
-
                 if ($all_info){
                     $confirm_code_available = false;
                     if ($invoice_data['confirmation_expire'] > $this->common->custom_time()){
@@ -5811,15 +5809,15 @@
                     $invoice_data['items'] = $find_items;
                     $grand_total = $this->common->amount($invoice_data['grand_total']);
                     $round_amount = $this->common->amount($invoice_data['round_amount']);
-                    $net_payable_amount = $invoice_data['net_payable_amount'];
+
 
                     $payable_amount_as_words = $this->common->convertNumberToWord($invoice_data['net_payable_amount']);
                     $invoice_data['amount_as_words'] = $payable_amount_as_words;
                     /// make 2 digit total info
                     $invoice_data['grand_total'] = $grand_total;
                     $invoice_data['round_amount'] = $round_amount;
-                    $invoice_data['total_return'] = $this->common->amount($invoice_data['total_return']);;
-                    $invoice_data['net_payable_amount'] = $net_payable_amount;
+                    $invoice_data['total_return'] = $this->common->amount($invoice_data['total_return']);
+                    $invoice_data['due_amount'] = $invoice_data['net_payable_amount'] - $invoice_data['total_paid_amount'];
 
                     if ($all_info){
                         //// support images
@@ -8746,6 +8744,17 @@
                     $sql .= " and controllers.user_id like :user_id ";
                     $sql_data[':user_id'] = $this->common->id_type($controller_type)."%";
                 }
+
+                $sale_reference = $_REQUEST['sale_reference'] ?? false;
+                if ($sale_reference){
+                    $sql .= " and (controllers.user_id like :rider_user_id or controllers.user_id like :seller_user_id) ";
+                    $sql_data[':rider_user_id'] = $this->common->id_type('worker')."%";
+                    $sql_data[':seller_user_id'] = $this->common->id_type('seller')."%";
+
+
+                }
+                
+
                 $designation = isset($_REQUEST['designation']) ? $_REQUEST['designation'] : "";
                 if ($designation){
                     $sql .= " and designation_info.tag = :designation ";
@@ -8763,8 +8772,23 @@
                 $limit = 100;
                 $sql .= " limit $skip,$limit ";
 
+
                 $columns = "controllers.*,designation_info.tag as designation,department_info.tag as department";
                 $controllers = $this->common->retriever("controllers",$columns,$sql,$sql_data,true);
+                foreach ($controllers as $index => $item){
+                    $item['user_type'] = $this->common->id_type_name($item['user_id']);
+
+                    if ($item['user_type'] == 'worker'){
+                        $controllers[$index]['designation'] = $item['department'];
+                        $item['user_type'] = "rider";
+                    }
+                    elseif ($item['user_type'] == 'seller'){
+                        $controllers[$index]['designation'] = $item['mobile'];
+                        $item['user_type'] = "merchant";
+                    }
+                    $controllers[$index]['user_type'] = $item['user_type'];
+
+                }
 
 
                 $return_object['find_data'] = $controllers;
@@ -14276,14 +14300,11 @@
         function sale_report($export=false){
             return (new SaleReport())->get_report($export)->conclusion();
         }
-        function customer_balance_report($export=false){
-            return (new CustomerBalanceReport())->get_report($export)->conclusion();
+        function to_be_received_balance_report($export=false){
+            return (new ToBeReceivedBalanceReport())->get_report($export)->conclusion();
         }
-        function supplier_balance_report($export=false){
-            return (new SupplierBalanceReport())->get_report($export)->conclusion();
-        }
-        function rider_balance_report($export=false){
-            return (new RiderBalanceReport())->get_report($export)->conclusion();
+        function to_be_paid_balance_report($export=false){
+            return (new ToBePaidBalanceReport())->get_report($export)->conclusion();
         }
         function get_document_element_maps($business_type_id){
             $debugger = new Debugger();

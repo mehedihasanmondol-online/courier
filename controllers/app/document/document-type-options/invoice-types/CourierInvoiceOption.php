@@ -16,9 +16,10 @@ class CourierInvoiceOption
             $this->add_element("delivery charge",1);
             $this->add_element("cash on delivery commission",2);
             $this->add_element("collection",3,'secondary_account');
-            $this->add_element("rider commission",4);
+            $this->add_element("Pickup rider commission",4);
             $this->add_element("return fine",5);
             $this->add_element("return fine commission",6);
+            $this->add_element("Delivery rider commission",7);
 
 
         }

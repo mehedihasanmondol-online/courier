@@ -10366,6 +10366,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         element:".controller-finder",
         controller_type:null,
         designation:null,
+        sale_reference:false,
         department:null,
         set_first:false,
         onChange:function () {
@@ -10373,6 +10374,23 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         },
         onInitialize:function () {
 
+        },
+        add_options:function (instance,options) {
+            let groups = [];
+
+            for (let item of options){
+                item.label = item.name;
+                item.value = item.user_id;
+                instance.addOption(item);
+                groups.push(item.user_type);
+            }
+            groups = Models.unique_array(groups);
+            for (let group_name of groups){
+                instance.addOptionGroup(group_name,{
+                    value:group_name,
+                    label:Models.readable_text(group_name),
+                });
+            }
         }
     };
 
@@ -10408,6 +10426,11 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         if (default_options.department){
             other.data.department = default_options.department;
         }
+
+        if (default_options.sale_reference){
+            other.data.sale_reference = default_options.sale_reference;
+        }
+
         
 
 
@@ -10426,11 +10449,8 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
 
                 key_data.items = key_data.items.concat(response.find_data);
 
-                for (let item of response.find_data){
-                    item.label = item.name;
-                    item.value = item.user_id;
-                    that.addOption(item);
-                }
+                default_options.add_options(that,response.find_data);
+
 
                 call_back(response.find_data);
 
@@ -10447,6 +10467,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
         //         speciality: "",
         //     }
         // },
+        optgroupField:"user_type",
         onChange:function(value){
             default_options.onChange(value,this);
             Models.selectize_height_reinitialized(this);
@@ -10481,15 +10502,9 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
             }
             else{
 
-                for (let item of items){
-                    item.label = item.name;
-                    item.value = item.user_id;
-                    that.addOption(item);
-                    if (item.user_id === default_value){
-                        that.setValue(item.user_id);
+                default_options.add_options(that,items);
+                that.setValue(default_value);
 
-                    }
-                }
 
                 if (default_options.set_first){
                     that.setValue(items[0].user_id);
@@ -10521,16 +10536,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
             option: function(data, escape) {
                 let template = '<div class="option">';
                 template += escape(data.label);
-                if (default_options.controller_type === "seller"){
-                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.speciality) ;
-                    if (data.expert != ""){
-                        template += "-"+escape(data.expert);
-                    }
-                    template += '</span>';
-                }
-                else{
-                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
-                }
+                template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
                 template += '</div>';
                 return template;
 
@@ -10538,16 +10544,7 @@ Models.controller_finder = function ($http,$rootScope,options = {}) {
             item: function(data, escape) {
                 let template = '<div class="item">';
                 template += escape(data.label);
-                if (default_options.controller_type === "seller"){
-                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.speciality) ;
-                    if (data.expert != ""){
-                        template += "-"+escape(data.expert);
-                    }
-                    template += '</span>';
-                }
-                else{
-                    template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
-                }
+                template += '<span class="uk-display-block uk-text-small uk-text-muted">' + escape(data.designation) + ''+'</span>';
                 template += '</div>';
                 return template;
             }

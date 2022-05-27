@@ -3469,7 +3469,7 @@
                 );
 
                 $document_table_name = "invoice_bills";
-                $columns = "payment_requests.*,invoice_bills.receiver_id,invoice_bills.sender_id";
+                $columns = "payment_requests.*,invoice_bills.delivery_agent as receiver_id,invoice_bills.sender_id";
                 if ($document_type == "receipt"){
                     $sql = "left join receipts on receipts.document_row_id=payment_requests.document_row_id 
                                 where payment_requests.id=:id";

@@ -19,21 +19,12 @@
                     <div class="uk-grid" data-uk-grid-margin="">
 
                         <div class="uk-width-medium-1-4">
-                            <div  data-uk-tooltip="" title="Supplier">
+                            <div  data-uk-tooltip="" title="Agent">
                                 <select class="controller-finder double-selectize-height" name="user_id">
-                                    <option value="">Rider</option>
+                                    <option value="">Agent</option>
                                 </select>
                             </div>
                         </div>
-
-                        <div class="uk-width-medium-1-4">
-                            <div  data-uk-tooltip="" title="Customer">
-                                <select class="end-user-finder double-selectize-height" name="vendor_id">
-                                    <option value="">Merchant</option>
-                                </select>
-                            </div>
-                        </div>
-
                         <div class="uk-width-medium-1-4" data-uk-tooltip="" title="Status">
                             <select class="status-selectize double-selectize-height" name="active">
                                 <option value="">Status</option>
@@ -80,22 +71,6 @@
                     </div>
 
                     <div class="uk-text-center md-bg-grey-100 uk-margin-top calculation-summery">
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom">Business due</span>
-                            <span class="uk-display-block md-24">((equation.total_due)) ((currency))</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom"> </span>
-                            <span class="uk-display-block md-24">-</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom">Business advance</span>
-                            <span class="uk-display-block md-24">((equation.total_advance)) ((currency))</span>
-                        </div>
-                        <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
-                            <span class="uk-display-block uk-margin-bottom"></span>
-                            <span class="uk-display-block md-24">=</span>
-                        </div>
                         <div class="uk-display-inline-block uk-margin-top uk-margin-bottom uk-margin-right">
                             <span class="uk-display-block uk-margin-bottom">Net to be paid out</span>
                             <span class="uk-display-block md-24">((equation.net_balance)) ((currency))</span>
