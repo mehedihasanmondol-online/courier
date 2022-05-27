@@ -12,7 +12,7 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
 
     Models.get_basic_info($http,$rootScope,function () {
         $scope.logged_user_type = Models.logged_user_type($rootScope);
-        if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer") {
+        if ($scope.logged_user_type === "admin" || $scope.logged_user_type === "system_designer" || $scope.logged_user_type === "seller") {
             if (!$scope.preview){
                 $scope.dashboard = 1;
             }
@@ -42,23 +42,35 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
                                     link: "#",
                                     card_type: "peity_visitors",
                                 },
-                                {
-                                    name: "Estimate earning",
-                                    total: respopnse.total_estimate_earning.total,
-                                    data: respopnse.total_estimate_earning.data,
-                                    link: "#",
-                                    card_type: "peity_visitors",
-                                },
-                                {
-                                    name: "Collection",
-                                    total: respopnse.total_collection.total,
-                                    data: respopnse.total_collection.data,
-                                    link: "#",
-                                    card_type: "peity_visitors",
-                                },
+
+
 
 
                             ];
+                            if (respopnse.total_estimate_earning !== undefined){
+                                target_events.push(
+                                    {
+                                        name: "Estimate earning",
+                                        total: respopnse.total_estimate_earning.total,
+                                        data: respopnse.total_estimate_earning.data,
+                                        link: "#",
+                                        card_type: "peity_visitors",
+                                    }
+                                );
+                            }
+
+                            if (respopnse.total_collection !== undefined){
+                                target_events.push(
+                                    {
+                                        name: "Collection",
+                                        total: respopnse.total_collection.total,
+                                        data: respopnse.total_collection.data,
+                                        link: "#",
+                                        card_type: "peity_visitors",
+                                    },
+                                );
+                            }
+
                             let peity_chart = Models.peity_charts_init();
                             let card_template = $(".info-card").html();
 

@@ -261,34 +261,12 @@
                 $user_info["permission_branches"] = $permission_branches;
 
                 /// get territory if the user type is worker
-                if ($user_id_type_name == "worker"){
-//                    $sql = "left join tags on tags.id = worker_territories.territory_id
-//                    where worker_territories.worker_id=:worker_id";
-//                    $sql_data = array(
-//                        ":worker_id" => $user_id
-//                    );
-//                    $columns = '*,worker_territories.id';
-//                    $territories = $this->common->retriever("worker_territories",$columns,$sql,$sql_data,true);
-//                    $territory_ids = array();
-//                    $territory_names = array();
-//                    foreach ($territories as $territory){
-//                        $territory_ids[] = $territory['territory_id'];
-//                        $territory_names[] = $territory['tag'];
-//                    }
-//                    $user_info['territory_ids'] = $territory_ids;
-//                    $user_info['territory_names'] = join(", ",$territory_names);
-//                    $user_info['territories'] = $territories;
-                }
-                elseif($user_id_type_name == "customer_controller" || $user_id_type_name == "vendor_controller"){
-                    $customer_info = $this->common->retriever("customer_vendors","customer_vendors.member_id,customer_vendors.user_id,customer_vendors.commission, balance_update.accural_balance as balance",
+                if($user_id_type_name == "customer_controller"){
+                    $customer_info = $this->common->retriever("customer_vendors","customer_vendors.member_id,customer_vendors.user_id,customer_vendors.commission",
                         "
-                        left join accounts_last_updates as balance_update on balance_update.user_id = customer_vendors.user_id and 
-                        balance_update.account_id = :receivable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
-                        balance_update.additional_service_id = '' and balance_update.connector_id = ''   
                         
                         where controller_id = :user_id",array(
-                        ":user_id" => $user_id,
-                        ":receivable_account_id" => (new AccountsMask($this->common->connection))->get_receivable_account()
+                        ":user_id" => $user_id
                     ));
 
 
@@ -297,30 +275,8 @@
                         $user_info['customer_member_id'] = $customer_info['member_id'];
                         $user_info['customer_id'] = $customer_info['user_id'];
                         $user_info['commission'] = $customer_info['commission'];
-                        $number_instance = new NumberAction();
-                        $user_info['balance'] = $number_instance->negative_number($number_instance->amount($customer_info['balance']));
                     }
                 }
-                elseif($user_id_type_name == "worker"){
-                    $balance_info = $this->common->retriever("accounts_last_updates as balance_update on balance_update",
-                        "balance_update.accural_balance as balance",
-                        "
-                         balance_update.account_id = :payable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
-                         balance_update.additional_service_id = '' and balance_update.connector_id = ''   
-                        
-                        where user_id = :user_id",array(
-                        ":user_id" => $user_id,
-                        ":payable_account_id" => (new AccountsMask($this->common->connection))->get_payable_account()
-                    ));
-
-
-                    if ($balance_info){
-                        $number_instance = new NumberAction();
-                        $user_info['balance'] = $number_instance->amount($balance_info['balance']);
-                    }
-                }
-
-
 
 
                 return $user_info;
@@ -331,24 +287,43 @@
         function simple_controller_info($user_id,$columns="*"){
             $sql = "
              left join accounts_last_updates as balance_update on balance_update.user_id = controllers.user_id and 
-             balance_update.account_id = :payable_account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
+             balance_update.account_id = :account_id and balance_update.branch_id = '' and balance_update.service_id = '' and 
              balance_update.additional_service_id = '' and balance_update.connector_id = ''   
              
             where controllers.user_id = :user_id";
             $sql_data = array(
                 ":user_id" => $user_id,
-                ":payable_account_id" => (new AccountsMask($this->common->connection))->get_payable_account(),
+                ":account_id" => '',
             );
+
+            $id_type_name = $this->common->id_type_name($user_id);
+            $department = $this->get_profile_department($user_id);
+
+            if ($department == 'Pickup'){
+                $sql_data[':account_id'] = (new AccountsMask($this->common->connection))->get_payable_account();
+            }
+            elseif ($department == "Delivery" or $id_type_name == "seller"){
+                $sql_data[':account_id'] = (new AccountsMask($this->common->connection))->get_receivable_account();
+            }
+
             if ($columns == "*"){
                 $columns = "controllers.*";
             }
             $columns .= ",balance_update.accural_balance as balance";
             $user = $this->common->retriever("controllers",$columns,$sql,$sql_data);
             if ($user){
-                $user['balance'] = (new NumberAction())->amount($user['balance']);
+
+                if ($department == "Delivery" or $id_type_name == "seller"){
+                    $number_instance = new NumberAction();
+                    $user['balance'] = $number_instance->negative_number($number_instance->amount($user['balance']));
+                }
+                else{
+                    $user['balance'] = (new NumberAction())->amount($user['balance']);
+                }
             }
             return $user;
         }
+
 
         function invoice_next_status($keyword){
             $sql = "inner join invoice_bills on invoice_bills.document_row_id = invoice_status.document_row_id 
@@ -1337,6 +1312,11 @@
                             $sql_data[':current_date'] = date("Y-m-d");
                             $sql .= " and documents.branch_id = :branch_id ";
                             $sql_data[':branch_id'] = $common->logged_branch_id();
+
+                            if ($common->logged_user_type() == "seller"){
+                                $sql .= " and invoice_bills.sender_id = :sender_id ";
+                                $sql_data[':sender_id'] = $common->logged_user_id();
+                            }
                         }
 
                         elseif ($table_name == "items"){
@@ -1798,9 +1778,9 @@
                         elseif ($table_name == "documents"){
                             $table_name_with_join .= " left join invoice_bills on invoice_bills.document_row_id = documents.id 
                             left join customer_vendors as customer on customer.user_id = invoice_bills.receiver_id 
-                            left join customer_vendors as vendor on vendor.user_id = invoice_bills.sender_id 
+                            left join controllers as vendor on vendor.user_id = invoice_bills.sender_id 
                             ";
-                            $columns = "documents.*,customer.name as receiver_name,customer.name as sender_name";
+                            $columns = "documents.*,customer.name as receiver_name,vendor.name as sender_name";
                         }
                         elseif ($table_name == "otp_tokens"){
                             $table_name_with_join .= " left join  controllers on controllers.mobile like otp_tokens.mobile ";
@@ -3355,7 +3335,7 @@
 
                     $sql .= "  inner join invoice_bills on invoice_bills.document_row_id=documents.id ";
                     $sql .= " left join customer_vendors on  customer_vendors.user_id = invoice_bills.receiver_id ";
-                    $sql .= " left join customer_vendors as vendor on  vendor.user_id = invoice_bills.sender_id ";
+                    $sql .= " left join controllers as vendor on  vendor.user_id = invoice_bills.sender_id ";
                     $sql .= " left join controllers on controllers.user_id = invoice_bills.coordinator  ";
                     $sql .= " left join invoice_status on invoice_status.document_row_id = invoice_bills.document_row_id and invoice_status.status = 'shipped'  ";
 
@@ -3437,7 +3417,7 @@
                 );
 
                 if ($_REQUEST['type_option'] == "courier_request"){
-                    if ($common->logged_user_type() != "vendor_controller"){
+                    if ($common->logged_user_type() != "seller"){
                         $sql .= "  and invoice_bills.active=:invoice_active ";
                         $sql_data[':invoice_active'] = 0;
                     }
@@ -3495,9 +3475,9 @@
                 elseif(isset($_REQUEST['document_id'])){
 
                 }
-                elseif($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                elseif($common->logged_user_type() == "seller" and $type_option == "courier"){
                     $sql .= " and invoice_bills.sender_id = :sender_id ";
-                    $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                    $sql_data[':sender_id']= $common->logged_user_id();
                 }
                 elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
                     $sql .= " and invoice_bills.receiver_id = :receiver_id ";
@@ -3529,8 +3509,8 @@
                     if ($common->id_type_name($common->logged_user_id()) == "worker"){
                         $sql_data[':user_id'] = $common->logged_user_id();
                     }
-                    elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
-                        $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                    elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                        $sql_data[':user_id'] = $common->logged_user_id();
                     }
 
 
@@ -3688,7 +3668,7 @@
                             }
                             elseif ($_REQUEST['type_option'] == "courier_request"){
                                 $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
-                                if ($common->logged_user_type() != "vendor_controller"){
+                                if ($common->logged_user_type() != "seller"){
                                     $sql .= " and invoice_bills.active = :active ";
                                     $sql_data[':active'] = 0;
                                 }
@@ -3717,8 +3697,8 @@
                                 if ($common->id_type_name($common->logged_user_id()) == "worker"){
                                     $sql_data[':user_id'] = $common->logged_user_id();
                                 }
-                                elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
-                                    $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                                elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                                    $sql_data[':user_id'] = $common->logged_user_id();
                                 }
 
 
@@ -3726,9 +3706,9 @@
 
 
                             //// don't join above condition
-                            if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                            if($common->logged_user_type() == "seller" and $type_option == "courier"){
                                 $sql .= " and invoice_bills.sender_id = :sender_id ";
-                                $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                                $sql_data[':sender_id']= $common->logged_user_id();
                             }
                             elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
                                 $sql .= " and invoice_bills.receiver_id = :receiver_id ";
@@ -3809,7 +3789,7 @@
                         }
                         elseif ($_REQUEST['type_option'] == "courier_request"){
                             $join_query .= " left join invoice_bills on invoice_bills.document_row_id = documents.id ";
-                            if ($common->logged_user_type() != "vendor_controller"){
+                            if ($common->logged_user_type() != "seller"){
                                 $sql .= " and invoice_bills.active = :active ";
                                 $sql_data[':active'] = 0;
                             }
@@ -3835,8 +3815,8 @@
                             if ($common->id_type_name($common->logged_user_id()) == "worker"){
                                 $sql_data[':user_id'] = $common->logged_user_id();
                             }
-                            elseif ($common->id_type_name($common->logged_user_id()) == "vendor_controller"){
-                                $sql_data[':user_id'] = $this->get_customer_id_by_controller_id($common->logged_user_id());
+                            elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                                $sql_data[':user_id'] = $common->logged_user_id();
                             }
 
 
@@ -3844,9 +3824,9 @@
 
 
                         //// don't join above condition
-                        if($common->logged_user_type() == "vendor_controller" and $type_option == "courier"){
+                        if($common->logged_user_type() == "seller" and $type_option == "courier"){
                             $sql .= " and invoice_bills.sender_id = :sender_id ";
-                            $sql_data[':sender_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
+                            $sql_data[':sender_id']= $common->logged_user_id();
                         }
                         elseif($common->logged_user_type() == "customer_controller" and $type_option == "courier"){
                             $sql .= " and invoice_bills.receiver_id = :receiver_id ";
@@ -9749,7 +9729,7 @@
                 'balance' => 0,
             );
             $logged_user_id = $this->common->logged_user_id();
-            $account_info = $this->get_customer_by_controller($logged_user_id);
+            $account_info = $this->simple_controller_info($logged_user_id);
             if ($account_info){
                 $info['balance'] = $account_info['balance'];
                 $sql = "where withdrawals.user_id = :user_id and withdrawals.active = :pending";
@@ -13722,8 +13702,17 @@
             $invoice_bills_sql .= " and documents.branch_id = :branch_id ";
             $prescription_sql_data[':branch_id'] = $logged_branch_id;
 
+            if ($this->common->logged_user_type() == "seller"){
+                $invoice_bills_sql .= " and invoice_bills.sender_id = :sender_id ";
+                $prescription_sql_data[':sender_id'] = $this->common->logged_user_id();
+            }
+
             $invoice_bills = $common->retriever("invoice_bills",$invoice_bills_columns,$invoice_bills_sql,$prescription_sql_data,true);
-            $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
+
+            if ($this->common->logged_user_type() == "admin" or $this->common->logged_user_type() == "system_designer" ){
+                $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
+
+            }
             $return_object['total_courier'] = $this->make_peity_visitor_data($invoice_bills,"amount");
             $return_object['total_delivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"delivered")),"amount");
 
@@ -13733,19 +13722,23 @@
                 $document_row_ids[] = $document['document_row_id'];
             }
             $join_document_row_ids = $common->sql_in_maker($document_row_ids);
-            /// total payments
-            $payments_sql = " left join payment_requests on payments.request_row_id = payment_requests.id 
+
+            if ($this->common->logged_user_type() == "admin" or $this->common->logged_user_type() == "system_designer" ){
+                /// total payments
+                $payments_sql = " left join payment_requests on payments.request_row_id = payment_requests.id 
             where payment_requests.document_row_id in($join_document_row_ids) and 
             date(payments.time) = :current_date";
-            $payments_columns = "time(payments.time) as date,payment_requests.amount";
-            $payment_sql_data = array(
-                ":current_date" => $current_date,
-            );
+                $payments_columns = "time(payments.time) as date,payment_requests.amount";
+                $payment_sql_data = array(
+                    ":current_date" => $current_date,
+                );
 
 
-            $payments = $common->retriever("payments",$payments_columns,$payments_sql,$payment_sql_data,true);
+                $payments = $common->retriever("payments",$payments_columns,$payments_sql,$payment_sql_data,true);
 
-            $return_object['total_collection'] = $this->make_peity_visitor_data($payments);
+                $return_object['total_collection'] = $this->make_peity_visitor_data($payments);
+            }
+
 
             if (!$common->error_in_object($return_object)){
                 $return_object['status'] = 1;

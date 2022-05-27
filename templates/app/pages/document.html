@@ -65,7 +65,7 @@
                                         <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
                                         <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
                                     </div>
-                                    <div class="uk-display-inline" ng-if="logged_user_type == 'vendor_controller'">
+                                    <div class="uk-display-inline" ng-if="logged_user_type == 'seller'">
                                         <span ng-if="document.invoice_active==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Pending</span>
                                         <span ng-if="document.invoice_active==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Accepted</span>
                                     </div>
@@ -157,7 +157,7 @@
                                     <span ng-if="document.delivery_status == 'partial_delivered'" class="uk-badge uk-badge-warning delivery-status">Partial delivered</span>
                                     <span ng-if="document.delivery_status == 'canceled'" class="uk-badge uk-badge-info delivery-status">Canceled</span>
                                 </div>
-                                <div class="uk-display-inline" ng-if="logged_user_type == 'vendor_controller'">
+                                <div class="uk-display-inline" ng-if="logged_user_type == 'seller'">
                                     <span ng-if="document.invoice_active==0" class="uk-badge uk-badge-danger uk-display-inline distribution-status">Pending</span>
                                     <span ng-if="document.invoice_active==1" class="uk-badge uk-badge-success uk-display-inline distribution-status">Accepted</span>
                                 </div>

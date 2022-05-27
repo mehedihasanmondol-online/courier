@@ -1695,7 +1695,7 @@ app.register.controller("data_table",['$scope','$http','$rootScope','service','$
                                     result = "<span class='uk-badge uk-badge-success delivery-status'>Delivered</span>";
                                 }
                                 else{
-                                    result = "<span class='uk-badge uk-badge-danger delivery-status'>Delivered</span>";
+                                    result = "<span class='uk-badge uk-badge-danger delivery-status'>Undelivered</span>";
                                 }
 
                                 return result;

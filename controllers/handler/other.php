@@ -3601,190 +3601,70 @@
             if ($common->error_in_object($return_object)){
                 return $return_object;
             }
+
+            /// reverse calculate accounts ending balance
             try{
-                if ($document_sub_type == "courier_request"){
-                    $document_sub_type = "courier";
-                }
-                /// initiate document data deleter function of this document sub type f
-                ///
-                //clu: every sub type deleter perform action for new entry, which as like document send using negative
-                // ex(account_manager,update stock data,update account information,update worker account information)
-                if ($document_sub_type == "cash_sale" or $document_sub_type == "cash_bill"){
-                    try{
-                        $delete = $this->cash_sale_bill_data_deleter($document_id);
+                /// document info
+                $simple_document_info = $common->retriever("documents","*","where document_id = :document_id",array(
+                    ":document_id" => $document_id
+                ));
 
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type." for ";
+                if ($simple_document_info){
+                    if ($simple_document_info['active'] == 3){
+                        $return_object['messages'][] = "Already deleted";
+                        return $return_object;
+                    }
+                    else if ($simple_document_info['delivery_status'] == 'delivered' and $simple_document_info['type_option'] == "courier"){
+                        $return_object['messages'][] = "Not deletable. Because delivered";
+                        return $return_object;
+                    }
+
+                    $settings_instance = new Setting($common->connection);
+                    $settings_instance->update_property();
+
+                    $document_type_option_id = 0;
+                    if ($simple_document_info['type_option'] == 'courier'){
+                        $document_type_option_id = 1;
+                    }
+                    elseif ($simple_document_info['type_option'] == 'merchant'){
+                        $document_type_option_id = 42;
+                    }
+                    elseif ($simple_document_info['type_option'] == 'rider'){
+                        $document_type_option_id = 43;
+                    }
+
+
+
+                    $account_manager = new AccountsDeleteAdjustment($this->common->connection,$document_id,$simple_document_info['branch_id'],$document_type_option_id);
+                    $result = $account_manager->execute();
+                    if (!$result->status){
+                        $return_object = $this->common->merge_return_objects($return_object,$result->conclusion());
+                    }
+                    else{
+                        // deactivate this document data
+                        $delete_sql = "active=:active where document_id = :document_id";
+                        $delete_sql_data = array(
+                            ":document_id" => $document_id,
+                            ":active" => 2
+                        );
+                        $document_delete = $common->modifier("documents",$delete_sql,$delete_sql_data);
+                        if (!$document_delete){
+                            $return_object['errors'][] = "Document delete error";
                         }
                         else{
-
-                            /// dependable delivery challans
-                            $r_sql = "left join documents on documents.id = delivery_challans.document_row_id 
-                            left join documents as parent on parent.id = delivery_challans.document_row_id_of  
-                            where documents.active != :delete and parent.document_id = :document_id ";
-                            $delivery_challans = $common->retriever("delivery_challans","documents.document_id,documents.type_option,documents.member_id",$r_sql,array(
-                                ":delete" => 2,
-                                ":document_id" => $document_id
-                            ),true);
-                            foreach ($delivery_challans as $delivery_challan){
-                                $delivery_delete = $this->document_deleter($delivery_challan['document_id'],$delivery_challan['type_option'],false);
-                                if (!$delivery_delete['status']){
-//                                    echo "Document delete error in ".$document_sub_type." of ".$delivery_challan['member_id'];
-                                    $return_object['errors'][] ="Document delete error in ".$document_sub_type." of ".$delivery_challan['member_id'];
-                                    $return_object = $common->merge_return_objects($return_object,$delivery_delete);
-                                }
+                            $action = "delete_".$document_sub_type;
+                            $add_activity = $common->add_activities($action,$document_id);
+                            if (!$add_activity){
+                                $return_object['errors'][] = "Activity not added";
                             }
+                            $return_object['status'] = 1;
 
 
+                            $return_object['document_row_id'] = $simple_document_info['id'];
                         }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
                     }
 
                 }
-                elseif ($document_sub_type == "sale_recognition" or $document_sub_type == "stock_recognition"){
-                    try{
-                        $delete = $this->recognition_data_deleter($document_id,$support_document_validation);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type." for ";
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif ($document_sub_type == "delivery_challan"){
-                    try{
-                        $delete = $this->delivery_challan_data_deleter($document_id,$support_document_validation);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type." for ";
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif ($document_sub_type == "delivery_change"){
-                    try{
-                        $delete = $this->change_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type." for ";
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-
-
-                elseif($document_sub_type == "gdn"){
-                    try{
-                        $delete = $this->gdn_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif($document_sub_type == "collection" or $document_sub_type == "payment"){
-                    try{
-                        $delete = $this->receipt_data_deleter($document_id,$support_document_validation);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif($document_sub_type == "one_time_service"){
-                    try{
-                        $delete = $this->service_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif($document_sub_type == "sms_recharge"){
-                    try{
-                        $delete = $this->sms_recharge_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-
-                elseif($document_sub_type == "sale_return" or $document_sub_type == "bill_return" ){
-                    try{
-                        $delete = $this->return_sale_bill_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-                elseif($document_sub_type == "undelivered_cancel"){
-                    try{
-                        $delete = $this->undelivered_cancel_data_deleter($document_id);
-                        if (!$delete){
-                            $return_object['errors'][] = "Document delete error in ".$document_sub_type;
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-
-
-                if (!$common->error_in_object($return_object)){
-                    /// reverse calculate accounts ending balance
-                    try{
-                        $accounts_calculate = $common->action_of_delete_accounts_endings($document_id,$common->logged_branch_id());
-                        if (!$accounts_calculate){
-                            $return_object['errors'][] = "Ending balance calculate failed";
-                        }
-                        else{
-                            // deactivate this document data
-                            $delete_sql = "active=:active where document_id = :document_id";
-                            $delete_sql_data = array(
-                                ":document_id" => $document_id,
-                                ":active" => 2
-                            );
-                            $document_delete = $common->modifier("documents",$delete_sql,$delete_sql_data);
-                            if (!$document_delete){
-                                $return_object['errors'][] = "Document delete error";
-                            }
-                            else{
-                                $action = "delete_".$document_sub_type;
-                                $add_activity = $common->add_activities($action,$document_id);
-                                if (!$add_activity){
-                                    $return_object['errors'][] = "Activity not added";
-                                }
-                                $return_object['status'] = 1;
-
-                                /// document info
-                                $simple_document_info = $common->retriever("documents","*","where document_id = :document_id",array(
-                                    ":document_id" => $document_id
-                                ));
-                                $return_object['document_row_id'] = $simple_document_info['id'];
-                            }
-                        }
-                    }catch (Exception $exception){
-                        $return_object['errors'][] = $exception->getMessage();
-                    }
-
-                }
-
 
             }catch (Exception $exception){
                 $return_object['errors'][] = $exception->getMessage();

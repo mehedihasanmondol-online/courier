@@ -3,7 +3,7 @@
     <div class="md-card-toolbar hidden-print">
         <div class="md-card-toolbar-actions hidden-print">
             {{#ifCond active '==' 0}}
-            {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+            {{#ifCond logged_user_type '!==' 'seller'}}
             <span data-uk-tooltip="" title="Confirm courier request"><i class="md-icon material-icons" id="document_request_confirm" data-id="{{document_row_id}}">assignment_turned_in</i></span>
             {{/ifCond}}
             {{/ifCond}}
@@ -609,7 +609,7 @@
                             <option value="">Location</option>
                         </select>
                     </div>
-                    {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+                    {{#ifCond logged_user_type '!==' 'seller'}}
                     <div class="uk-margin-top">
                         <input type="checkbox" name="instant_receive" checked id="instant_receive" value="1" data-md-icheck />
                         <label for="instant_receive" class="inline-label">Instant receive</label>
@@ -659,7 +659,7 @@
                 </div>
                 <div class="uk-width-medium-1-2">
                     <div class="uk-grid" data-uk-grid-margin>
-                        {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                        {{#ifCond logged_user_type '!==' 'seller' }}
                         <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Pickup agent">
                             <select class="pickup-agent-finder" name="pickup_agent">
                                 <option value="">Pickup agent</option>
@@ -667,7 +667,7 @@
                         </div>
                         {{/ifCond}}
 
-                        {{#ifCond logged_user_type '!==' 'vendor_controller' }}
+                        {{#ifCond logged_user_type '!==' 'seller' }}
                         <div class="uk-width-medium-1-1" data-uk-tooltip="" title="Delivery agent">
                             <select class="delivery-agent-finder" name="delivery_agent">
                                 <option value="">Delivery agent</option>
@@ -711,21 +711,20 @@
                     <input name="memo_number" class="md-input" value="{{memo_number}}">
                 </div>
 
-                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
-                <div class="uk-width-medium-1-3" data-uk-tooltip="" title="Pickup agent">
+
+                <div class="uk-width-medium-1-3 {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}}" data-uk-tooltip="" title="Pickup agent">
                     <select class="pickup-agent-finder" name="pickup_agent" data-default-value="{{pickup_agent}}">
                         <option value="">Pickup agent</option>
                     </select>
                 </div>
-                {{/ifCond}}
 
-                {{#ifCond logged_user_type '!==' 'vendor_controller' }}
-                <div class="uk-width-medium-1-3" data-uk-tooltip="" title="Delivery agent">
+
+                <div class="uk-width-medium-1-3  {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}}" data-uk-tooltip="" title="Delivery agent">
                     <select class="delivery-agent-finder" name="delivery_agent" data-default-value="{{delivery_agent}}">
                         <option value="">Delivery agent</option>
                     </select>
                 </div>
-                {{/ifCond}}
+
 
 
             </div>

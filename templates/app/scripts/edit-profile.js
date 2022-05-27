@@ -207,6 +207,10 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                     $scope.permission_branches_switch = 1;
                     $scope.designation_switch = 1;
                 }
+                else if ($scope.controller_type === "seller"){
+                    $scope.permission_branches_switch = 1;
+                }
+
 
 
                 // if multiple branch switch off . the branch selector hidden
@@ -225,7 +229,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                         $timeout(function () {
                             Models.tree_script_loader(function () {
                                 altair_tree.tree_a();
-                                if ($scope.controller_type === "admin" || $scope.controller_type === "worker"){
+                                if ($scope.controller_type === "admin" || $scope.controller_type === "worker" || $scope.controller_type === "seller"){
                                     altair_tree.tree_a(".access-permission-branches");
                                     altair_tree.tree_a(".access-permission-parts");
                                     if ($scope.controller_type === "admin"){
@@ -343,7 +347,7 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 }
 
                 // if ($scope.controller_type === "worker" || $scope.controller_type === "admin" || $scope.controller_type === "seller"){
-                if ($scope.controller_type === "worker" || $scope.controller_type === "admin"){
+                if ($scope.controller_type === "worker" || $scope.controller_type === "admin" || $scope.controller_type === "seller"){
                     // if multiple branch switch off . the branch selector hidden
                     let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
                     if(multiple_branch_setting){

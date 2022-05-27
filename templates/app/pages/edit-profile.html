@@ -221,19 +221,6 @@
                                 <label for="parcel_create_permission" class="inline-label">Create parcel</label>
                             </div>
 
-                            <div class="" ng-if="mpo_switch" ng-init="mpo_switch_on()">
-                                <hr class="md-hr">
-                                <h5>Territory</h5>
-                                <div class="uk-input-group territory-chooser" data-uk-tooltip="" title="Territory">
-                                    <select name="territory[]" required multiple>
-                                        <option value="">Select territory</option>
-                                    </select>
-                                    <span class="uk-input-group-addon">
-                                    <i class="material-icons md-icon uk-hidden delete" data-uk-tooltip="" title="Delete" data-ng-click="delete_tag()">delete_forever</i>
-                                    <i class="material-icons md-icon uk-hidden add" data-uk-tooltip="" title="Save" data-ng-click="add_tag()">save</i>
-                                </span>
-                                </div>
-                            </div>
 
                             <div class="uk-input-group uk-margin-top" ng-if="device_permission">
                                 <label>Permission to device number</label>
@@ -244,7 +231,7 @@
                             </div>
 
                             <div class="permission-branches" ng-if="permission_branches_switch">
-                                <h5 class="uk-margin-top">Permission to delivery center</h5>
+                                <h5 class="uk-margin-top">Branches</h5>
                                 <div class="access-permission-branches">
                                     <ul style="">
                                         <li class="folder" id="all">

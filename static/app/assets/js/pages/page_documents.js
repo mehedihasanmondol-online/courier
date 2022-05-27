@@ -1870,7 +1870,14 @@ altair_documents  = {
 
                 data.logged_user_type = Models.logged_user_type($scope.root);
                 data.edit = Models.permission_of_part($scope.document_sub_type+"_edit",$scope.root);
-                data.delete = Models.permission_of_part($scope.document_sub_type+"_delete",$scope.root);
+
+                if (data.logged_user_type === 'seller' && data.invoice_status.length){
+                    data.delete = 0;
+                }
+                else{
+                    data.delete = Models.permission_of_part($scope.document_sub_type+"_delete",$scope.root);
+                }
+
                 data.undelivered_cancel = Models.permission_of_part($scope.document_sub_type+"_undelivered_cancel",$scope.root);
                 // data.check = Models.permission_of_part($scope.document_sub_type+"_check",$scope.root);
                 // data.change = Models.permission_of_part($scope.document_sub_type+"_change",$scope.root);
@@ -1961,7 +1968,7 @@ altair_documents  = {
                 if (document_payment){
                     data.invoice_payment = 1;
                 }
-                if (data.logged_user_type === 'customer_controller' || data.logged_user_type == "vendor_controller"  || data.logged_user_type == "worker" ){
+                if (data.logged_user_type === 'customer_controller' || data.logged_user_type == "seller"  || data.logged_user_type == "worker" ){
                     data.invoice_payment = 0;
                 }
 

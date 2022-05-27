@@ -449,24 +449,7 @@
                     }
 
 
-                    if ($controller_type == "seller" and isset($_REQUEST['edit'])){
-                        $edit_user_id = "";
-                        if (isset($_REQUEST['user_id'])){
-                            $edit_user_id = $_REQUEST['user_id'];
-                        }
-                        $seller_branch_sql = "where incharge_person = :user_id and active != :delete";
-                        $branches = $this->common->retriever("branches","branch_id,name",$seller_branch_sql,array(
-                            ":user_id" => $edit_user_id,
-                            ":delete" => 2
-                        ),true);
 
-                    }
-                    elseif($controller_type == "seller" and !isset($_REQUEST['edit'])){
-                        $seller_branch_sql = "where branch_id = :branch_id";
-                        $branches = $this->common->retriever("branches","branch_id,name",$seller_branch_sql,array(
-                            ":branch_id" => $part_ids[0],
-                        ),true);
-                    }
                     $estimate_ids = $branches;
                     $user_id = "";
                     $type = "permission_branch";
@@ -500,7 +483,7 @@
                 }
             }
             //// check branch or access menu available or not
-            if($controller_type == "admin" or $controller_type == "worker"){
+            if($controller_type == "admin" or $controller_type == "worker" or $controller_type == "seller"){
                 if (!$same_user){
                     $multiple_branch = $software_info['multiple_branch'];
                     if ($multiple_branch){

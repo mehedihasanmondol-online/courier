@@ -15,7 +15,7 @@ app.register.controller("profile",['$scope','$http','$rootScope','service','$loc
             altair_uikit.reinitialize_grid_margin();
 
             if (Models.logged_user_id($rootScope) === $scope.user.user_id) {
-                if (Models.logged_user_type($rootScope) === "vendor_controller"){
+                if (Models.logged_user_type($rootScope) === "seller"){
                     $scope.wallet_switch = 1;
                     $scope.vendor_wallet = true;
                 }

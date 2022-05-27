@@ -64,9 +64,13 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                 $scope.permission_branches_switch = 1;
                 $scope.device_permission = 1;
             }
-            else if ($scope.controller_type === "worker"){
-                // $scope.permission_parts_switch = 1;
+            else if ($scope.controller_type === "worker" || $scope.controller_type === "seller"){
                 $scope.permission_branches_switch = 1;
+            }
+
+
+            if ($scope.registration){
+                $scope.permission_branches_switch = 0;
             }
 
 
@@ -109,11 +113,14 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
 
                         });
                     }
-                    else if ($scope.controller_type === "worker"){
+                    else if ($scope.controller_type === "worker" || $scope.controller_type === "seller"){
                         $timeout(function () {
-                            Models.tree_script_loader(function () {
-                                altair_tree.tree_a(".access-permission-branches");
-                            });
+                            if (!$scope.registration){
+                                Models.tree_script_loader(function () {
+                                    altair_tree.tree_a(".access-permission-branches");
+                                });
+                            }
+
 
                         });
                     }
@@ -313,18 +320,21 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                     ];
                     others.fancy_tree = tree;
                 }
-                if ($scope.controller_type === "worker" || $scope.controller_type === "admin"){
+                if ($scope.controller_type === "worker" || $scope.controller_type === "admin" || $scope.controller_type === "seller"){
                     // if multiple branch switch off . the branch selector hidden
-                    let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
-                    if(multiple_branch_setting){
-                        tree.push(
-                            {
-                                element_name:".access-permission-branches" ,
-                                selected_name:"permission_branches[]" ,
-                                active_name:"parent"
-                            }
-                        );
+                    if (!$scope.registration){
+                        let multiple_branch_setting = Models.software_setting_by_key("multiple_branch",$rootScope);
+                        if(multiple_branch_setting){
+                            tree.push(
+                                {
+                                    element_name:".access-permission-branches" ,
+                                    selected_name:"permission_branches[]" ,
+                                    active_name:"parent"
+                                }
+                            );
+                        }
                     }
+
                 }
 
 

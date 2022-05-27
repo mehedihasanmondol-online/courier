@@ -103,9 +103,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     $scope.document_add_permission = 0;
                     if (logged_user_type === "system_designer"){
                         $scope.default_document_sub_type = "courier";
-                        if (logged_user_type === "vendor_controller"){
-                            $scope.default_document_sub_type = "courier_request";
-                        }
+
                         if ($scope.doc_type === "bill"){
                             $scope.default_document_sub_type = "cash_bill";
                         }
@@ -130,13 +128,17 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         }
 
                     }
+                    if (logged_user_type === "seller"){
+                        $scope.default_document_sub_type = "courier_request";
+
+                    }
 
                     if ($scope.customer_payments){
                         $scope.default_document_sub_type = "one_time_service";
                     }
                     let url_document_sub_type = $routeParams.document_sub_type;
                     if (url_document_sub_type !== undefined){
-                        if (logged_user_type !== "system_designer" && logged_user_type !== "vendor_controller" && logged_user_type !== "worker"){
+                        if (logged_user_type !== "system_designer" && logged_user_type !== "seller" && logged_user_type !== "worker"){
 
                             if (Models.menu_permission($scope.doc_type+"/"+url_document_sub_type,$rootScope)){
                                 $scope.default_document_sub_type = url_document_sub_type;
@@ -173,7 +175,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
                         $scope.default_document_sub_type = 'rider';
                     }
-                    else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "vendor_controller"){
+                    else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "seller"){
                         $scope.default_document_sub_type = 'merchant';
                     }
 
@@ -203,7 +205,8 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         "delivery_change",
                         "undelivered_cancel",
                     ];
-                    if (logged_user_type === "vendor_controller"){
+
+                    if (logged_user_type === "seller"){
                         without_add.push("courier");
                     }
                     else{
@@ -215,7 +218,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         if (index === -1){
                             let permission = Models.permission_of_part(document_sub_type+"_add",$rootScope);
 
-                            if (logged_user_type === "vendor_controller" && document_sub_type === 'courier_request'){
+                            if (logged_user_type === "seller" && document_sub_type === 'courier_request'){
                                 permission = 1;
                             }
                             if (permission){
@@ -300,6 +303,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                     }
                                                     i++;
                                                 }
+
                                                 this.removeOption("sale_delete");
                                                 this.removeOption("cash_memo");
                                                 this.removeOption("bill_memo");
@@ -317,10 +321,15 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 if (logged_user_type === "worker" || logged_user_type === "customer_controller"){
                                                     this.removeOption("courier_request");
                                                 }
+
+                                                if (logged_user_type === "seller"){
+                                                    this.removeOption("courier");
+                                                }
+
                                                 if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
                                                     this.removeOption("merchant");
                                                 }
-                                                else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "vendor_controller"){
+                                                else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "seller"){
                                                     this.removeOption("rider");
                                                 }
 

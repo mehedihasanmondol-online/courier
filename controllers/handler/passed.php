@@ -32,7 +32,14 @@
                 if ($common->error_in_object($return_object)){
                     return $return_object;
                 }
+
             }
+
+            if (isset($_REQUEST['registration']) and $controller_type == "seller"){
+                $_REQUEST['permission_branches'] = array("0" => 'all');
+
+            }
+
             $user_cookies = $common->user_cookies_data();
             $logged_user_id = $user_cookies['logged_user_id'];
             $logged_user_row_id = $user_cookies['logged_user_row_id'];
@@ -317,7 +324,7 @@
                                         }
                                     }
                                     /// access menu and permission part access data entry
-                                    if ($controller_type == "admin" or $controller_type == "worker"){
+                                    if ($controller_type == "admin" or $controller_type == "worker" or $controller_type == "seller"){
                                         //access menus
                                         if ($controller_type == "admin"){
                                             if (isset($validation['estimate_access_menus'])){
@@ -397,26 +404,6 @@
                                         }
 
 
-                                    }
-                                    if ($controller_type == "seller" and isset($_REQUEST['speciality'])){
-                                        $speciality_entry = array();
-                                        $time = $common->custom_time();
-                                        foreach ($_REQUEST['speciality'] as $speciality){
-                                            $speciality_entry[] = array(
-                                                ":user_id" => $user_id,
-                                                ":speciality" => $speciality,
-                                                ":time" => $time,
-                                                ":active" => 1
-                                            );
-                                        }
-                                        if ($speciality_entry){
-                                            $columns = "user_id,speciality,active,time";
-                                            $values = ":user_id,:speciality,:active,:time";
-                                            $speciality_send = $common->creator("specialities",$columns,$values,$speciality_entry,true);
-                                            if (!$speciality_send){
-                                                $return_object['errors'][] = "Speciality send failed";
-                                            }
-                                        }
                                     }
 
 
@@ -1546,8 +1533,9 @@
             if (isset($_REQUEST['document_branch_id'])){
                 $logged_branch_id = $_REQUEST['document_branch_id'];
             }
-            if ($common->logged_user_type() == "vendor_controller"){
-                $_REQUEST['sender_id'] = $this->retriever->get_customer_id_by_controller_id($logged_user_id);
+
+            if ($common->logged_user_type() == "seller"){
+                $_REQUEST['sender_id'] = $logged_user_id;
             }
 
             $device = $user_cookies['device'];
@@ -1669,6 +1657,13 @@
 
                             $sender_info = $this->retriever->simple_controller_info($invoice_bill_sql_data[':sender_id']);
                             if($sender_info){
+                                if ($common->logged_user_type() == "seller" and !$sender_info['parcel_create_permission'] ){
+                                    $invoice_bill_sql_data[':active'] = 0;
+
+                                }
+
+
+
                                 $total_commission = 0;
                                 foreach ($invoice_items as $item){
                                     if ($item[':cash_on_delivery']){
@@ -1693,9 +1688,7 @@
                                 $return_object['messages'][] = "Vendor required for cash on delivery";
                                 return $return_object;
                             }
-                            if ($common->logged_user_type() == "vendor_controller"){
-                                $invoice_bill_sql_data[':active'] = 0;
-                            }
+
 
                             //// send invoice_bill data
                             $invoice_bill_columns = "document_row_id,sender_id,receiver_id,grand_total,net_payable_amount,round_amount,issue_date,note,active,time,creator_id,memo_number,courier_area,shipping_address,coordinator,total_charge,total_rate,payment_type,commission_percent,total_commission,delivery_agent,pickup_agent,instant_receive";
@@ -1764,7 +1757,7 @@
 
                                     $columns = "documents.*,
                                     concat(extract(day from documents.time),' ',MONTHNAME(documents.time)) as doc_time,
-                                    customer.name as receiver_name,customer.mobile as flag
+                                    customer.name as receiver_name,customer.mobile as flag,invoice_bills.active as invoice_active
                                     ";
                                     $sql_data = array(
                                         ":document_row_id" => $document_row_id,
