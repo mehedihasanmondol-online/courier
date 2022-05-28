@@ -963,6 +963,7 @@ class ComposerStaticInit9182c3a4e006271098f74e2d2f766b28
         'PartNumber' => __DIR__ . '/../..' . '/../app/item/PartNumber.php',
         'Payment' => __DIR__ . '/../..' . '/../app/payment/Payment.php',
         'PaymentType' => __DIR__ . '/../..' . '/../app/document/PaymentType.php',
+        'PaymentWithdrawalOption' => __DIR__ . '/../..' . '/../app/document/document-type-options/withdrawal-types/PaymentWithdrawalOption.php',
         'PipeLineToFinishGoods' => __DIR__ . '/../..' . '/../app/manufacture/PipeLineToFinishGoods.php',
         'PipeLineToFinishGoodsOption' => __DIR__ . '/../..' . '/../app/document/document-type-options/manufacture-types/PipeLineToFinishGoodsOption.php',
         'PipeLineToFinishGoodsOptionSwitch' => __DIR__ . '/../..' . '/../app/document/document-type-options/manufacture-types/switches/PipeLineToFinishGoodsOptionSwitch.php',

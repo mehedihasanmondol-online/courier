@@ -20,7 +20,11 @@ app.register.controller("home",['$scope','$http','$rootScope','service','$locati
         }
 
         if($scope.dashboard){
-            let page_permission = Models.permission_of_part("dashboard",$rootScope);
+            let page_permission = true;
+            if ($scope.logged_user_type === "admin") {
+                let page_permission = Models.permission_of_part("dashboard",$rootScope);
+            }
+
             if (page_permission){
                 Models.request_sender($http,"get","dashboard_data",function (respopnse) {
                     $scope.loading = false;

@@ -135,6 +135,22 @@
                 </div>
             </div>
         </div>
+
+        {{#if support_image_available}}
+        <div class="uk-margin-top hidden-print">
+            {{#each support_images}}
+            {{#ifCond @index '==' '0'}}
+            <button class="md-btn md-btn-mini" href="{{image}}" data-uk-lightbox="{group:'gallery'}">Support document preview</button>
+            {{/ifCond}}
+            {{#ifCond @index '>' '0'}}
+            <span class="uk-hidden" href="{{image}}" data-uk-lightbox="{group:'gallery'}"></span>
+            {{/ifCond}}
+            {{/each}}
+
+
+        </div>
+        {{/if}}
+
     </div>
 </script>
 
@@ -160,47 +176,59 @@
                 <div class="uk-width-medium-3-10">
 
                 </div>
-                <div class="uk-width-medium-3-10">
-                    <span class="uk-text-muted uk-text-small uk-text-italic">Total:</span>
-                    <p class="heading_b uk-text-success net_payable_amount"><span></span> {{currency}}</p>
-                </div>
+
             </div>
+
             <div class="uk-grid uk-grid-divider grid-block" data-uk-grid-margin>
-                <div class="uk-width-medium-8-10">
+                <div class="uk-width-medium-7-10">
                     <div class="uk-input-group">
                         <span class="uk-input-group-addon">To:</span>
                         <div data-uk-tooltip="" title="User">
                             <select class="user-selector" name="receiver_id">
-                                <option value="">Select {{user_type}}</option>
+                                <option value="">Receiver</option>
                             </select>
                         </div>
                     </div>
                     <div class="user-info"></div>
                 </div>
-                <div class="uk-width-medium-2-10 suggest-before-prescription">
-                    <!--<a href="" class="suggest-link" target="_blank">-->
-                    <!--<div class="uk-button-dropdown hide" >-->
-                    <!--<div class="uk-badge uk-badge-warning uk-badge-notification">-->
-                    <!--<span class="suggest-number">26</span>-->
-                    <!--<i class="material-icons ">&#xE313;</i>-->
-                    <!--</div>-->
-
-                    <!--</div>-->
-                    <!--</a>-->
+                <div class="uk-width-medium-3-10">
+                    <span class="uk-text-muted uk-text-small uk-text-italic">Balance:</span>
+                    <p class="heading_b uk-text-success net_payable_amount"><span></span> {{currency}}</p>
                 </div>
+
             </div>
-            <div class="uk-grid uk-margin-large-top" data-uk-grid-margin>
-                <div class="uk-width-1-1">
-                    <div id="form_document_services"></div>
-                    <hr class="md-hr">
-                    <div class="uk-text-center uk-margin-medium-top uk-margin-bottom">
-                        <a href="#" class="md-btn md-btn-flat md-btn-flat-primary " id="document_form_append_service_btn" data-uk-tooltip="" title="Add item"><i class="material-icons md-24">add_circle_outline</i> </a>
+
+            <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
+                <div class="uk-width-medium-10-10">
+                    <div class=" payment-form uk-margin-top hidden-print uk-margin-bottom">
+                        <div class="">
+
+                            <div class="uk-grid" data-uk-grid-margin="">
+                                <div class="uk-width-medium-7-10" data-uk-tooltip title="Bank cash">
+                                    <select class="payment-method-selectize" name="bank_id">
+                                        <option value="">Select bank/cash</option>
+                                    </select>
+                                </div>
+
+                                <div class="uk-width-medium-3-10">
+                                    <label>Amount</label>
+                                    <input class="md-input" type="text" name="amount" value="{{due}}" >
+                                </div>
+
+
+
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+
             </div>
+
+
             <div class="uk-grid" data-uk-grid-margin>
                 <div class="uk-width-medium-1-2">
-                    <input type="file" class="dropify" name="image" accept="image/*">
+                    <input type="file" class="multiple-file-uploader" name="image[]" accept="image/*" multiple>
                 </div>
                 <div class="uk-width-medium-1-2">
                     <label>Note</label>

@@ -7113,7 +7113,7 @@ Models.edit_item_permission = function (part_name,$rootScope) {
 Models.permission_of_part = function(part_name,$rootScope){
     let permission = false;
     let controller_type = Models.logged_user_type($rootScope);
-    if (controller_type === "system_designer" || controller_type === "seller"){
+    if (controller_type === "system_designer"){
         permission = true;
     }
     else if (controller_type === "admin") {

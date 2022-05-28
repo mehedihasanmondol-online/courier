@@ -14,6 +14,7 @@ class WithdrawalType implements DocumentTypeMeta
         $this->set_document_meta("Withdrawal",9,"withdrawal");
         $this->add_document_option("Merchant withdrawal",42,"merchant",( new MerchantOption())->options,array());
         $this->add_document_option("Rider withdrawal",43,"rider",( new RiderOption())->options,array());
+        $this->add_document_option("Payment",44,"payment_withdrawal",( new PaymentWithdrawalOption())->options,array());
 
     }
 

@@ -3372,7 +3372,9 @@
                 elseif($document_type == "withdrawal"){
                     $sql .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
                     inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
-                    inner join payments on payments.request_row_id = payment_requests.id 
+                    inner join payments on payments.request_row_id = payment_requests.id
+                    left join controllers as agent on agent.user_id = withdrawals.user_id  
+                    left join tags on tags.id = agent.department 
                     ";
                 }
 
@@ -3503,13 +3505,15 @@
 
 
                 }
-                elseif($document_type == "withdrawal"){
-                    $sql .= " and withdrawals.user_id = :user_id ";
+                elseif($document_type == "withdrawal" ){
+
 
                     if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                        $sql .= " and withdrawals.user_id = :user_id ";
                         $sql_data[':user_id'] = $common->logged_user_id();
                     }
                     elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                        $sql .= " and withdrawals.user_id = :user_id ";
                         $sql_data[':user_id'] = $common->logged_user_id();
                     }
 
@@ -3691,13 +3695,17 @@
                                 $join_query .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
                                 inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
                                 inner join payments on payments.request_row_id = payment_requests.id 
+                                left join controllers as agent on agent.user_id = withdrawals.user_id 
+                                left join tags on tags.id = agent.department 
                                 ";
-                                $sql .= " and withdrawals.user_id = :user_id ";
+
 
                                 if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                                    $sql .= " and withdrawals.user_id = :user_id ";
                                     $sql_data[':user_id'] = $common->logged_user_id();
                                 }
                                 elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                                    $sql .= " and withdrawals.user_id = :user_id ";
                                     $sql_data[':user_id'] = $common->logged_user_id();
                                 }
 
@@ -3809,13 +3817,17 @@
                         elseif($document_type == "withdrawal"){
                             $join_query .= " inner join withdrawals on withdrawals.document_row_id = documents.id 
                             inner join payment_requests on payment_requests.document_row_id = withdrawals.document_row_id 
-                                inner join payments on payments.request_row_id = payment_requests.id  ";
-                            $sql .= " and withdrawals.user_id = :user_id ";
+                                inner join payments on payments.request_row_id = payment_requests.id  
+                                left join controllers as agent on agent.user_id = withdrawals.user_id 
+                                left join tags on tags.id = agent.department ";
+
 
                             if ($common->id_type_name($common->logged_user_id()) == "worker"){
+                                $sql .= " and withdrawals.user_id = :user_id ";
                                 $sql_data[':user_id'] = $common->logged_user_id();
                             }
                             elseif ($common->id_type_name($common->logged_user_id()) == "seller"){
+                                $sql .= " and withdrawals.user_id = :user_id ";
                                 $sql_data[':user_id'] = $common->logged_user_id();
                             }
 
@@ -3891,6 +3903,12 @@
                     if ($type_option == "courier"){
                         $columns .= ",customer_vendors.name as receiver_name,customer_vendors.mobile as flag,invoice_bills.active as invoice_active";
                     }
+                    elseif ($document_type == "withdrawal"){
+                        $columns .= ",agent.name as receiver_name,
+                        case when tags.id is null then agent.mobile else tags.tag end as flag,
+                        withdrawals.active as withdrawal_active";
+                    }
+
 
                     elseif ($type_option == "sale_return"){
                         $columns .= ",customer_vendors.company_name as receiver_name,controllers.name as flag,customer_vendors.image as receiver_image";
@@ -5822,7 +5840,7 @@
             }
             return $invoice_data;
         }
-        function withdrawal_info($document_id){
+        function withdrawal_info($document_id,$all_info=true){
 
             $invoice_data = array();
 
@@ -5898,6 +5916,22 @@
 
                 $payable_amount_as_words = $this->common->convertNumberToWord($invoice_data['amount']);
                 $invoice_data['amount_as_words'] = $payable_amount_as_words;
+
+                if ($all_info){
+                    //// support images
+                    $sql = " where support_id = :support_id";
+                    $sql_data = array(
+                        ":support_id" => $invoice_row_id,
+                    );
+                    $sql_columns = "support_images.*";
+                    $image_data = $this->common->retriever("support_images",$sql_columns,$sql,$sql_data,true);
+                    $invoice_data['support_images'] = $image_data;
+                    $support_image_available = 0;
+                    if ($image_data){
+                        $support_image_available = 1;
+                    }
+                    $invoice_data['support_image_available'] = $support_image_available;
+                }
 
             }
             return $invoice_data;
@@ -13092,11 +13126,11 @@
                 "errors" => array(),
                 "messages" => array(),
             );
-            $keyword = $_REQUEST['search_keyword'] ?? '';
+            $location = $_REQUEST['location'] ?? '';
 
             $common = $this->common;
             $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
-            
+                left join courier_pricing_rules on courier_pricing_rules.id = invoice_bills.courier_area 
                 where documents.active != :delete and invoice_bills.active = :active";
 
             $stock_sql_data = array(
@@ -13113,9 +13147,9 @@
                 $stock_sql_data[':rider_id'] = '';
             }
 
-            if ($keyword){
-                $stock_sql.= " and invoice_bills.shipping_address like :shipping_address   ";
-                $stock_sql_data[':shipping_address'] = "%$keyword%";
+            if ($location){
+                $stock_sql.= " and invoice_bills.courier_area = :courier_area   ";
+                $stock_sql_data[':courier_area'] = $location;
             }
 
 
@@ -13123,7 +13157,7 @@
 
             $stock_sql .= " group by invoice_bills.document_row_id ";
 
-            $sales_columns = "documents.member_id,invoice_bills.shipping_address,invoice_bills.net_payable_amount,invoice_bills.document_row_id";
+            $sales_columns = "documents.member_id,invoice_bills.shipping_address,courier_pricing_rules.name as location,invoice_bills.net_payable_amount,invoice_bills.document_row_id";
             $return_object['data'] = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);
 
 

@@ -701,7 +701,7 @@ altair_documents  = {
                     if (Models.bangla_switch()){
                         default_due_day = Models.number_conversion(default_due_day);
                     }
-                    if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
+                    if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request" || $scope.document_sub_type === "payment_withdrawal"){
 
                         context = {
                             currency:$scope.root.currency,
@@ -959,13 +959,12 @@ altair_documents  = {
                         },
                     });
 
-
-
                     Models.dropify({
                         messages: {
                             'default': 'Support document image',
                         }
                     });
+
                     let $rootScope = $scope.root;
                     Models.controller_finder($http,$rootScope,{
                         controller_type:"worker",
@@ -993,8 +992,6 @@ altair_documents  = {
                         altair_uikit.reinitialize_grid_margin();
 
                     });
-
-
 
 
                     // append first service to invoice form on init
@@ -1046,6 +1043,20 @@ altair_documents  = {
 
                 }
 
+                if ($scope.document_sub_type === 'payment_withdrawal'){
+                    Models.controller_finder($http,$scope.root,{
+                        key_name:"sale_reference",
+                        element:".user-selector",
+                        sale_reference:true,
+                        onChange:function (value,instance) {
+                            $(".net_payable_amount span").text(0);
+                            Models.request_sender($http,"get","simple_controller_info",function (response) {
+                                $(".net_payable_amount span").text(response.balance || 0);
+                            },["'"+value+"'"]);
+                        }
+                    });
+                    Models.payment_selectize($http,$scope.root,{});
+                }
 
 
 
@@ -1088,8 +1099,11 @@ altair_documents  = {
                             $("[name='row_number']").focus().select();
                             invoice_calculation = Models.invoice_bill_calculation($scope);
 
-
                         }
+                        else if ($scope.document_sub_type === "payment_withdrawal"){
+                            Models.multiple_image_uploader().init();
+                        }
+
 
 
                         /// note and other helper for by key press

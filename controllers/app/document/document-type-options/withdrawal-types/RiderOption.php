@@ -13,7 +13,8 @@ class RiderOption
     {
         $session_manager = new SessionManager();
         if ($session_manager->document_elements_type() == "financial"){
-            $this->add_element("Rider withdrawal",117);
+            $this->add_element("Pickup rider withdrawal",117);
+            $this->add_element("Delivery rider withdrawal",119);
         }
     }
 }

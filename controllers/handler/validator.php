@@ -259,7 +259,7 @@
                     if ($menus_ids[0] == "all"){
                         $active = 1;
                     }
-                    $first_stage_ids = array(95,42,93,99,100,105,145,146,159);
+                    $first_stage_ids = array(95,42,93,99,100,105,145,146,159,158);
                     $selected_first_stage_ids = array();
                     $time = $this->common->custom_time();
                     foreach ($estimate_menu_ids as $item){
@@ -1533,6 +1533,56 @@
             }
             return $return_object;
         }
+        function payment_withdrawal_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            $logged_branch_id = $this->common->logged_branch_id();
+            if (isset($_REQUEST['document_branch_id'])){
+                $logged_branch_id = $_REQUEST['document_branch_id'];
+            }
+            if (!$logged_branch_id){
+                $return_object['messages'][] = "Select a branch first";
+            }
+            $rules = [
+                'issue_date' => 'required|date',
+                'receiver_id' => 'required',
+                'type_option' => 'required',
+                'document_type' => 'required',
+                'amount' => 'required|numeric|positive_number',
+
+                'bank_id' => 'required',
+
+            ];
+            $messages = [
+                'worker_id' => 'Staff required',
+            ];
+            $validation = $this->validate($rules,$messages);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+            else{
+
+                $data = array(
+                    "issue_date" => $_REQUEST['issue_date'],
+                    "receiver_id" => $_REQUEST['receiver_id'],
+                    "bank_id" => $_REQUEST['bank_id'],
+                    "type_option" => $_REQUEST['type_option'],
+                    "document_type" => $_REQUEST['document_type'],
+                    "amount" => $_REQUEST['amount'],
+                    "note" => $_REQUEST['note'],
+                );
+                $return_object['data'] = $data;
+            }
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
         function stock_recognition_info_validator()
         {
             $return_object = array(

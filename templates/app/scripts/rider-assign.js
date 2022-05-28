@@ -13,11 +13,27 @@ app.register.controller("rider_assign",['$scope','$http','$rootScope','service',
 
                 }
             });
+            Models.custom_selectize(".area-selector",{
+                onInitialize:function () {
+                    let that = this;
+                    Models.get_courier_pricing_rules($http,$rootScope,function (pricing_rules) {
+                        for(let item of pricing_rules){
+                            that.addOption({
+                                label:item.name,
+                                value:item.id
+                            });
+                        }
+                    })
+                },
+                onChange:function () {
+                    $scope.search();
+                }
+            });
 
             $scope.get_parcels = function () {
                 let other = {
                     data:{
-                        search_keyword:$("[name='search_keyword']").val()
+                        location:$("[name='area']").val(),
                     }
                 };
                 Models.request_sender($http,"get","unassigned_parcels",function (response) {

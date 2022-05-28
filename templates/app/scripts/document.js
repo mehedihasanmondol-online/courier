@@ -27,6 +27,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         $scope.doc_type = page_name;
                     }
 
+
                     /// for customer payment
                     $scope.customer_payments = 0;
                     $scope.public_view = false;
@@ -38,6 +39,10 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                     else if (page_name === "sms" && !$rootScope.basic_info.is_main_domain){
                         $scope.from_main_db = 1;
                     }
+                    else if (page_name === "payment"){
+                        $scope.doc_type = "withdrawal";
+                    }
+
 
                     if ($routeParams.public_view !== undefined){
                         if (Number($routeParams.public_view)){
@@ -99,6 +104,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         prescription:0,
                         courier:0,
                         courier_request:0,
+                        payment_withdrawal:0,
                     };
                     $scope.document_add_permission = 0;
                     if (logged_user_type === "system_designer"){
@@ -132,6 +138,11 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         $scope.default_document_sub_type = "courier_request";
 
                     }
+                    if (page_name === 'payment'){
+                        $scope.default_document_sub_type = "payment_withdrawal";
+
+                    }
+
 
                     if ($scope.customer_payments){
                         $scope.default_document_sub_type = "one_time_service";
@@ -170,14 +181,27 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
 
                         }
+
+                        if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
+                            if (page_name === "payment"){
+                                $scope.default_document_sub_type = 'payment_withdrawal';
+                            }
+                            else{
+                                $scope.default_document_sub_type = 'rider';
+                            }
+                        }
+                        else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "seller"){
+                            if (page_name === "payment"){
+                                $scope.default_document_sub_type = 'payment_withdrawal';
+                            }
+                            else{
+                                $scope.default_document_sub_type = 'merchant';
+                            }
+                        }
+
                     }
 
-                    if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
-                        $scope.default_document_sub_type = 'rider';
-                    }
-                    else if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "seller"){
-                        $scope.default_document_sub_type = 'merchant';
-                    }
+
 
 
                     $scope.document_switch_on = function(type){
@@ -208,6 +232,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                     if (logged_user_type === "seller"){
                         without_add.push("courier");
+                        without_add.push("payment_withdrawal");
                     }
                     else{
                         without_add.push("courier_request");
@@ -848,28 +873,8 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                             }
                             /// end cash sale condition
 
-                            /// add recognition
-                            else if ($scope.document_sub_type === "stock_recognition" || $scope.document_sub_type === "stock_out_recognition"){
-                                let logged_user_type = Models.logged_user_type($rootScope);
-                                let worker_id = null;
-                                /// check then new customer / vendor data saved
-                                let user_selectize = $(".user-selector").get(0).selectize;
-                                let selected_value = user_selectize.getValue();
-                                if (selected_value !== ""){
-                                    let user_options = Models.get_list_from_selectize(user_selectize);
-                                    let user_filter_keys = {
-                                        value: selected_value
-                                    };
-                                    let filter_user = Models.filter_in_array(user_options,user_filter_keys);
-                                    if (filter_user){
-                                        let user_label = filter_user.label;
-                                        if (user_label === selected_value){
-                                            Models.notify("Save new user data first");
-                                            return ;
-                                        }
-                                    }
-                                }
-
+                            /// add payment withdrawal
+                            if ($scope.document_sub_type === "payment_withdrawal"){
                                 let other = {
                                     form_name:$(this).closest("form"),
                                     data:{
@@ -881,249 +886,18 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 $scope.rootScope = $rootScope;
                                 if (!document_save_process) {
                                     document_save_process = 1;
-                                    Models.request_sender($http, "post", "add_stock_recognition", function (data) {
-                                        document_save_process = 0;
-                                        if (data.status) {
-                                            $scope.initial_current_date = moment().format("YYYY-MM-DD");
-                                            let new_document_data = data.data;
-                                            $scope.rows.unshift(new_document_data);
-                                            $timeout(function () {
-                                                if (button_name === "save") {
-                                                    altair_documents.open_document($http, $scope);
-                                                }
-                                                else {
-                                                    $("#document_add").click();
-                                                }
-
-                                            });
-
-                                        }
-                                        // console.log(data);
-
-                                    }, [], other, $scope);
-                                }
-                            }
-                            /// end recognition condition
-
-                            /// add damage out
-                            else if ($scope.document_sub_type === "damage_out"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                if (!document_save_process) {
-                                    document_save_process = 1;
-                                    Models.request_sender($http,"post","add_damage_out",function (data) {
+                                    Models.request_sender($http,"post","add_payment_withdrawal",function (data) {
                                         document_save_process = 0;
                                         if (data.status){
                                             $scope.initial_current_date = moment().format("YYYY-MM-DD");
-
                                             let new_document_data = data.data;
-                                            $scope.rows.unshift(new_document_data);
-                                            $timeout(function () {
-                                                if (button_name === "save"){
-                                                    altair_documents.open_document($http,$scope);
-                                                }
-                                                else{
-                                                    $("#document_add").click();
-                                                }
 
-                                            });
-                                            /// update stock by last stock updates from response data
-                                            let items = $rootScope.document_save_items;
-                                            let stock_updates = data.stock_updates;
-                                            if (stock_updates === undefined){
-                                                Models.notify("Stock updates data undefined");
-                                            }
-                                            if (items !== undefined){
-                                                if (stock_updates !== undefined){
-                                                    for (let stock of stock_updates){
-                                                        let item_id = stock.item_id;
-                                                        let update_amount = stock.stock;
-                                                        let item_index = Models.find_index(items,"item_id",item_id);
-                                                        if (item_index !== -1){
-                                                            let item_info = items[item_index];
-                                                            items[item_index].stock = update_amount;
-                                                        }
-                                                        // else{
-                                                        //     Models.notify("Item  not found of ");
-                                                        // }
-                                                    }
-                                                }
-
-
-                                            }
-
-                                        }
-                                        // console.log(data);
-
-                                    },[],other,$scope);
-
-                                }
-
-                            }
-                            /// end recognition condition
-
-                            /// add manufacture
-                            else if ($scope.document_sub_type === "materials_and_finished_goods"){
-                                let logged_user_type = Models.logged_user_type($rootScope);
-
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                if (!document_save_process) {
-                                    document_save_process = 1;
-                                    Models.request_sender($http,"post","add_manufacture",function (data) {
-                                        document_save_process = 0;
-                                        if (data.status){
-                                            $scope.initial_current_date = moment().format("YYYY-MM-DD");
-
-                                            let new_document_data = data.data;
-                                            $scope.rows.unshift(new_document_data);
-                                            $timeout(function () {
-                                                if (button_name === "save"){
-                                                    altair_documents.open_document($http,$scope);
-                                                }
-                                                else{
-                                                    $("#document_add").click();
-                                                }
-
-                                            });
-                                            /// update stock by last stock updates from response data
-                                            let items = $rootScope.document_save_items;
-                                            let stock_updates = data.stock_updates;
-                                            if (stock_updates === undefined){
-                                                Models.notify("Stock updates data undefined");
-                                            }
-                                            if (items !== undefined){
-                                                if (stock_updates !== undefined){
-                                                    for (let stock of stock_updates){
-                                                        let item_id = stock.item_id;
-                                                        let update_amount = stock.stock;
-                                                        let item_index = Models.find_index(items,"item_id",item_id);
-                                                        if (item_index !== -1){
-                                                            let item_info = items[item_index];
-                                                            items[item_index].stock = update_amount;
-                                                        }
-                                                        // else{
-                                                        //     Models.notify("Item  not found of ");
-                                                        // }
-                                                    }
-                                                }
-
-
-                                            }
-                                        }
-                                        // console.log(data);
-
-                                    },[],other,$scope);
-
-                                }
-
-                            }
-                            /// end manufacture condition
-
-                            // add sale return
-                            else if($scope.document_sub_type === "sale_return" || $scope.document_sub_type === "bill_return"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                };
-                                Models.request_sender($http,"post","add_invoice_bill_return",function (data) {
-                                    if (data.status) {
-                                        let new_document_data = data.data;
-                                        $scope.rows.unshift(new_document_data);
-                                        $timeout(function () {
-                                            altair_documents.open_document($http, $scope);
-                                        });
-                                    }
-                                },[],other);
-
-                            }
-                            // add prescription
-                            else if($scope.document_sub_type === "prescription"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                };
-                                Models.request_sender($http,"post","add_prescription",function (data) {
-                                    if (data.status) {
-                                        let new_document_data = data.data;
-                                        $scope.rows.unshift(new_document_data);
-                                        $timeout(function () {
-                                            altair_documents.open_document($http, $scope);
-                                        });
-                                        if (data.new_found !== undefined){
-                                            for (let key in data.new_found){
-                                                for(let item of data.new_found[key]){
-                                                    $rootScope["document_"+key].items.push(item);
-                                                }
-
-
-                                            }
-                                        }
-
-                                        let items = data.drugs;
-                                        for (let item of items){
-                                            let drug_id = item.drug_id;
-                                            let item_index = Models.find_index($rootScope['document_drug'].items,"drug_id",drug_id);
-                                            if (item_index !== -1){
-                                                $rootScope['document_drug'].items.splice(item_index,1);
-                                            }
-                                        }
-                                        $rootScope['document_drug'].items = $rootScope['document_drug'].items.concat(items);
-
-                                    }
-                                },[],other);
-
-                            }
-
-
-                            // end sale return condition
-                            else if($scope.document_sub_type === "distribution_bill"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                };
-                                Models.request_sender($http,"post","add_distribution_bill",function (data) {
-                                    if (data.status){
-                                        let new_document_data = data.data;
-                                        $scope.rows.unshift(new_document_data);
-                                        $timeout(function () {
-                                            if (button_name === "save"){
-                                                altair_documents.open_document($http,$scope);
+                                            if ($scope.rows.length){
+                                                $scope.rows.unshift(new_document_data);
                                             }
                                             else{
-                                                $("#document_add").click();
+                                                $scope.rows.push(new_document_data);
                                             }
-
-                                        });
-                                    }
-
-                                },[],other);
-                            }
-                            // end transfer bill condition
-                            else if($scope.document_sub_type === "transfer_bill"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                };
-                                if (!document_save_process) {
-                                    document_save_process = 1;
-                                    Models.request_sender($http,"post","add_transfer_bill",function (data) {
-                                        document_save_process = 0;
-                                        if (data.status){
-                                            $scope.initial_current_date = moment().format("YYYY-MM-DD");
-
-                                            let new_document_data = data.data;
-                                            $scope.rows.unshift(new_document_data);
                                             $timeout(function () {
                                                 if (button_name === "save"){
                                                     altair_documents.open_document($http,$scope);
@@ -1131,40 +905,16 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 else{
                                                     $("#document_add").click();
                                                 }
-
                                             });
-                                            /// update stock by last stock updates from response data
-                                            let items = $rootScope.document_save_items;
-                                            let stock_updates = data.stock_updates;
-                                            if (stock_updates === undefined){
-                                                Models.notify("Stock updates data undefined");
-                                            }
-                                            if (items !== undefined){
-                                                if (stock_updates !== undefined){
-                                                    for (let stock of stock_updates){
-                                                        let item_id = stock.item_id;
-                                                        let update_amount = stock.stock;
-                                                        let item_index = Models.find_index(items,"item_id",item_id);
-                                                        if (item_index !== -1){
-                                                            let item_info = items[item_index];
-                                                            items[item_index].stock = update_amount;
-                                                        }
-                                                        // else{
-                                                        //     Models.notify("Item  not found of ");
-                                                        // }
-                                                    }
-                                                }
-
-
-                                            }
                                         }
+                                        // console.log(data);
 
-                                    },[],other);
-
+                                    },[],other,$scope);
                                 }
 
+
                             }
-                            // end transfer bill condition
+                            /// end payment withdrawal condition
 
                             else if($scope.doc_type === "receipt"){
                                 let other = {
@@ -1192,32 +942,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                 },[],other);
                             }
                             // end receipt condition
-                            else if($scope.doc_type === "service"){
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        document_sub_type:$scope.document_sub_type,
-                                        document_type:$scope.doc_type
-                                    }
-                                };
-                                Models.request_sender($http,"post","add_service",function (data) {
-                                    if (data.status){
-                                        let new_document_data = data.data;
-                                        $scope.rows.unshift(new_document_data);
-                                        $timeout(function () {
-                                            if (button_name === "save"){
-                                                altair_documents.open_document($http,$scope);
-                                            }
-                                            else{
-                                                $("#document_add").click();
-                                            }
 
-                                        });
-                                    }
-
-                                },[],other);
-                            }
-                            // end receipt condition
 
 
                         }
@@ -1233,36 +958,7 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         let button_name = $(this).attr("data-button-name");
 
                         if ($scope.document_sub_type){
-                            if($scope.document_sub_type === "cash_sale" && button_name === 'undelivered_cancel'){
-                                let edit_data = $('#document_edit_form').data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:edit_data.document_row_id,
-                                    }
-                                };
-                                Models.request_sender($http,"post","add_undelivered_cancel",function (data) {
-                                    if (data.status){
-                                        let document_id = edit_data.document_id;
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_id);
-                                            let delivery_status = data.delivery_status;
-                                            let color_class = Models.delivery_status_class(delivery_status);
-                                            let status_name = Models.delivery_status_name(delivery_status);
-                                            let status_element = $("[data-document-id="+document_id+"]").find(".delivery-status");
-                                            Models.remove_badge_class(status_element);
-                                            status_element.addClass(color_class).text(status_name);
-                                        });
-
-
-                                    }
-
-                                },[],other);
-                            }
-                            /// edit cash sale invoice
-                            else if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
+                            if ($scope.document_sub_type === "courier" || $scope.document_sub_type === "courier_request"){
                                 let document_info = $("#document_edit_form").data();
                                 let other = {
                                     form_name:$(this).closest("form"),
@@ -1287,294 +983,6 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
 
                             }
                             /// end cash sale condition
-                            /// edit prescription
-                            else if ($scope.document_sub_type === "prescription"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_prescription",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end prescription
-
-                            /// edit undelivered cancel
-                            else if ($scope.document_sub_type === "undelivered_cancel"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_undelivered_cancel",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end undelivered cancel condition
-
-                            /// edit return
-                            else if ($scope.document_sub_type === "sale_return" || $scope.document_sub_type === "bill_return"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_invoice_bill_return",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end cash sale condition
-
-
-                            /// edit recognition
-                            else if ($scope.document_sub_type === "sale_recognition" || $scope.document_sub_type === "stock_recognition" || $scope.document_sub_type === "stock_out_recognition"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_recognition",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end cash sale condition
-
-                            /// edit transfer
-                            else if ($scope.document_sub_type === "transfer_bill"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_transfer",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end transfer condition
-
-                            /// edit damage out
-                            else if ($scope.document_sub_type === "damage_out"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_damage_out",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end damage out condition
-
-                            /// edit delivery change
-                            else if ($scope.document_sub_type === "delivery_change"){
-                                let document_info = $("#document_edit_form").data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:document_info.document_row_id,
-                                    }
-                                };
-
-                                $scope.rootScope = $rootScope;
-                                Models.request_sender($http,"update","edit_delivery_change",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-                                            altair_documents.open_document($http,$scope,document_info.document_id);
-                                        });
-
-                                    }
-                                    // console.log(data);
-
-                                },[],other,$scope);
-
-                            }
-                            /// end delivery change condition
-
-
-                            // delivery change add condition
-                            else if($scope.document_sub_type === "delivery_challan" && button_name === 'change'){
-                                let edit_data = $('#document_edit_form').data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:edit_data.document_row_id,
-                                    }
-                                };
-                                Models.request_sender($http,"post","add_delivery_change",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-
-                                            altair_documents.open_document($http,$scope,edit_data.document_id);
-                                        });
-                                        /// update stock by last stock updates from response data
-                                        let items = $rootScope.document_save_items;
-                                        let stock_updates = data.stock_updates;
-                                        if (stock_updates === undefined){
-                                            Models.notify("Stock updates data undefined");
-                                        }
-                                        if (items !== undefined){
-                                            if (stock_updates !== undefined){
-                                                for (let stock of stock_updates){
-                                                    let item_id = stock.item_id;
-                                                    let update_amount = stock.stock;
-                                                    let item_index = Models.find_index(items,"item_id",item_id);
-                                                    if (item_index !== -1){
-                                                        let item_info = items[item_index];
-                                                        items[item_index].stock = update_amount;
-                                                    }
-                                                    // else{
-                                                    //     Models.notify("Item  not found of ");
-                                                    // }
-                                                }
-                                            }
-
-
-                                        }
-                                    }
-
-                                },[],other);
-                            }
-                            // end delivery change condition
-
-                            // delivery return add condition
-                            else if($scope.document_sub_type === "delivery_challan" && button_name === 'return'){
-                                let edit_data = $('#document_edit_form').data();
-                                let other = {
-                                    form_name:$(this).closest("form"),
-                                    data:{
-                                        type_option:$scope.document_sub_type,
-                                        document_type:$scope.doc_type,
-                                        document_row_id:edit_data.document_row_id,
-                                    }
-                                };
-                                Models.request_sender($http,"post","add_delivery_return",function (data) {
-                                    if (data.status){
-                                        $timeout(function () {
-
-                                            altair_documents.open_document($http,$scope,edit_data.document_id);
-                                        });
-                                        /// update stock by last stock updates from response data
-                                        let items = $rootScope.document_save_items;
-                                        let stock_updates = data.stock_updates;
-                                        if (stock_updates === undefined){
-                                            Models.notify("Stock updates data undefined");
-                                        }
-                                        if (items !== undefined){
-                                            if (stock_updates !== undefined){
-                                                for (let stock of stock_updates){
-                                                    let item_id = stock.item_id;
-                                                    let update_amount = stock.stock;
-                                                    let item_index = Models.find_index(items,"item_id",item_id);
-                                                    if (item_index !== -1){
-                                                        let item_info = items[item_index];
-                                                        items[item_index].stock = update_amount;
-                                                    }
-                                                    // else{
-                                                    //     Models.notify("Item  not found of ");
-                                                    // }
-                                                }
-                                            }
-
-
-                                        }
-                                    }
-
-                                },[],other);
-                            }
-                            // end delivery return condition
-
-
                         }
                         else{
                             Models.notify("Document sub type undefined");

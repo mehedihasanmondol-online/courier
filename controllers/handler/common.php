@@ -1809,6 +1809,7 @@
                 "vendor_controller" => "VC",
                 "merchant" => "WM",
                 "rider" => "WR",
+                "payment_withdrawal" => "PW",
 
             );
 
@@ -3957,15 +3958,25 @@
                     }
                     elseif ($document_type == "withdrawal"){
 
-                        if ($this->id_type_name($receiver_id) == "vendor"){
+                        if ($this->id_type_name($receiver_id) == "seller"){
                             $document_element_id = 116;
                             $document_type_option_id = 42;
                             $description = "Merchant withdrawal payment";
                         }
                         elseif ($this->id_type_name($receiver_id) == "worker"){
-                            $document_element_id = 117;
-                            $document_type_option_id = 43;
-                            $description = "Rider withdrawal payment";
+                            $department = (new retrieve($this->connection))->get_profile_department($receiver_id);
+                            if ($department == "Delivery"){
+                                $document_element_id = 119;
+                                $document_type_option_id = 43;
+                                $description = "Delivery rider withdrawal payment";
+                            }
+                            elseif ($department == "Pickup"){
+                                $document_element_id = 117;
+                                $document_type_option_id = 43;
+                                $description = "Delivery rider withdrawal payment";
+                            }
+
+
                         }
 
                     }

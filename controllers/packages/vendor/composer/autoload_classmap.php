@@ -722,6 +722,7 @@ return array(
     'PartNumber' => $baseDir . '/../app/item/PartNumber.php',
     'Payment' => $baseDir . '/../app/payment/Payment.php',
     'PaymentType' => $baseDir . '/../app/document/PaymentType.php',
+    'PaymentWithdrawalOption' => $baseDir . '/../app/document/document-type-options/withdrawal-types/PaymentWithdrawalOption.php',
     'PipeLineToFinishGoods' => $baseDir . '/../app/manufacture/PipeLineToFinishGoods.php',
     'PipeLineToFinishGoodsOption' => $baseDir . '/../app/document/document-type-options/manufacture-types/PipeLineToFinishGoodsOption.php',
     'PipeLineToFinishGoodsOptionSwitch' => $baseDir . '/../app/document/document-type-options/manufacture-types/switches/PipeLineToFinishGoodsOptionSwitch.php',

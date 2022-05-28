@@ -668,6 +668,23 @@
                     "system_designer" => 0
                 ),
                 array(
+                    "id" => 162,
+                    "menu_name" => "Payment",
+                    "parent_id" => 0,
+                    "link" => "payment",
+                    "icon" => "<i class='material-icons'>credit_card</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "worker" => 1,
+                    "seller" => 1,
+                    "vendor_controller" => 1,
+                    "customer_controller" => 0,
+                    "system_designer" => 1
+                ),
+
+
+                array(
                     "id" => 159,
                     "menu_name" => "Rider assign",
                     "parent_id" => 0,
@@ -3828,10 +3845,6 @@
                     "label" => "merchant_delete",
                     "icon" => "delete_forever",
                 ),
-
-
-
-
 
 
             );
