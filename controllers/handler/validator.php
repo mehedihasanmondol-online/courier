@@ -224,30 +224,30 @@
                     // email existence
                     try{
                         $email = $_REQUEST['email'];
-                        $sql = " where email = :email and active != :active ";
-                        $sql_data = array(
-                            ":email" => $email,
-                            ":active" => 2
-                        );
-                        /// editable is true email will be with not self user id
-                        if (isset($_REQUEST['edit'])){
-                            $sql .= " and user_id != :user_id";
-                            $sql_data[":user_id"] = $_REQUEST['user_id'];
+                        if ($email){
+                            $sql = " where email = :email and active != :active ";
+                            $sql_data = array(
+                                ":email" => $email,
+                                ":active" => 2
+                            );
+                            /// editable is true email will be with not self user id
+                            if (isset($_REQUEST['edit'])){
+                                $sql .= " and user_id != :user_id";
+                                $sql_data[":user_id"] = $_REQUEST['user_id'];
+                            }
+                            $check_email = $this->common->retriever("controllers","user_id",$sql,$sql_data,false);
+                            if ($check_email){
+                                $return_object['messages'][] = "Email already exist";
+                                $return_object['status'] = 0;
+                            }
                         }
-                        $check_email = $this->common->retriever("controllers","user_id",$sql,$sql_data,false);
-                        if ($check_email){
-                            $return_object['messages'][] = "Email already exist";
-                            $return_object['status'] = 0;
-                        }
+
                     }catch (Exception $exception){
                         $return_object['errors'][] = "Email check error for ".$exception->getMessage();
                     }
                 }
 
 
-//                echo "<pre>";
-//                print_r($_REQUEST);
-//                $return_object['errors'][] = "Test mode";
                 /// access menu  entry
                 if (isset($_REQUEST['menu_ids'])){
                     $menus_ids = $_REQUEST['menu_ids'];
@@ -335,8 +335,8 @@
                     if ($menus_ids[0] == "all"){
                         $active = 1;
                     }
-                    $first_stage_ids = array(1,7,27,40,59,60);
-                    $second_stage_ids = array(2,8,13,16,20,54,24,28,32,36,41,44,61);
+                    $first_stage_ids = array(1,7,27,40,59,60,69);
+                    $second_stage_ids = array(2,8,13,16,20,54,24,28,32,36,41,44,61,70);
                     $selected_first_stage_ids = array();
                     $selected_second_stage_ids = array();
                     $time = $this->common->custom_time();

@@ -675,13 +675,29 @@
                     "icon" => "<i class='material-icons'>credit_card</i>",
                     "active" => 1,
                     "menu_type" => "single",
-                    "admin" => 1,
+                    "admin" => 0,
                     "worker" => 1,
                     "seller" => 1,
                     "vendor_controller" => 1,
                     "customer_controller" => 0,
                     "system_designer" => 1
                 ),
+                array(
+                    "id" => 162,
+                    "menu_name" => "Payment",
+                    "parent_id" => 0,
+                    "link" => "withdrawal/payment_withdrawal",
+                    "icon" => "<i class='material-icons'>credit_card</i>",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "worker" => 0,
+                    "seller" => 0,
+                    "vendor_controller" => 0,
+                    "customer_controller" => 0,
+                    "system_designer" => 0
+                ),
+
 
 
                 array(
@@ -1083,6 +1099,41 @@
                 ),
 
 
+
+                //// Withdrawal
+                array(
+                    "name" => "Withdrawal",
+                    "id" => 69,
+                    "parent_id" => 0,//first stage
+                    "label" => "withdrawal"
+                ),
+
+                //payment withdrawal
+                array(
+                    "name" => "Payment",
+                    "id" => 70, // second stage
+                    "parent_id" => 69,
+                    "label" => "payment_withdrawal"
+                ),
+
+                array(
+                    "name" => "Add",
+                    "id" => 71,
+                    "parent_id" => 70,
+                    "label" => "payment_withdrawal_add"
+                ),
+                array(
+                    "name" => "Edit",
+                    "id" => 72,
+                    "parent_id" => 70,
+                    "label" => "payment_withdrawal_edit"
+                ),
+                array(
+                    "name" => "Delete",
+                    "id" => 73,
+                    "parent_id" => 70,
+                    "label" => "payment_withdrawal_delete"
+                ),
 
             );
             return $data;

@@ -228,6 +228,8 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                         "undelivered_cash_sale",
                         "delivery_change",
                         "undelivered_cancel",
+                        "merchant",
+                        "rider",
                     ];
 
                     if (logged_user_type === "seller"){
@@ -350,6 +352,11 @@ app.register.controller("document",['$scope','$http','$rootScope','service','$lo
                                                 if (logged_user_type === "seller"){
                                                     this.removeOption("courier");
                                                 }
+                                                if (logged_user_type === "admin" || logged_user_type === "system_designer"){
+                                                    this.removeOption("merchant");
+                                                    this.removeOption("rider");
+                                                }
+
 
                                                 if ($scope.doc_type === 'withdrawal' && Models.logged_user_type($rootScope) === "worker"){
                                                     this.removeOption("merchant");

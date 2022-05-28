@@ -89,7 +89,7 @@
             $before_image = $_REQUEST['before_image'];
             $before_nid = $_REQUEST['before_nid'];
             $before_signature = $_REQUEST['before_signature'];
-            $before_parcel_create_permission = $_REQUEST['before_parcel_create_permission'];
+            $before_parcel_create_permission = $_REQUEST['before_parcel_create_permission'] ?? 0;
             $before_image_delete_path = "";
             $before_nid_delete_path = "";
             $before_signature_delete_path = "";
