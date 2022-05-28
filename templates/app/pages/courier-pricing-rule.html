@@ -34,6 +34,13 @@
 
                                     </div>
                                 </div>
+                                <div class="uk-width-medium-1-2 parsley-row ">
+                                    <input ng-if="item.cod_charge == '1'" type="checkbox" disabled checked data-switchery id="user_edit_active" name="cod" value="1">
+                                    <input ng-if="item.cod_charge != '1'" type="checkbox" disabled data-switchery id="user_edit_active" name="cod" value="1">
+                                    <label for="user_edit_active" class="inline-label">COD</label>
+
+                                </div>
+
 
                                 
                             </div>

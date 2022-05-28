@@ -3162,7 +3162,8 @@
                 $rule_data = array(
                     ":name" => $name,
                     ":time" => $this->common->custom_time(),
-                    ":active" => 1
+                    ":active" => 1,
+                    ":cod" => $_REQUEST['cod'] ?? 0,
                 );
                 if ($edit){
                     unset($rule_data[':time']);

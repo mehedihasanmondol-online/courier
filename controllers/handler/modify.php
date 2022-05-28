@@ -2611,7 +2611,7 @@
                 else{
                     try{
                         $data[":rule_id"] = $rule_id;
-                        $sql = "name=:name where id=:rule_id";
+                        $sql = "name=:name,cod_charge=:cod where id=:rule_id";
                         $send = $common->modifier("courier_pricing_rules",$sql,$data);
                         if ($send){
                             //// get before rule items

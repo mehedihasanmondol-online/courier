@@ -1038,15 +1038,18 @@
 
                                 }
 
-
-
                                 $total_commission = 0;
-                                foreach ($invoice_items as $item){
-                                    if ($item[':cash_on_delivery']){
-                                        $total_commission += $item[':rate'] * $sender_info['commission'] / 100;
 
+                                $area_info = $this->retriever->courier_pricing_rule_info($invoice_bill_sql_data[':courier_area']);
+                                if ($area_info['cod_charge']){
+                                    foreach ($invoice_items as $item){
+                                        if ($item[':cash_on_delivery']){
+                                            $total_commission += $item[':rate'] * $sender_info['commission'] / 100;
+
+                                        }
                                     }
                                 }
+
 
                                 $invoice_bill_sql_data[':total_commission'] = $total_commission;
                                 $invoice_bill_sql_data[':commission_percent'] = $sender_info['commission'];
@@ -2035,6 +2038,11 @@
                         ",array(
                                 ":document_id" => $document_row_id
                             ));
+                        
+                        if (!$sale_info['delivery_agent']){
+                            $return_object['messages'][] = "Delivery agent not set";
+                            return $return_object;
+                        }
 
 
                         $settings = new Setting($this->common->connection);
@@ -3949,8 +3957,8 @@
                     $return_object['errors'][] = "Rule item empty";
                 }
                 else{
-                    $stage_columns = "name,time,active";
-                    $stage_values = ":name,:time,:active";
+                    $stage_columns = "name,time,active,cod_charge";
+                    $stage_values = ":name,:time,:active,:cod";
                     try{
                         $send_stage_data = $this->common->creator("courier_pricing_rules",$stage_columns,$stage_values,$rule_data);
                         if ($send_stage_data){
