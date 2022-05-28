@@ -76,6 +76,7 @@
 
             if ($controller_type == "seller"){
                 $rules['nid'] = "required|uploaded_file";
+                unset($rules['designation']);
             }
             if ($controller_type == "customer_controller" or $controller_type == "vendor_controller"){
                 unset($rules['email']);

@@ -13726,7 +13726,14 @@
             $invoice_bills_sql = "left join documents on documents.id = invoice_bills.document_row_id 
             where documents.active != :delete and documents.type_option = :type_option  and 
             date(documents.time) = :current_date and invoice_bills.active = :active";
-            $invoice_bills_columns = "time(documents.time) as date,invoice_bills.total_charge + invoice_bills.total_commission as estimate_earning,documents.delivery_status,1 as amount,invoice_bills.document_row_id";
+            $invoice_bills_columns = "time(documents.time) as date,
+            invoice_bills.total_charge + invoice_bills.total_commission as estimate_earning,
+            documents.delivery_status,
+            1 as amount,
+            invoice_bills.document_row_id,
+            invoice_bills.total_return
+            ";
+
             $prescription_sql_data = array(
                 ":delete" => 2,
                 ":active" => 1,
@@ -13743,450 +13750,50 @@
 
             $invoice_bills = $common->retriever("invoice_bills",$invoice_bills_columns,$invoice_bills_sql,$prescription_sql_data,true);
 
-            if ($this->common->logged_user_type() == "admin" or $this->common->logged_user_type() == "system_designer" ){
-                $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
-
-            }
+            $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
             $return_object['total_courier'] = $this->make_peity_visitor_data($invoice_bills,"amount");
             $return_object['total_delivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"delivered")),"amount");
 
-
-            $document_row_ids = array();
-            foreach ($invoice_bills as $document){
-                $document_row_ids[] = $document['document_row_id'];
-            }
-            $join_document_row_ids = $common->sql_in_maker($document_row_ids);
-
-            if ($this->common->logged_user_type() == "admin" or $this->common->logged_user_type() == "system_designer" ){
-                /// total payments
-                $payments_sql = " left join payment_requests on payments.request_row_id = payment_requests.id 
-            where payment_requests.document_row_id in($join_document_row_ids) and 
-            date(payments.time) = :current_date";
-                $payments_columns = "time(payments.time) as date,payment_requests.amount";
-                $payment_sql_data = array(
-                    ":current_date" => $current_date,
-                );
+            $return_object['total_undelivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"undelivered")),"amount");
 
 
-                $payments = $common->retriever("payments",$payments_columns,$payments_sql,$payment_sql_data,true);
+            $returns_sql = " left join invoice_bills on invoice_bills.document_row_id = invoice_bill_returns.document_row_id 
+            where  
+            date(invoice_bill_returns.time) = :current_date";
 
-                $return_object['total_collection'] = $this->make_peity_visitor_data($payments);
-            }
 
-
-            if (!$common->error_in_object($return_object)){
-                $return_object['status'] = 1;
-            }
-
-            return $return_object;
-        }
-        function offline_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
+            $returns_columns = "time(invoice_bill_returns.time) as date,1 as amount";
+            $return_sql_data = array(
+                ":current_date" => $current_date,
             );
-            $common = $this->common;
-            $offline_data = array();
-            $cookies = $common->user_cookies_data();
-            $logged_user_id = $cookies['logged_user_id'];
-            $logged_branch_id = $cookies['logged_branch_id'];
-            $logged_device_id = $cookies['device'];
-            $logged_user_row_id = $cookies['logged_user_row_id'];
-//            $software_info = $this->software_info();
-            $user_settings = $this->settings_by_controller();
-            $offline_settings = $user_settings['offline'];
-            $invoice_limit = $offline_settings['invoice_limit'];
-            $customer_limit = $offline_settings['customer_limit'];
-            /// get logged branch information
-            $branch_sql = "where branch_id = :branch_id";
-            $branch_sql_data = array(
-                ":branch_id" => $logged_branch_id
-            );
+            if ($this->common->logged_user_type() == "seller"){
+                $returns_sql .= " and invoice_bills.sender_id = :sender_id ";
+                $return_sql_data[':sender_id'] = $this->common->logged_user_id();
+            }
+            $returns = $common->retriever("invoice_bill_returns",$returns_columns,$returns_sql,$return_sql_data,true);
 
-            $branch_data = $common->retriever("branches","*",$branch_sql,$branch_sql_data);
-//            if (!$branch_data){
-//                $return_object['errors'][] = "Branch data not found";
+            $return_object['total_return'] = $this->make_peity_visitor_data($returns);
+
+
+//            $document_row_ids = array();
+//            foreach ($invoice_bills as $document){
+//                $document_row_ids[] = $document['document_row_id'];
 //            }
-            $offline_data['branches'][] = $branch_data;
+//            $join_document_row_ids = $common->sql_in_maker($document_row_ids);
 
-            $bank_cash_data = $this->bank_cashes();
-            if (isset($bank_cash_data['find_data'])){
-                $bank_cash_data = $bank_cash_data['find_data'];
-                $offline_data['bank_cashes'] = $bank_cash_data;
-            }
+            $cash_flow_data = (new DashboardCashFlow($this->common->connection))->get_report();
+            $return_object['total_cash_in'] = $cash_flow_data->data['inflow'];
+            $return_object['total_cash_out'] = $cash_flow_data->data['outflow'];
 
 
-            /// get logged user
-            $controller_sql = "where user_id = :user_id";
-            $controller_sql_data = array(
-                ":user_id" => $logged_user_id
-            );
-            $controller_data = $common->retriever("controllers","controllers.*",$controller_sql,$controller_sql_data);
-            if (!$controller_data){
-                $return_object['errors'][] = "controller data not found";
-            }
-            $offline_data['controllers'][] = $controller_data;
 
-            /// customer vendors
-            $customer_id_digit = $common->id_type("customer");
-            $customers_sql = "inner join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
-            where customer_vendors.user_id like :user_id and customer_vendors.active != :active group by invoice_bills.receiver_id order by invoice_bills.id desc limit $customer_limit";
-            $customers_sql_data = array(
-                ":user_id" => $customer_id_digit."%",
-                ":active" => 2,
-            );
-            $customers_data = $common->retriever("invoice_bills","customer_vendors.*",$customers_sql,$customers_sql_data,true);
-
-            if (count($customers_data) < $customer_limit){
-                // customer limit - query customer data + 1 no name customer
-                $net_limit = $customer_limit - (count($customers_data) + 1);
-                $above_customer_ids = array();
-                foreach ($customers_data as $customer){
-                    $above_customer_ids[] = $customer['user_id'];
-                }
-                $join_customer_ids = $common->sql_in_maker($above_customer_ids);
-                $net_customer_sql = " where user_id not in($join_customer_ids) and active != :active and user_id like :user_id order by id desc limit $net_limit ";
-                $net_customer_data = $common->retriever("customer_vendors","*",$net_customer_sql,array(
-                    ":user_id" => $customer_id_digit."%",
-                    ":active" => 2,
-                ),true);
-                $customers_data = array_merge($customers_data,$net_customer_data);
-            }
-            $offline_data['customer_vendors'] = $customers_data;
-
-
-            // get no name user
-            try{
-                // check no name user available in customers data
-                $check_noname = $common->filter_in_array($customers_data,array(
-                    "name" => "Noname"
-                ),false);
-                if (!$check_noname){
-                    $noname_user = $this->noname_customer();
-                    if (!$noname_user){
-                        $return_object['errors'][] = "No name customer info not found";
-                    }
-                    else{
-                        $offline_data['customer_vendors'][] = $noname_user;
-                    }
-                }
-
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
-
-            /// get device info
-            $device_sql = "where id = :id";
-            $device_sql_data = array(
-                ":id" => $logged_device_id
-            );
-            $device_data = $common->retriever("devices","devices.*",$device_sql,$device_sql_data);
-            if (!$device_data){
-                $return_object['errors'][] = "device data not found";
-            }
-            $offline_data['devices'][] = $device_data;
-
-
-            /// get branch_items
-            $branch_items_sql = "where active != :active";
-            $branch_items_sql_data = array(
-                ":active" => 2
-            );
-            $branch_items_data = $common->retriever("branch_items","branch_items.*",$branch_items_sql,$branch_items_sql_data,true);
-            $offline_data['branch_items'] = $branch_items_data;
-
-            $branch_item_ids = array();
-            foreach ($branch_items_data as $branch_item){
-                $branch_item_ids[] = $branch_item['item_id'];
-            }
-
-            $join_branch_item_ids = $common->sql_in_maker($branch_item_ids);
-            $document_row_ids_by_item_data = $common->retriever("invoice_bill_items","document_row_id","where item_id in($join_branch_item_ids) group by document_row_id",array(),true);
-
-            $document_row_ids_by_item = array();
-            foreach ($document_row_ids_by_item_data as $item){
-                $document_row_ids_by_item[] = $item['document_row_id'];
-            }
-            $join_document_row_ids = $common->sql_in_maker($document_row_ids_by_item);
-            $customer_ids = array();
-            foreach ($customers_data as $customer){
-                $customer_ids[] = $customer['user_id'];
-            }
-            $join_customer_ids = $common->sql_in_maker($customer_ids);
-            /// get invoice bills
-            $invoice_bills_sql = "inner join documents on documents.id = invoice_bills.document_row_id where documents.type = :type and 
-            documents.type_option = :type_option and documents.active != :active and invoice_bills.receiver_id in($join_customer_ids) and 
-            invoice_bills.document_row_id in($join_document_row_ids) 
-            order by documents.id desc limit $invoice_limit";
-            $invoice_bills_sql_data = array(
-                ":active" => 2,
-                ":type" => "invoice",
-                ":type_option" => "cash_sale",
-            );
-            $invoice_bills_data = $common->retriever("invoice_bills","invoice_bills.*",$invoice_bills_sql,$invoice_bills_sql_data,true);
-
-            $offline_data['invoice_bills'] = $invoice_bills_data;
-
-            $invoice_bill_ids = array();
-            foreach ($invoice_bills_data as $invoice){
-                $invoice_bill_ids[] = $invoice['document_row_id'];
-            }
-            $join_invoice_bill_ids = $common->sql_in_maker($invoice_bill_ids);
-
-            /// get documents
-            $documents_sql = "where id in($join_invoice_bill_ids)";
-            $documents_sql_data = array(
-            );
-            $documents_data = $common->retriever("documents","documents.*",$documents_sql,$documents_sql_data,true);
-
-            $offline_data['documents'] = $documents_data;
-
-            //// get invoice_creators
-            $invoice_creators_sql = "left join controllers on controllers.user_id = invoice_bills.creator_id 
-            where invoice_bills.document_row_id in($join_invoice_bill_ids) group by invoice_bills.creator_id";
-            $invoice_creators_sql_data = array(
-            );
-            $invoice_creators_data = $common->retriever("invoice_bills","controllers.*",$invoice_creators_sql,$invoice_creators_sql_data,true);
-
-            $offline_data['invoice_creators'] = $invoice_creators_data;
-            
-
-            //// get authorizations
-            $authorizations_sql = "left join controllers on controllers.user_id = authorized_documents.user_id 
-            where authorized_documents.document_row_id in($join_invoice_bill_ids)  group by authorized_documents.user_id";
-            $authorizations_sql_data = array(
-
-            );
-            $authorizations_data = $common->retriever("authorized_documents","controllers.*",$authorizations_sql,$authorizations_sql_data,true);
-
-            $offline_data['invoice_authorizers'] = $authorizations_data;
-
-            //// get returns
-            $returns_sql = "
-            where invoice_bill_returns.document_row_id_of in($join_invoice_bill_ids)";
-            $returns_sql_data = array(
-            );
-            $returns_data = $common->retriever("invoice_bill_returns","invoice_bill_returns.*",$returns_sql,$returns_sql_data,true);
-
-            
-            $offline_data['invoice_bill_returns'] = $returns_data;
-            $return_document_row_ids = array();
-            foreach ($returns_data as $return){
-                $return_document_row_ids[] = $return['document_row_id'];
-            }
-            $join_return_document_ids = $common->sql_in_maker($return_document_row_ids);
-            //// get return raw documents
-            $return_raw_documents_sql = "where id in($join_return_document_ids)";
-            $return_raw_documents_sql_data = array(
-            );
-            $return_raw_documents_data = $common->retriever("documents","documents.*",$return_raw_documents_sql,$return_raw_documents_sql_data,true);
-
-            $offline_data['documents'] = array_merge($offline_data['documents'],$return_raw_documents_data);
-            
-            
-            //// get document authorizations
-            $returns_sql = "
-            where authorized_documents.document_row_id in($join_invoice_bill_ids)";
-            $returns_sql_data = array(
-            );
-            $returns_data = $common->retriever("authorized_documents","authorized_documents.*",$returns_sql,$returns_sql_data,true);
-
-            $offline_data['authorized_documents'] = $returns_data;
-
-
-            /// get invoice bill items
-            $invoice_bill_items_sql = "where document_row_id in ($join_invoice_bill_ids)";
-            $invoice_bill_items_sql_data = array(
-            );
-            $invoice_bill_items_data = $common->retriever("invoice_bill_items","invoice_bill_items.*",$invoice_bill_items_sql,$invoice_bill_items_sql_data,true);
-            $offline_data['invoice_bill_items'] = $invoice_bill_items_data;
-
-            /// get invoice transports
-            $invoice_bill_transports_sql = "where document_row_id in ($join_invoice_bill_ids)";
-            $invoice_bill_transports_sql_data = array(
-            );
-            $invoice_bill_transports_data = $common->retriever("invoice_bill_transports","invoice_bill_transports.*",$invoice_bill_transports_sql,$invoice_bill_transports_sql_data,true);
-            $offline_data['invoice_bill_transports'] = $invoice_bill_transports_data;
-
-            /// get item specifications
-            $item_specifications_sql = "where active != :active and item_id in($join_branch_item_ids)";
-            $item_specifications_sql_data = array(
-                ":active" => 2
-            );
-            $item_specifications_data = $common->retriever("item_specifications","item_specifications.*",$item_specifications_sql,$item_specifications_sql_data,true);
-            $offline_data['item_specifications'] = $item_specifications_data;
-
-            /// get item units
-            $item_units_sql = "where active != :active and item_id in($join_branch_item_ids)";
-            $item_units_sql_data = array(
-                ":active" => 2
-            );
-            $item_units_data = $common->retriever("item_units","item_units.*",$item_units_sql,$item_units_sql_data,true);
-            $offline_data['item_units'] = $item_units_data;
-
-            /// get items
-            $items_sql = "where active != :active and item_id in($join_branch_item_ids)";
-            $items_sql_data = array(
-                ":active" => 2
-            );
-            $items_data = $common->retriever("items","items.*",$items_sql,$items_sql_data,true);
-            $offline_data['items'] = $items_data;
-
-            /// get categories
-            $categories_sql = "where active != :active";
-            $categories_sql_data = array(
-                ":active" => 2
-            );
-            $categories_data = $common->retriever("categories","categories.*",$categories_sql,$categories_sql_data,true);
-            $offline_data['categories'] = $categories_data;
-
-
-            /// get transports
-            $transports_sql = "where active != :active";
-            $transports_sql_data = array(
-                ":active" => 2
-            );
-            $transports_data = $common->retriever("transports","transports.*",$transports_sql,$transports_sql_data,true);
-            $offline_data['transports'] = $transports_data;
-
-            $transport_cost_types = array();
-            foreach ($transports_data as $transport){
-                $transport_cost_types[] = $transport['cost_type'];
-            }
-            $join_cost_types = $common->sql_in_maker($transport_cost_types);
-
-            /// get area tags
-            $tags_sql = "where active != :active and type = :type";
-            $tags_sql_data = array(
-                ":active" => 2,
-                ":type" => "customer_vendor_area",
-            );
-            $tags_data = $common->retriever("tags","tags.*",$tags_sql,$tags_sql_data,true);
-            $offline_data['tags'] = $tags_data;
-            
-
-            /// get last_updates
-            $last_updates_sql = "where user_row_id = :user_row_id and device = :device";
-            $last_updates_sql_data = array(
-                ":device" => $logged_device_id,
-                ":user_row_id" => $logged_user_row_id,
-            );
-            $last_updates_data = $common->retriever("last_updates","last_updates.*",$last_updates_sql,$last_updates_sql_data,true);
-
-            $offline_data['last_updates'] = $last_updates_data;
-
-            /// get payment requests
-            $payment_requests_sql = "where document_row_id in($join_invoice_bill_ids)";
-            $payment_requests_sql_data = array(
-            );
-            $payment_requests_data = $common->retriever("payment_requests","payment_requests.*",$payment_requests_sql,$payment_requests_sql_data,true);
-
-            $offline_data['payment_requests'] = $payment_requests_data;
-
-            $payment_request_row_ids = array();
-            foreach ($payment_requests_data as $request){
-                $payment_request_row_ids[] = $request['id'];
-            }
-            $join_payment_request_ids = $common->sql_in_maker($payment_request_row_ids);
-
-            /// get payments
-            $payments_sql = "where request_row_id in($join_payment_request_ids)";
-            $payments_sql_data = array(
-            );
-            $payments_data = $common->retriever("payments","payments.*",$payments_sql,$payments_sql_data,true);
-
-            $offline_data['payments'] = $payments_data;
-
-            /// get special_items
-            $special_items_sql = "where active != :active and item_id in($join_branch_item_ids)";
-            $special_items_sql_data = array(
-                ":active" => 2
-            );
-            $special_items_data = $common->retriever("special_items","special_items.*",$special_items_sql,$special_items_sql_data,true);
-
-            $offline_data['special_items'] = $special_items_data;
-
-            /// map sources for sales tax
-            $account_map_info = $common->session_accounts_map_info();
-            $accounts_map = $account_map_info['accounts_map'];
-            if (!$accounts_map){
-                $return_object['errors'][] = "Accounts map undefined";
-            }
-            else{
-                $account_types_data = $this->accounts_types_data(false);
-                $account_types_data = $account_types_data['find_data'];
-                $sales_tax_map_sources = array();
-                foreach ($account_types_data as $account){
-                    $grand_parent_name = $account['grand_parent_name'];
-                    $parent_name = $account['parent_name'];
-                    if (strtolower($grand_parent_name) == 'liabilities' and strtolower($parent_name) == 'sales taxes'){
-                        unset($account['grand_parent_name']);
-                        unset($account['parent_name']);
-                        $sales_tax_map_sources[] = $account;
-                    }
-
-                }
-                $offline_data['map_sources'] = $sales_tax_map_sources;
-            }
-
-
-            $basic_info = $this->basic_info();
-            // default settings model
-            $offline_data['basic_requirements'][] = array(
-                "type" => "common_settings",
-                "data" => $this->software_info(true,false,$this->settings_need_false_keys(array(
-                    "basic" => true,
-                    "pos" => true,
-                    "accounts" => true
-                )))
-            );
-            $offline_data['basic_requirements'][] = array(
-                "type" => "controller_settings",
-                "data" => $basic_info['basic_info']['user_settings']
-            );
-
-            // get basic info
-            $offline_data['basic_requirements'][] = array(
-                "type" => "basic_info",
-                "data" => $basic_info['basic_info']
-            );
-
-            // get main menus
-            $main_menus = $this->main_menus();
-            $offline_data['basic_requirements'][] = array(
-                "type" => "main_menus",
-                "list" => $main_menus['find_data']
-            );
-
-            //// make a synced number
-            $synced_number = $common->get_last_amount("synced_number","",$logged_user_row_id,$logged_device_id);
-            $synced_number = $common->number($synced_number + 1);
-            try {
-                $update_sync_number = $common->change_last_update("synced_number",$synced_number,"",false,$logged_user_row_id,$logged_device_id);
-                if (!$update_sync_number){
-                    $return_object['errors'][] = "Sync number update failed";
-                }
-                else{
-                    $offline_data['basic_requirements'][] = array(
-                        "type" => "synced_number",
-                        "value" => strval($synced_number)
-                    );
-                }
-            }catch (Exception $exception){
-                $return_object['errors'][] = $exception->getMessage();
-            }
             if (!$common->error_in_object($return_object)){
-                foreach ($offline_data as $key => $data){
-                    $offline_data[$key] = $common->number_provider_of_query_data($data);
-                }
-
-                $return_object['offline_data'] = $offline_data;
                 $return_object['status'] = 1;
             }
-            return $return_object;
 
+            return $return_object;
         }
+
 
     }
     class accounts_retrieve{

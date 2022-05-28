@@ -27,10 +27,10 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
         $scope.page_title = "Add new admin";
     }
     else if(controller_type === "seller"){
-        $scope.page_title = "Add new seller";
+        $scope.page_title = "Add new merchant";
     }
     else if(controller_type === "worker"){
-        $scope.page_title = "Add new worker";
+        $scope.page_title = "Add new rider";
     }
     else if(controller_type === "system_designer"){
         $scope.page_title = "Add new system designer";
@@ -312,14 +312,8 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                         },
 
                     ];
-                    others.fancy_tree = tree;
                 }
-                else if ($scope.controller_type === "worker"){
-                    tree = [
 
-                    ];
-                    others.fancy_tree = tree;
-                }
                 if ($scope.controller_type === "worker" || $scope.controller_type === "admin" || $scope.controller_type === "seller"){
                     // if multiple branch switch off . the branch selector hidden
                     if (!$scope.registration){
@@ -336,6 +330,7 @@ app.register.controller("add_controller",['$scope','$http','$rootScope','service
                     }
 
                 }
+                others.fancy_tree = tree;
 
 
                 let request_name = "add_controller";

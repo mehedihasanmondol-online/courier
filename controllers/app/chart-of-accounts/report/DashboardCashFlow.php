@@ -18,7 +18,7 @@ class DashboardCashFlow
     public $branch_ids = array();
     public $user_ids = array();
     public $transaction_method = '';
-    public $limit = 100;
+    public $limit = 0;
 
     public function __construct($connection = null)
     {
@@ -63,6 +63,9 @@ class DashboardCashFlow
             $logged_user_type = $this->assistant->client->logged_user_type();
             if ($logged_user_type and $logged_user_type == "admin"){
                 $this->branch_ids = (new Access($this->assistant->crud->connection))->my_permitted_branches();
+            }
+            if ($this->assistant->client->logged_user_type() == "seller"){
+                $this->user_ids[] = $this->assistant->client->logged_user_id();
             }
 
             $finish = 0;

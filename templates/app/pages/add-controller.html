@@ -140,9 +140,9 @@
                                             <input class="md-input" type="text" id="bank_information" name="bank_information">
                                         </div>
 
-                                        <div class="uk-width-medium-1-2" ng-if="controller_type == 'worker'">
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker' || controller_type == 'seller') && !registration">
                                             <label for="commission">Commission (%)</label>
-                                            <input class="md-input" type="text" id="commission" name="commission" value="0">
+                                            <input class="md-input" type="text" id="commission" name="commission" value="1">
                                         </div>
 
 
