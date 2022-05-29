@@ -110,7 +110,10 @@ class AccountsMask
         $business_type_instance->update_properties($business_type_id);
         if ($business_type_instance->stock_category){
             return array(
-                (new AccountsMaskMeta("stock"))->get_meta(),
+                (new AccountsMaskMeta("parcel"))->get_meta(),
+                (new AccountsMaskMeta("delivered"))->get_meta(),
+                (new AccountsMaskMeta("pending"))->get_meta(),
+                (new AccountsMaskMeta("return"))->get_meta(),
             );
         }
         else{
@@ -125,6 +128,8 @@ class AccountsMask
                 (new AccountsMaskMeta("purchase"))->get_meta(),
                 (new AccountsMaskMeta("inventory"))->get_meta(),
                 (new AccountsMaskMeta("sales_tax"))->get_meta(),
+                (new AccountsMaskMeta("delivery_charge"))->get_meta(),
+                (new AccountsMaskMeta("cod_commission"))->get_meta(),
             );
         }
 

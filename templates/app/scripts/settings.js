@@ -51,6 +51,22 @@ app.register.controller("settings",['$scope','$http','$rootScope','service','$lo
 
                             },
                         });
+                        Models.custom_selectize(".stock_business_type_id_selectize",{
+                            onInitialize:function () {
+                                let instance = this;
+                                if(accounts_maps.data !== undefined){
+                                    for (let item of accounts_maps.data){
+                                        item.label = item.name;
+                                        item.value = item.id;
+                                        instance.addOption(item);
+                                    }
+                                    instance.setValue(data.stock_business_type_id);
+
+                                }
+
+                            },
+                        });
+
 
                     });
 
@@ -99,6 +115,18 @@ app.register.controller("settings",['$scope','$http','$rootScope','service','$lo
                     };
                     other.data = data;
                 }
+                else if (form_type === 'stock_business_type_id'){
+                    other.form_name = this_form;
+                    let accounts_maps_selectize = $(".stock_business_type_id_selectize").get(0).selectize;
+                    let selected_option = accounts_maps_selectize.getValue();
+
+                    let data = {
+                        type: "software_"+form_type,
+                        value: selected_option
+                    };
+                    other.data = data;
+                }
+                
 
                 else if (image_file_available){
                     other.form_name = this_form;

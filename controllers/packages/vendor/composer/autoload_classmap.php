@@ -625,6 +625,7 @@ return array(
     'DamageItem' => $baseDir . '/../app/bill/damage/DamageItem.php',
     'DamageOutOption' => $baseDir . '/../app/document/document-type-options/bill-types/DamageOutOption.php',
     'DamageOutOptionSwitch' => $baseDir . '/../app/document/document-type-options/bill-types/switches/DamageOutOptionSwitch.php',
+    'Dashboard' => $baseDir . '/../app/chart-of-accounts/report/Dashboard.php',
     'DashboardCardMeta' => $baseDir . '/../interface/DashboardCardMeta.php',
     'DashboardCashFlow' => $baseDir . '/../app/chart-of-accounts/report/DashboardCashFlow.php',
     'DashboardSalePurchaseFlow' => $baseDir . '/../app/chart-of-accounts/report/DashboardSalePurchaseFlow.php',

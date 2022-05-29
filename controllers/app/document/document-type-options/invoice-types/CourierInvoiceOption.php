@@ -21,8 +21,16 @@ class CourierInvoiceOption
             $this->add_element("return fine commission",6);
             $this->add_element("Delivery rider commission",7);
 
+        }
+        else{
+            $this->add_element("parcel",120);
+            $this->add_element("delivered",121);
+            $this->add_element("pending",122);
+            $this->add_element("return",123);
+
 
         }
+
 
     }
 

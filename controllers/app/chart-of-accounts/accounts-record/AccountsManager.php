@@ -1032,7 +1032,7 @@ class AccountsManager
 
             $this->insert_accounts();
             if ($this->business_type_id == $this->settings->stock_business_type_id){
-                $this->cogs_document_base_stock_adjustment();
+//                $this->cogs_document_base_stock_adjustment();
             }
 
 
@@ -1042,16 +1042,16 @@ class AccountsManager
 
 //            $this->user_and_stock_balance_update();
 
-            if ($this->business_type_id == $this->settings->stock_business_type_id){
-                $cogs_result = $this->cogs_accounts_entry();
-                if (!$cogs_result->status){
-                    $debugger->merge_issues_from_other($cogs_result);
-                }
-                $check = $this->pending_stock_adjustment_checker();
-                if (!$check->status){
-                    $debugger->merge_issues_from_other($check);
-                }
-            }
+//            if ($this->business_type_id == $this->settings->stock_business_type_id){
+//                $cogs_result = $this->cogs_accounts_entry();
+//                if (!$cogs_result->status){
+//                    $debugger->merge_issues_from_other($cogs_result);
+//                }
+//                $check = $this->pending_stock_adjustment_checker();
+//                if (!$check->status){
+//                    $debugger->merge_issues_from_other($check);
+//                }
+//            }
 
 
             if ($this->element_transaction_record){

@@ -1098,10 +1098,9 @@
                                 $item_send = $common->creator("invoice_bill_items",$item_columns,$item_values,$invoice_items,true);
                                 if ($item_send){
 
+                                    $settings_instance = new Setting($common->connection);
+                                    $settings_instance->update_property();
                                     if ($invoice_bill_data['sender_id']){
-                                        $settings_instance = new Setting($common->connection);
-                                        $settings_instance->update_property();
-
                                         $account_manager = new AccountsManager($common->connection,$document_id,$settings_instance->business_type_id,$logged_branch_id,1);
 
                                         $account_manager->add_registry(1,$invoice_bill_data['sender_id'] ,$invoice_bill_sql_data[':courier_area'],$invoice_bill_sql_data[':total_charge'],"Delivery charge - ".$document_creator['member_id'],'',$invoice_bill_data['receiver_id']);
@@ -1110,6 +1109,15 @@
 
                                         $account_manager->execute();
                                     }
+
+
+                                    /// stock accounts
+                                    $account_manager = new AccountsManager($common->connection,$document_id,$settings_instance->stock_business_type_id,$logged_branch_id,1);
+
+                                    $account_manager->add_registry(120,$invoice_bill_data['sender_id'] ,$invoice_bill_sql_data[':courier_area'],1,"Parcel create - ".$document_creator['member_id'],'',$invoice_bill_data['receiver_id']);
+                                    $account_manager->add_registry(122,$invoice_bill_data['sender_id'] ,$invoice_bill_sql_data[':courier_area'],1,"Parcel create - ".$document_creator['member_id'],'',$invoice_bill_data['receiver_id']);
+
+                                    $account_manager->execute();
 
                                     //upload support  image
                                     $support_document_files = $common->multiple_image_uploader("image","courier");
@@ -1896,7 +1904,11 @@
                 $invoice_info = $this->common->retriever("invoice_bills",
                     "customer_vendors.mobile,invoice_bills.confirm,
                 invoice_bills.confirmation_code,invoice_bills.confirmation_expire,invoice_bills.total_return,
-                invoice_bills.delivery_agent,invoice_bills.total_charge,invoice_bills.receiver_id,documents.branch_id,
+                invoice_bills.delivery_agent,invoice_bills.total_charge,
+                invoice_bills.receiver_id,
+                invoice_bills.sender_id,
+                invoice_bills.courier_area,
+                documents.branch_id,
                 documents.document_id,documents.member_id,
                         documents.payment_status,
                         documents.type as document_type,
@@ -1952,6 +1964,15 @@
                             if ($update){
                                 $save_review = $this->add_invoice_status($document_row_id,"delivered");
 
+
+                                /// stock accounts
+                                $settings_instance = new Setting($common->connection);
+                                $settings_instance->update_property();
+                                $account_manager = new AccountsManager($common->connection,$invoice_info['document_id'],$settings_instance->stock_business_type_id,$invoice_info['branch_id'],1);
+
+                                $account_manager->add_registry(121,$invoice_info['sender_id'] ,$invoice_info['courier_area'],1,"Parcel delivered - ".$invoice_info['member_id'],'',$invoice_info['receiver_id']);
+
+                                $account_manager->execute();
 
 
                                 $retriever = new retrieve($this->common->connection);
@@ -2733,7 +2754,7 @@
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id,
+                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.courier_area,
                     invoice_bills.total_rate,
                     invoice_bills.total_charge,
                     invoice_bills.delivery_agent,
@@ -2790,7 +2811,14 @@
 
                                 $this->add_invoice_status($document_row_id,"return");
 
+                                /// stock accounts
+                                $settings_instance = new Setting($common->connection);
+                                $settings_instance->update_property();
+                                $account_manager = new AccountsManager($common->connection,$invoice_info['document_id'],$settings_instance->stock_business_type_id,$invoice_info['branch_id'],1);
 
+                                $account_manager->add_registry(123,$invoice_info['sender_id'] ,$invoice_info['courier_area'],1,"Parcel return - ".$invoice_info['member_id'],'',$invoice_info['receiver_id']);
+
+                                $account_manager->execute();
 
 
 
@@ -2827,8 +2855,6 @@
 
                                 $sale_info = $invoice_info;
 
-                                $settings = new Setting($this->common->connection);
-                                $settings->update_property();
                                 $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
                                 $account_manager->add_registry(5,$invoice_info['sender_id'] ? $invoice_info['sender_id'] : $invoice_info['delivery_agent'],'',$amount,"Return fine - ".$sale_info['member_id'],'','',0);
                                 $result = $account_manager->execute();

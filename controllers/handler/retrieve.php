@@ -2556,6 +2556,7 @@
 
                 "https" => 0,
                 "business_type_id" => 0,
+                "stock_business_type_id" => 0,
                 "host_manager" => "vesta",
                 "sub_domain_company_id" => "",
                 "sub_domain_company_address" => "",
@@ -2800,7 +2801,7 @@
                     "title","currency","time_zone","time_format","logo","login_banner","favicon","email","company_name",
                     "construction_mode","https","is_main_domain","company_db_prefix","sub_domain_company_id",
                     "multiple_branch","invoice_bill_options","required_documents","document_authorization",
-                    "pos","sub_domain_company_address","offline","accounts_map","host_manager","business_type_id"
+                    "pos","sub_domain_company_address","offline","accounts_map","host_manager","business_type_id","stock_business_type_id"
                 ),
                 "referral_bonus" => array(
                     "referral_bonus"
@@ -13720,91 +13721,95 @@
             }
             return $total;
         }
-        function dashboard_data(){
-            $return_object = array(
-                "status" => 0,
-                "errors" => array(),
-                "messages" => array(),
-            );
-            $common = $this->common;
-            $logged_branch_id = $common->logged_branch_id();
-            $_REQUEST['branch_id'] = $logged_branch_id;
-            //// get
-            $current_date = date("Y-m-d");
-            $blank_start_date = "0000-00-00";
-            $_REQUEST['start_date'] = $blank_start_date;
-            $_REQUEST['end_date'] = $current_date;
-
-            /// total sales amount
-            $invoice_bills_sql = "left join documents on documents.id = invoice_bills.document_row_id 
-            where documents.active != :delete and documents.type_option = :type_option  and 
-            date(documents.time) = :current_date and invoice_bills.active = :active";
-            $invoice_bills_columns = "time(documents.time) as date,
-            invoice_bills.total_charge + invoice_bills.total_commission as estimate_earning,
-            documents.delivery_status,
-            1 as amount,
-            invoice_bills.document_row_id,
-            invoice_bills.total_return
-            ";
-
-            $prescription_sql_data = array(
-                ":delete" => 2,
-                ":active" => 1,
-                ":type_option" => "courier",
-                ":current_date" => $current_date,
-            );
-            $invoice_bills_sql .= " and documents.branch_id = :branch_id ";
-            $prescription_sql_data[':branch_id'] = $logged_branch_id;
-
-            if ($this->common->logged_user_type() == "seller"){
-                $invoice_bills_sql .= " and invoice_bills.sender_id = :sender_id ";
-                $prescription_sql_data[':sender_id'] = $this->common->logged_user_id();
-            }
-
-            $invoice_bills = $common->retriever("invoice_bills",$invoice_bills_columns,$invoice_bills_sql,$prescription_sql_data,true);
-
-            $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
-            $return_object['total_courier'] = $this->make_peity_visitor_data($invoice_bills,"amount");
-            $return_object['total_delivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"delivered")),"amount");
-
-            $return_object['total_undelivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"undelivered")),"amount");
-
-
-            $returns_sql = " left join invoice_bills on invoice_bills.document_row_id = invoice_bill_returns.document_row_id 
-            where  
-            date(invoice_bill_returns.time) = :current_date";
-
-
-            $returns_columns = "time(invoice_bill_returns.time) as date,1 as amount";
-            $return_sql_data = array(
-                ":current_date" => $current_date,
-            );
-            if ($this->common->logged_user_type() == "seller"){
-                $returns_sql .= " and invoice_bills.sender_id = :sender_id ";
-                $return_sql_data[':sender_id'] = $this->common->logged_user_id();
-            }
-            $returns = $common->retriever("invoice_bill_returns",$returns_columns,$returns_sql,$return_sql_data,true);
-
-            $return_object['total_return'] = $this->make_peity_visitor_data($returns);
-
-
-//            $document_row_ids = array();
-//            foreach ($invoice_bills as $document){
-//                $document_row_ids[] = $document['document_row_id'];
+//        function dashboard_data(){
+//            $return_object = array(
+//                "status" => 0,
+//                "errors" => array(),
+//                "messages" => array(),
+//            );
+//            $common = $this->common;
+//            $logged_branch_id = $common->logged_branch_id();
+//            $_REQUEST['branch_id'] = $logged_branch_id;
+//            //// get
+//            $current_date = date("Y-m-d");
+//            $blank_start_date = "0000-00-00";
+//            $_REQUEST['start_date'] = $blank_start_date;
+//            $_REQUEST['end_date'] = $current_date;
+//
+//            /// total sales amount
+//            $invoice_bills_sql = "left join documents on documents.id = invoice_bills.document_row_id 
+//            where documents.active != :delete and documents.type_option = :type_option  and 
+//            date(documents.time) = :current_date and invoice_bills.active = :active";
+//            $invoice_bills_columns = "time(documents.time) as date,
+//            invoice_bills.total_charge + invoice_bills.total_commission as estimate_earning,
+//            documents.delivery_status,
+//            1 as amount,
+//            invoice_bills.document_row_id,
+//            invoice_bills.total_return
+//            ";
+//
+//            $prescription_sql_data = array(
+//                ":delete" => 2,
+//                ":active" => 1,
+//                ":type_option" => "courier",
+//                ":current_date" => $current_date,
+//            );
+//            $invoice_bills_sql .= " and documents.branch_id = :branch_id ";
+//            $prescription_sql_data[':branch_id'] = $logged_branch_id;
+//
+//            if ($this->common->logged_user_type() == "seller"){
+//                $invoice_bills_sql .= " and invoice_bills.sender_id = :sender_id ";
+//                $prescription_sql_data[':sender_id'] = $this->common->logged_user_id();
 //            }
-//            $join_document_row_ids = $common->sql_in_maker($document_row_ids);
+//
+//            $invoice_bills = $common->retriever("invoice_bills",$invoice_bills_columns,$invoice_bills_sql,$prescription_sql_data,true);
+//
+//            $return_object['total_estimate_earning'] = $this->make_peity_visitor_data($invoice_bills,"estimate_earning");
+//            $return_object['total_courier'] = $this->make_peity_visitor_data($invoice_bills,"amount");
+//            $return_object['total_delivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"delivered")),"amount");
+//
+//            $return_object['total_undelivered'] = $this->make_peity_visitor_data($common->filter_in_array($invoice_bills,array("delivery_status"=>"undelivered")),"amount");
+//
+//
+//            $returns_sql = " left join invoice_bills on invoice_bills.document_row_id = invoice_bill_returns.document_row_id 
+//            where  
+//            date(invoice_bill_returns.time) = :current_date";
+//
+//
+//            $returns_columns = "time(invoice_bill_returns.time) as date,1 as amount";
+//            $return_sql_data = array(
+//                ":current_date" => $current_date,
+//            );
+//            if ($this->common->logged_user_type() == "seller"){
+//                $returns_sql .= " and invoice_bills.sender_id = :sender_id ";
+//                $return_sql_data[':sender_id'] = $this->common->logged_user_id();
+//            }
+//            $returns = $common->retriever("invoice_bill_returns",$returns_columns,$returns_sql,$return_sql_data,true);
+//
+//            $return_object['total_return'] = $this->make_peity_visitor_data($returns);
+//
+//
+////            $document_row_ids = array();
+////            foreach ($invoice_bills as $document){
+////                $document_row_ids[] = $document['document_row_id'];
+////            }
+////            $join_document_row_ids = $common->sql_in_maker($document_row_ids);
+//
+//            $cash_flow_data = (new DashboardCashFlow($this->common->connection))->get_report();
+//            $return_object['total_cash_in'] = $cash_flow_data->data['inflow'];
+//            $return_object['total_cash_out'] = $cash_flow_data->data['outflow'];
+//
+//
+//
+//            if (!$common->error_in_object($return_object)){
+//                $return_object['status'] = 1;
+//            }
+//
+//            return $return_object;
+//        }
 
-            $cash_flow_data = (new DashboardCashFlow($this->common->connection))->get_report();
-            $return_object['total_cash_in'] = $cash_flow_data->data['inflow'];
-            $return_object['total_cash_out'] = $cash_flow_data->data['outflow'];
-
-
-
-            if (!$common->error_in_object($return_object)){
-                $return_object['status'] = 1;
-            }
-
-            return $return_object;
+        function dashboard_data(){
+            return (new Dashboard())->get_report()->conclusion();
         }
 
 
