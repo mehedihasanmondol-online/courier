@@ -102,7 +102,7 @@
                                         <div class="uk-width-medium-1-2 parsley-row" ng-if="controller_type!=='system_designer' && controller_type!=='admin' && controller_type!=='seller'">
                                             <div class="uk-input-group department-tag-chooser">
                                                 <div class="uk-input-group department-tag-chooser">
-                                                    <select name="department" required>
+                                                    <select name="department[]" required multiple>
                                                         <option value="">Department</option>
                                                     </select>
                                                     <span class="uk-input-group-addon">
@@ -140,15 +140,26 @@
                                             <input class="md-input" type="text" id="bank_information" name="bank_information">
                                         </div>
 
-                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker' || controller_type == 'seller') && !registration">
-                                            <label for="commission">Commission (%)</label>
+
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'seller') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="commission">
+                                                <span>COD charge</span>(%)</label>
                                             <input class="md-input" type="text" id="commission" name="commission" value="1">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="pickup_commission">
+                                                <span>Pickup commission</span>(%)</label>
+                                            <input class="md-input" type="text" id="pickup_commission" name="pickup_commission" value="0">
+                                        </div>
+                                        <div class="uk-width-medium-1-2" ng-if="(controller_type == 'worker') && (basic_info.logged_user_id !== user.user_id)" >
+                                            <label for="delivery_commission">
+                                                <span>Delivery commission</span>(%)</label>
+                                            <input class="md-input" type="text" id="delivery_commission" name="delivery_commission" value="0">
                                         </div>
 
 
-
                                         <div class="uk-width-medium-1-2 return-commission-field" ng-if="controller_type == 'worker'" >
-                                            <label for="return_commission">Return return commission (%)</label>
+                                            <label for="return_commission">Return fine commission (%)</label>
                                             <input class="md-input" type="text" id="return_commission" name="return_commission" value="0">
                                         </div>
 

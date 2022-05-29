@@ -278,6 +278,7 @@
                     active=:active,joining_date=:joining_date,nid=:nid,basic_salary=:basic_salary,designation=:designation,
                     second_contact=:second_contact,blood_group=:blood_group,time=:time,image=:image,department=:department,address=:address,
                     login_schedule_switch=:login_schedule_switch,login_schedule=:login_schedule,signature=:signature,commission=:commission,return_commission=:return_commission,
+                    delivery_commission=:delivery_commission,pickup_commission=:pickup_commission,
                     signature_switch=:signature_switch,expert=:expert,biography=:biography,time_per_patient=:time_per_patient,
                     location=:location,website=:website,bank_information=:bank_information,parcel_create_permission=:parcel_create_permission,verify=:verify 
                     where user_id=:user_id";
@@ -302,6 +303,21 @@
 //                                print_r($data);
                                 $send = $common->modifier("controllers",$sql,$data);
                                 if ($send){
+
+                                    ////before department delete
+                                    $common->deleter("controller_departments","where user_id = :user_id",array(
+                                        ":user_id" => $user_id
+                                    ));
+
+
+                                    foreach ($_REQUEST['department'] as $department){
+                                        $common->creator("controller_departments","user_id,department",":user_id,:department",array(
+                                            ":user_id" => $user_id,
+                                            ":department" => $department
+                                        ));
+                                    }
+
+
                                     // delete before files
                                     if ($before_image_delete_path){
                                         $delete = $common->file_deleter($before_image_delete_path);

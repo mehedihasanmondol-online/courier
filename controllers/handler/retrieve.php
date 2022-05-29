@@ -220,8 +220,27 @@
                     ":type_option" => "admin",
                     ":active" => 1
                 );
+
                 $access_menus = $this->common->retriever("accesses","value",$sql,$sql_data,true);
                 $user_info["access_menus"] = $access_menus;
+
+
+                $sql = "left join tags on tags.id = controller_departments.department 
+                where controller_departments.user_id=:user_id ";
+                $sql_data = array(
+                    ":user_id" => $user_id
+                );
+
+                $departments = $this->common->retriever("controller_departments","tags.tag,tags.id",$sql,$sql_data,true);
+                $user_info["department_ids"] = array();
+                $department_names = array();
+                foreach ($departments as $department){
+                    $user_info["department_ids"][] = $department['id'];
+                    $department_names[] = $department['tag'];
+                }
+
+                $user_info["department"] = join(",",$department_names);
+
 
                 $user_id_type_name = $this->common->id_type_name($user_id);
                 if ($user_id_type_name){
@@ -3988,18 +4007,21 @@
         }
 
         function get_profile_department($user_id){
-            $result = "";
-            $query_result = $this->common->retriever("controllers","tags.tag as department_name",
-                "left join tags on tags.id = controllers.department 
-                where controllers.user_id = :user_id",
-                array(
-                    ":user_id" => $user_id
-                )
+
+            $sql = "left join tags on tags.id = controller_departments.department 
+                where controller_departments.user_id=:user_id ";
+            $sql_data = array(
+                ":user_id" => $user_id
             );
 
-            if ($query_result){
-                $result = $query_result['department_name'];
+            $departments = $this->common->retriever("controller_departments","tags.tag,tags.id",$sql,$sql_data,true);
+            $department_names = array();
+            foreach ($departments as $department){
+                $department_names[] = $department['tag'];
             }
+
+            $result = join(",",$department_names);
+
             return $result;
 
         }
@@ -5816,7 +5838,15 @@
                 }
                 $stock_customization = 1;
                 $total_review = 0;
+                $invoice_data['cash_on_delivery'] = 0;
                 if ($find_items){
+
+                    foreach ($find_items as $item){
+                        if ($item['cash_on_delivery']){
+                            $invoice_data['cash_on_delivery'] = 1;
+                            break;
+                        }
+                    }
 
                     $invoice_data['items'] = $find_items;
                     $grand_total = $this->common->amount($invoice_data['grand_total']);
@@ -5827,6 +5857,7 @@
                     $invoice_data['amount_as_words'] = $payable_amount_as_words;
                     /// make 2 digit total info
                     $invoice_data['grand_total'] = $grand_total;
+
                     $invoice_data['round_amount'] = $round_amount;
                     $invoice_data['total_return'] = $this->common->amount($invoice_data['total_return']);
                     $invoice_data['due_amount'] = $invoice_data['net_payable_amount'] - $invoice_data['total_paid_amount'];

@@ -793,14 +793,18 @@ altair_documents  = {
                                 invoice_calculation.calculation();
                             }
                         });
+                        
                         let last_item = services.find(".service-item:last-child");
                         last_item.find("[type='checkbox']").on("ifChanged",function () {
                             let status = $(this).prop("checked");
                             if (status){
                                 status = 1;
+                                last_item.find(".item-price").removeClass("uk-hidden");
+                                altair_uikit.reinitialize_grid_margin();
                             }
                             else{
                                 status = 0;
+                                last_item.find(".item-price").addClass("uk-hidden");
                             }
                             last_item.find("[name='cash_on_delivery[]']").val(status);
                         });

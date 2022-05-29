@@ -93,28 +93,38 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
 
                 let return_commission_field = function(instance,default_value){
                     let options = Models.get_list_from_selectize(instance);
-                    let option = Models.filter_in_array(options,{
-                        value:default_value
-                    });
+                    for (let index in default_value){
+                        let option = Models.filter_in_array(options,{
+                            value:default_value[index]
+                        });
 
-                    if (option){
-                        if (option.label === 'Delivery'){
-                            $(".return-commission-field").removeClass("uk-hidden");
+                        if (option){
+                            if (option.label === 'Delivery'){
+                                $(".return-commission-field").removeClass("uk-hidden");
+                                altair_uikit.reinitialize_grid_margin();
+                                break;
+
+                            }
+                            else{
+                                $(".return-commission-field").addClass("uk-hidden");
+                                $("#return_commission").val(0);
+
+
+                            }
 
                         }
                         else{
                             $(".return-commission-field").addClass("uk-hidden");
                             $("#return_commission").val(0);
 
-
                         }
+                        Models.init_requirement();
                     }
-                    else{
+                    if (!default_value.length){
                         $(".return-commission-field").addClass("uk-hidden");
                         $("#return_commission").val(0);
-
                     }
-                    Models.init_requirement();
+
 
 
                 };
@@ -122,13 +132,14 @@ app.register.controller("edit-profile",['$scope','$http','$rootScope','service',
                 options = {
                     type:"department",
                     class_name:".department-tag-chooser",
-                    default_value:data.department_id,
+                    default_value:data.department_ids,
+                    multiple:true,
                     onChange:function (value,instance) {
-                        return_commission_field(instance,value);
+                        return_commission_field(instance,value || []);
 
                     },
                     onInitialize:function (instance) {
-                        return_commission_field(instance,data.department_id);
+                        return_commission_field(instance,data.department_ids);
                     },
 
 

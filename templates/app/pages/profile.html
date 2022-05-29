@@ -138,15 +138,23 @@
                                                 <br>
                                                 ((user.blood_group))
                                             </div>
-                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'worker'">
-                                                <label ><b>
-                                                    <span ng-if="user_type == 'seller'">COD charge</span>
-                                                    <span ng-if="user_type != 'seller'">Commission</span>
-                                                </b>
-                                                </label>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'seller'">
+                                                <label ><b><span>COD charge</span></b></label>
                                                 <br>
                                                 ((user.commission))%
                                             </div>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'worker'">
+                                                <label ><b><span>Delivery commission</span></b></label>
+                                                <br>
+                                                ((user.delivery_commission))%
+                                            </div>
+                                            <div class="uk-width-medium-1-2" ng-if="user_type == 'worker'">
+                                                <label ><b><span>Pickup commission</span></b></label>
+                                                <br>
+                                                ((user.pickup_commission))%
+                                            </div>
+
+
 
 
                                             <div class="uk-width-medium-1-1"></div>

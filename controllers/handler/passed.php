@@ -186,11 +186,20 @@
                     // send the user data
                     $columns = "user_id,member_id,name,mobile,email,password,active,joining_date,nid,basic_salary,designation,
                     second_contact,blood_group,time,image,department,address,signature,login_schedule_switch,login_schedule,signature_switch,
-                    expert,biography,time_per_patient,commission,return_commission,location,website,bank_information,verify,parcel_create_permission";
+                    expert,biography,time_per_patient,
+                    commission,
+                    delivery_commission,
+                    pickup_commission,
+                    return_commission,
+                    location,website,bank_information,verify,parcel_create_permission";
 
                     $values = ":user_id,:member_id,:name,:mobile,:email,:password,:active,:joining_date,:nid,:basic_salary,
                     :designation,:second_contact,:blood_group,:time,:image,:department,:address,:signature,
-                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,:commission,:return_commission,
+                    :login_schedule_switch,:login_schedule,:signature_switch,:expert,:biography,:time_per_patient,
+                    :commission,
+                    :delivery_commission,
+                    :pickup_commission,
+                    :return_commission,
                     :location,:website,:bank_information,:verify,:parcel_create_permission";
 
                     $data[':nid'] = $nid_file_name;
@@ -983,6 +992,7 @@
                                 $unit = $_REQUEST['quantity'][$index];
                                 $charge = $_REQUEST['charge'][$index];
                                 $rate = $_REQUEST['rate'][$index];
+                                $item_price = $_REQUEST['item_price'][$index];
                                 $cod = $_REQUEST['cash_on_delivery'][$index];
 
                                 $filter = $common->filter_in_array($pricing_rule_items,array(
@@ -997,6 +1007,7 @@
                                     ":unit_id" => $unit,
                                     ":quantity" => $quantity,
                                     ":rate" => $rate,
+                                    ":item_price" => $item_price,
                                     ":charge" => $charge,
                                     ":cash_on_delivery" => $cod,
                                     ":active" => 1,
@@ -1093,8 +1104,8 @@
                             $invoice_bill_values = ":document_row_id,:sender_id,:receiver_id,:grand_total,:net_payable_amount,:round_amount,:issue_date,:note,:active,:time,:creator_id,:memo_number,:courier_area,:shipping_address,:coordinator,:total_charge,:total_rate,:payment_type,:commission_percent,:total_commission,:delivery_agent,:pickup_agent,:instant_receive";
                             $send = $common->creator("invoice_bills",$invoice_bill_columns,$invoice_bill_values,$invoice_bill_sql_data);
                             if ($send){
-                                $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time,charge,cash_on_delivery";
-                                $item_values = ":document_row_id,:name,:unit_id,:quantity,:rate,:active,:time,:charge,:cash_on_delivery";
+                                $item_columns = "document_row_id,name,unit_id,quantity,rate,active,time,charge,cash_on_delivery,item_price";
+                                $item_values = ":document_row_id,:name,:unit_id,:quantity,:rate,:active,:time,:charge,:cash_on_delivery,:item_price";
                                 $item_send = $common->creator("invoice_bill_items",$item_columns,$item_values,$invoice_items,true);
                                 if ($item_send){
 

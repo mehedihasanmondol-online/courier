@@ -205,6 +205,9 @@
                             <th>Name</th>
                             <th class="">Weight</th>
                             <th class="">Delivery charge</th>
+                            {{#if cash_on_delivery}}
+                            <th class="">COD price</th>
+                            {{/if}}
                             <th class="">Item price</th>
 
                         </tr>
@@ -220,7 +223,10 @@
 
                             <td>{{quantity}} KG</td>
                             <td >{{charge}} </td>
+                            {{#if ../cash_on_delivery}}
                             <td >{{rate}} </td>
+                            {{/if}}
+                            <td >{{item_price}} </td>
 
                         </tr>
                         {{/each}}
@@ -843,10 +849,7 @@
                     <label>Charge</label>
                     <input type="tel" class="md-input" name="charge[]" readonly>
                 </div>
-                <div class="uk-width-medium-2-10">
-                    <label>Item price</label>
-                    <input type="tel" class="md-input" name="rate[]" >
-                </div>
+
                 <div class="uk-width-medium-1-10">
                     <input type="hidden" name="cash_on_delivery[]">
                     <div class="uk-margin-top">
@@ -856,6 +859,16 @@
 
 
                 </div>
+                <div class="uk-width-medium-2-10 uk-hidden item-price">
+                    <label>COD price</label>
+                    <input type="tel" class="md-input" name="rate[]" >
+                </div>
+                <div class="uk-width-medium-2-10">
+                    <label>Item price</label>
+                    <input type="tel" class="md-input" name="item_price[]" >
+                </div>
+
+
 
 
             </div>
