@@ -716,14 +716,14 @@
                 </div>
 
 
-                <div class="uk-width-medium-1-3 {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}}" data-uk-tooltip="" title="Pickup agent">
+                <div class="uk-width-medium-1-3 {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}} {{#if invoice_status.length}} uk-hidden {{/if}}" data-uk-tooltip="" title="Pickup agent">
                     <select class="pickup-agent-finder" name="pickup_agent" data-default-value="{{pickup_agent}}">
                         <option value="">Pickup agent</option>
                     </select>
                 </div>
 
 
-                <div class="uk-width-medium-1-3  {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}}" data-uk-tooltip="" title="Delivery agent">
+                <div class="uk-width-medium-1-3 {{#ifCond delivery_status '==' 'delivered' }} uk-hidden {{/ifCond}}  {{#ifCond logged_user_type '==' 'seller' }} uk-hidden {{/ifCond}}" data-uk-tooltip="" title="Delivery agent">
                     <select class="delivery-agent-finder" name="delivery_agent" data-default-value="{{delivery_agent}}">
                         <option value="">Delivery agent</option>
                     </select>

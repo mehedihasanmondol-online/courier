@@ -702,10 +702,10 @@
 
                 array(
                     "id" => 159,
-                    "menu_name" => "Rider assign",
+                    "menu_name" => "Bulk assign",
                     "parent_id" => 0,
                     "link" => "",
-                    "icon" => "<i class='material-icons'>how_to_reg</i>",
+                    "icon" => "<i class='material-icons'>assignment_turned_in</i>",
                     "active" => 1,
                     "menu_type" => "single",
                     "admin" => 1,
@@ -742,8 +742,32 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
-
-
+                array(
+                    "id" => 162,
+                    "menu_name" => "Receive status",
+                    "parent_id" => 159,
+                    "link" => "status-assign/receivable",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
+                array(
+                    "id" => 163,
+                    "menu_name" => "Ship status",
+                    "parent_id" => 159,
+                    "link" => "status-assign/shippable",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 1,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
 
                 array(
                     "id" => 146,
@@ -865,8 +889,6 @@
                     "worker" => 0,
                     "system_designer" => 1
                 ),
-
-
 
                 array(
                     "id" => 151,

@@ -2156,7 +2156,7 @@
                             ));
                         
                         if (!$sale_info['delivery_agent']){
-                            $return_object['messages'][] = "Delivery agent not set";
+                            $return_object['messages'][] = "Delivery agent not set of ".$sale_info['member_id'];
                             return $return_object;
                         }
 

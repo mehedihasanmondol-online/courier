@@ -2369,6 +2369,31 @@
             return $return_object;
         }
 
+        function bulk_status_assign_info_validator()
+        {
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+
+            $rules = [
+                'status' => 'required',
+                'document_row_ids' => 'array',
+                'document_row_ids.*' => 'required',
+            ];
+
+            $validation = $this->validate($rules);
+            if (!$validation->status) {
+                $return_object['messages'] = $validation->messages;
+            }
+
+            if (!$this->common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+            return $return_object;
+        }
+
 
         function special_item_info_validator()
         {

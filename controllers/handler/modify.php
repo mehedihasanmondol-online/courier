@@ -2603,6 +2603,50 @@
             return $return_object;
         }
 
+        function assign_bulk_status(){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array()
+            );
+            require_once PROJECT_ROOT."controllers/handler/security.php";
+
+            $common = $this->common;
+            $user_cookies = $common->user_cookies_data();
+            $logged_user_id = $user_cookies['logged_user_id'];
+            $logged_user_row_id = $user_cookies['logged_user_row_id'];
+            $device = $user_cookies['device'];
+
+            $validation = $this->validator->bulk_status_assign_info_validator();
+            if (!$validation['status']){
+                $messages = $validation['messages'];
+                $errors = $validation['errors'];
+                $return_object['errors'] = $errors;
+                $return_object['messages'] = $messages;
+            }
+            else{
+                $passed = new passed($this->common->connection);
+
+                foreach ($_REQUEST['document_row_ids'] as $document_row_id){
+
+                    $_REQUEST['document_row_id'] = $document_row_id;
+
+                    $update = $passed->invoice_status_change();
+                    if (!$update['status']){
+                        $return_object = $common->merge_return_objects($return_object,$update);
+                    }
+
+                }
+
+            }
+
+            if (!$common->error_in_object($return_object)){
+                $return_object['status'] = 1;
+            }
+
+            return $return_object;
+        }
+
 
         function edit_courier_pricing_rule(){
             $return_object = array(

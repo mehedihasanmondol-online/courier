@@ -13181,6 +13181,62 @@
             return $return_object;
         }
 
+        function status_wise_parcels($status){
+            $return_object = array(
+                "status" => 0,
+                "errors" => array(),
+                "messages" => array(),
+
+            );
+
+            $location = $_REQUEST['location'] ?? '';
+
+            if ($status == "receivable"){
+                $status = "picked";
+            }
+            elseif ($status == "shippable"){
+                $status = "received";
+            }
+
+
+            $common = $this->common;
+            $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
+                left join courier_pricing_rules on courier_pricing_rules.id = invoice_bills.courier_area 
+                
+                where documents.active != :delete and invoice_bills.active = :active";
+
+            $stock_sql_data = array(
+                ":delete" => 2,
+                ":active" => 1
+            );
+
+            $stock_sql.= " and (select invoice_status.status from invoice_status where invoice_bills.document_row_id = invoice_status.document_row_id order by id desc limit 1) = :status ";
+            $stock_sql_data[':status'] = $status;
+
+            if ($location){
+                $stock_sql.= " and invoice_bills.courier_area = :courier_area   ";
+                $stock_sql_data[':courier_area'] = $location;
+            }
+
+
+            $stock_sql .= " group by invoice_bills.document_row_id ";
+
+            $sales_columns = "documents.member_id,
+            invoice_bills.shipping_address,
+            courier_pricing_rules.name as location,
+            invoice_bills.net_payable_amount,
+            invoice_bills.document_row_id
+            ";
+            $return_object['data'] = $common->retriever("invoice_bills",$sales_columns,$stock_sql,$stock_sql_data,true);
+
+
+            $return_object['status'] = 1;
+
+
+            return $return_object;
+        }
+
+
         function rider_task_report($export=false){
             $return_object = array(
                 "status" => 0,

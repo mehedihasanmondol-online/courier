@@ -209,6 +209,7 @@ let urls = {
     profit_and_loss_report:{"url":"/profit-and-loss-report/:transactions_type?/:start_date?/:end_date?/:branch_id?","page":"profit-and-loss-report"},
     import_chart_of_accounts:{"url":"/import-chart-of-accounts","page":"import-chart-of-accounts"},
     rider_assign:{"url":"/rider-assign/:department","page":"rider-assign"},
+    status_assign:{"url":"/status-assign/:status","page":"status-assign"},
 };
 
 
