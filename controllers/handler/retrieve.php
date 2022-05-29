@@ -2571,8 +2571,21 @@
                 "document_created_template" => "Document created template",
                 "due_alert_template" => "Due alert template",
                 "payment_confirmation_template" => "Payment confirmation template",
-                "invoice_sms_template" => "Invoice sms template",
-                "service_sms_template" => "Service sms template",
+
+
+                "merchant_verification_done" => "merchant_verification_done",
+                "withdrawal" => "withdrawal",
+                "payment" => "payment",
+                "parcel_delivered" => "parcel_delivered",
+                "parcel_shipped" => "parcel_shipped",
+                "parcel_received" => "parcel_received",
+                "parcel_delivery_confirmation" => "parcel_delivery_confirmation",
+                "parcel_delivery_failed" => "parcel_delivery_failed",
+                "parcel_return" => "parcel_return",
+                "rider_add" => "rider_add",
+
+
+
                 "multiple_branch" => 0,
                 "invoice_bill_options" => array(
                     "vat" => 0,
@@ -2815,7 +2828,7 @@
                     "document_created_template","due_alert_template","payment_confirmation_template"
                 ),
                 "sms" => array(
-                    "sms","invoice_sms_template","service_sms_template"
+                    "merchant_verification_done","withdrawal","payment","parcel_delivered","parcel_shipped","parcel_received","parcel_delivery_confirmation","parcel_delivery_failed","parcel_return","rider_add"
                 ),
                 "about_page_content" => array(
                     "about_page_seo","about_page_rsc","about_page_attention","about_page_banner_bg","about_page_socials",

@@ -66,6 +66,24 @@
                     ":parcel_create_permission" => 1,
                     ":user_id" => $user_id,
                 ));
+
+            $controller_info = $this->retriever->simple_controller_info($user_id);
+            if ($controller_info){
+                $branch_info = $this->retriever->branch_info($this->common->logged_branch_id());
+                $software_info = $this->retriever->software_info(false,false,$this->retriever->settings_need_false_keys(
+                    array(
+                        "sms" => true,
+                        "basic" => true
+                    )
+                ));
+                $sms_param_instance = new SMSParams();
+                $sms_param_instance->company_name = $software_info['company_name'];
+                $sms_param_instance->branch_name = $branch_info['name'];
+                $sms_param_instance->user_name = $controller_info['name'];
+
+                (new SMS($this->common->connection))->send($controller_info['mobile'],$software_info['merchant_verification_done'],$sms_param_instance->get_data());
+            }
+
             if ($update){
                 $return_object['status'] = 1;
             }
@@ -1168,14 +1186,14 @@
                                         }
                                     }
 
-                                    try{
-                                        $record = $common->add_activities($activity,$customer_id);
-                                        if (!$record){
-                                            $return_object['errors'][] = "Activity record failed";
-                                        }
-                                    }catch (Exception $exception){
-                                        $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                                    }
+//                                    try{
+//                                        $record = $common->add_activities($activity,$customer_id);
+//                                        if (!$record){
+//                                            $return_object['errors'][] = "Activity record failed";
+//                                        }
+//                                    }catch (Exception $exception){
+//                                        $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
+//                                    }
 
                                 }
                             }catch (Exception $exception){
@@ -1252,14 +1270,14 @@
                                     }
                                 }
 
-                                try{
-                                    $record = $common->add_activities($activity,"");
-                                    if (!$record){
-                                        $return_object['errors'][] = "Activity record failed";
-                                    }
-                                }catch (Exception $exception){
-                                    $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
-                                }
+//                                try{
+//                                    $record = $common->add_activities($activity,"");
+//                                    if (!$record){
+//                                        $return_object['errors'][] = "Activity record failed";
+//                                    }
+//                                }catch (Exception $exception){
+//                                    $return_object['errors'][] = "Record activities failed for ".$exception->getMessage();
+//                                }
 
                             }
                         }catch (Exception $exception){

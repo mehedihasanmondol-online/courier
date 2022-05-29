@@ -1501,35 +1501,116 @@
                 $sql = "confirmation_code = :confirmation_code, confirmation_expire=:confirmation_expire where document_row_id = :document_row_id ";
 
                 try{
-                    $update = $this->common->modifier("invoice_bills",$sql,$update_data);
-                    if ($update){
-                        $message = "Your delivery confirmation code is ";
-                        $message .= $confirmation_number;
-                        if ($method == "sms"){
-                            $sql = "left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
+                    if ($method == "fail"){
+                        $sql = "
+                            left join documents on documents.id = invoice_bills.document_row_id 
                             where invoice_bills.document_row_id = :document_row_id";
-                            $invoice_info = $this->common->retriever("invoice_bills","customer_vendors.mobile",$sql,array(
+                        $invoice_info = $this->common->retriever("invoice_bills",
+                            "
+                                documents.member_id,documents.document_id,
+                                documents.payment_status,documents.type as document_type,
+                                documents.type_option as document_sub_type,
+                                invoice_bills.receiver_id,
+                                invoice_bills.total_charge
+                                ",
+                            $sql,array(
                                 ":document_row_id" => $document_row_id
                             ));
-                            if ($invoice_info){
-                                $send_sms = $this->common->sms_sender($message,$invoice_info['mobile']);
-                                if ($send_sms['isError']){
-                                    $return_object['messages'][] = "SMS send failed!";
-                                }
-                                else{
-                                    $return_object['return_message'] = "Code send customer ".$invoice_info['mobile']." number";
-                                    $return_object['status'] = 1;
-                                }
-                            }
-                        }
-                        else{
-                            $return_object['return_message'] = "Code send customer account";
-                            $return_object['status'] = 1;
+
+                        $retriever = new retrieve($this->connection);
+
+                        $controller_info = $retriever->customer_vendor_info($invoice_info['receiver_id']);
+                        if ($controller_info){
+
+                            $branch_info = $retriever->branch_info($this->common->logged_branch_id());
+                            $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                                array(
+                                    "sms" => true,
+                                    "basic" => true
+                                )
+                            ));
+
+                            $sms_param_instance = new SMSParams();
+                            $sms_param_instance->company_name = $software_info['company_name'];
+                            $sms_param_instance->branch_name = $branch_info['name'];
+                            $sms_param_instance->user_name = $controller_info['name'];
+                            $sms_param_instance->document_number = $invoice_info['member_id'];
+                            $sms_param_instance->document_type = $invoice_info['document_type'];
+                            $sms_param_instance->document_sub_type = $invoice_info['document_sub_type'];
+                            $sms_param_instance->payment_status = $invoice_info['payment_status'];
+                            $sms_param_instance->total_amount = $invoice_info['total_charge'];
+                            $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$invoice_info['document_id'];
+
+
+                            (new SMS($this->connection))->send($controller_info['mobile'],$software_info['parcel_delivery_failed'],$sms_param_instance->get_data());
+
+                            $return_object['return_message'] = "Delivery failed message send.";
                         }
                     }
                     else{
-                        $return_object['errors'][] = "Information update failed";
+                        $update = $this->common->modifier("invoice_bills",$sql,$update_data);
+                        if ($update){
+                            $message = "Your delivery confirmation code is ";
+                            $message .= $confirmation_number;
+                            if ($method == "sms"){
+                                $sql = "
+                            left join documents on documents.id = invoice_bills.document_row_id 
+                            where invoice_bills.document_row_id = :document_row_id";
+                                $invoice_info = $this->common->retriever("invoice_bills",
+                                    "
+                                documents.member_id,documents.document_id,
+                                documents.payment_status,documents.type as document_type,
+                                documents.type_option as document_sub_type,
+                                invoice_bills.receiver_id,
+                                invoice_bills.total_charge
+                                ",
+                                    $sql,array(
+                                        ":document_row_id" => $document_row_id
+                                    ));
+
+                                $retriever = new retrieve($this->connection);
+
+                                $controller_info = $retriever->customer_vendor_info($invoice_info['receiver_id']);
+                                if ($controller_info){
+
+                                    $branch_info = $retriever->branch_info($this->common->logged_branch_id());
+                                    $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                                        array(
+                                            "sms" => true,
+                                            "basic" => true
+                                        )
+                                    ));
+
+                                    $sms_param_instance = new SMSParams();
+                                    $sms_param_instance->company_name = $software_info['company_name'];
+                                    $sms_param_instance->branch_name = $branch_info['name'];
+                                    $sms_param_instance->user_name = $controller_info['name'];
+                                    $sms_param_instance->document_number = $invoice_info['member_id'];
+                                    $sms_param_instance->document_type = $invoice_info['document_type'];
+                                    $sms_param_instance->document_sub_type = $invoice_info['document_sub_type'];
+                                    $sms_param_instance->payment_status = $invoice_info['payment_status'];
+                                    $sms_param_instance->confirmation_code = $confirmation_number;
+                                    $sms_param_instance->total_amount = $invoice_info['total_charge'];
+                                    $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$invoice_info['document_id'];
+
+
+                                    (new SMS($this->connection))->send($controller_info['mobile'],$software_info['parcel_delivery_confirmation'],$sms_param_instance->get_data());
+
+                                    $return_object['return_message'] = "Code send your mobile";
+                                    $return_object['status'] = 1;
+                                }
+
+                            }
+                            else{
+                                $return_object['return_message'] = "Code send customer account";
+                                $return_object['status'] = 1;
+                            }
+                        }
+                        else{
+                            $return_object['errors'][] = "Information update failed";
+                        }
                     }
+
                 }catch (Exception $exception){
 
                 }

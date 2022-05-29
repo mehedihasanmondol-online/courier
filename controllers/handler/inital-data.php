@@ -196,19 +196,19 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-//                array(
-//                    "id" => 61,
-//                    "menu_name" => "SMS templates",
-//                    "parent_id" => 1,
-//                    "link" => "sms-templates",
-//                    "icon" => "",
-//                    "active" => 1,
-//                    "menu_type" => "single",
-//                    "admin" => 0,
-//                    "seller" => 0,
-//                    "worker" => 0,
-//                    "system_designer" => 1
-//                ),
+                array(
+                    "id" => 61,
+                    "menu_name" => "SMS templates",
+                    "parent_id" => 1,
+                    "link" => "sms-templates",
+                    "icon" => "",
+                    "active" => 1,
+                    "menu_type" => "single",
+                    "admin" => 0,
+                    "seller" => 0,
+                    "worker" => 0,
+                    "system_designer" => 1
+                ),
 //                array(
 //                    "id" => 63,
 //                    "menu_name" => "SMS recharges",

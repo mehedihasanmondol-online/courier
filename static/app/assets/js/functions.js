@@ -9707,18 +9707,19 @@ Models.template_params = function(){
             label:"Company name",
             value:"{{company_name}}",
         },
-        {
-            label:"Company logo",
-            value:"{{company_logo}}",
-        },
+        // {
+        //     label:"Company logo",
+        //     value:"{{company_logo}}",
+        // },
         {
             label:"Total amount",
             value:"{{total_amount}}",
         },
-        {
-            label:"Due amount",
-            value:"{{due_amount}}",
-        },
+
+        // {
+        //     label:"Due amount",
+        //     value:"{{due_amount}}",
+        // },
         {
             label:"Issue date",
             value:"{{issue_date}}",
@@ -9743,6 +9744,11 @@ Models.template_params = function(){
             label:"Document type",
             value:"{{document_type}}",
         },
+        {
+            label:"Confirmation code",
+            value:"{{confirmation_code}}",
+        },
+
         {
             label:"Document sub type",
             value:"{{document_sub_type}}",

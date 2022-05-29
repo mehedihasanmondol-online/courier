@@ -249,6 +249,25 @@
                                         $return_object['errors'][] = "Token not generate";
                                     }
 
+
+                                    if ($controller_type == "worker"){
+                                        $software_info = $this->retriever->software_info(false,false,$this->retriever->settings_need_false_keys(
+                                            array(
+                                                "sms" => true,
+                                                "basic" => true
+                                            )
+                                        ));
+
+                                        $sms_param_instance = new SMSParams();
+                                        $sms_param_instance->company_name = $software_info['company_name'];
+                                        $sms_param_instance->user_name = $data[':name'];
+                                        $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/login";
+
+
+                                        (new SMS($this->common->connection))->send($data[':mobile'],$software_info['rider_add'],$sms_param_instance->get_data());
+
+                                    }
+
                                     $return_object['messages'][] = "Data successfully added.";
                                     $return_object['status'] = 1;
                                     $return_object['member_id'] = $member_id;
@@ -1267,7 +1286,7 @@
                             if ($bank_info){
 
                                 $_REQUEST['document_type'] = $document_type;
-                                $_REQUEST['document_sub_type'] = $document_sub_type;
+                                $_REQUEST['document_sub_type'] = $type_option;
                                 $_REQUEST['bank_type'] = $bank_info['bank_type'];
                                 $_REQUEST['payment_mode'] = $bank_info['bank_type'];
                                 $_REQUEST['amount'] = $validation['data']['amount'];
@@ -1877,7 +1896,12 @@
                 $invoice_info = $this->common->retriever("invoice_bills",
                     "customer_vendors.mobile,invoice_bills.confirm,
                 invoice_bills.confirmation_code,invoice_bills.confirmation_expire,invoice_bills.total_return,
-                invoice_bills.delivery_agent,invoice_bills.total_charge,invoice_bills.receiver_id,documents.branch_id,documents.document_id,documents.member_id
+                invoice_bills.delivery_agent,invoice_bills.total_charge,invoice_bills.receiver_id,documents.branch_id,
+                documents.document_id,documents.member_id,
+                        documents.payment_status,
+                        documents.type as document_type,
+                        documents.type_option as document_sub_type
+                
                 ",
                     $sql,array(
                     ":document_row_id" => $document_row_id
@@ -1927,6 +1951,38 @@
 
                             if ($update){
                                 $save_review = $this->add_invoice_status($document_row_id,"delivered");
+
+
+
+                                $retriever = new retrieve($this->common->connection);
+
+                                $controller_info = $retriever->customer_vendor_info($invoice_info['receiver_id']);
+                                if ($controller_info){
+
+                                    $branch_info = $retriever->branch_info($this->common->logged_branch_id());
+                                    $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                                        array(
+                                            "sms" => true,
+                                            "basic" => true
+                                        )
+                                    ));
+
+                                    $sms_param_instance = new SMSParams();
+                                    $sms_param_instance->company_name = $software_info['company_name'];
+                                    $sms_param_instance->branch_name = $branch_info['name'];
+                                    $sms_param_instance->user_name = $controller_info['name'];
+                                    $sms_param_instance->document_number = $sale_info['member_id'];
+                                    $sms_param_instance->document_type = $sale_info['document_type'];
+                                    $sms_param_instance->document_sub_type = $sale_info['document_sub_type'];
+                                    $sms_param_instance->payment_status = $sale_info['payment_status'];
+                                    $sms_param_instance->total_amount = $sale_info['total_charge'];
+                                    $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$sale_info['document_id'];
+
+
+                                    (new SMS($this->common->connection))->send($controller_info['mobile'],$software_info['parcel_delivered'],$sms_param_instance->get_data());
+                                }
+
+
                             }
                             else{
                                 $return_object['errors'][] = "Invoice status update failed";
@@ -2001,16 +2057,51 @@
                 }
 
                 try{
+
                     $sale_info = array();
 
                     if ($status == "received"){
-                        $sale_info = $this->common->retriever("documents","invoice_bills.pickup_agent,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id,documents.member_id",
+                        $sale_info = $this->common->retriever("documents","invoice_bills.pickup_agent,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,
+                        documents.branch_id,
+                        documents.document_id,
+                        documents.payment_status,
+                        documents.type as document_type,
+                        documents.type_option as document_sub_type,
+                        documents.member_id",
                             "
                             left join invoice_bills on invoice_bills.document_row_id = documents.id 
                             where documents.id = :document_id
                         ",array(
                                 ":document_id" => $document_row_id
                             ));
+
+                        $controller_info = $this->retriever->customer_vendor_info($sale_info['receiver_id']);
+                        if ($controller_info){
+
+                            $branch_info = $this->retriever->branch_info($this->common->logged_branch_id());
+                            $software_info = $this->retriever->software_info(false,false,$this->retriever->settings_need_false_keys(
+                                array(
+                                    "sms" => true,
+                                    "basic" => true
+                                )
+                            ));
+
+                            $sms_param_instance = new SMSParams();
+                            $sms_param_instance->company_name = $software_info['company_name'];
+                            $sms_param_instance->branch_name = $branch_info['name'];
+                            $sms_param_instance->user_name = $controller_info['name'];
+                            $sms_param_instance->document_number = $sale_info['member_id'];
+                            $sms_param_instance->document_type = $sale_info['document_type'];
+                            $sms_param_instance->document_sub_type = $sale_info['document_sub_type'];
+                            $sms_param_instance->payment_status = $sale_info['payment_status'];
+                            $sms_param_instance->total_amount = $sale_info['total_charge'];
+
+                            $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$sale_info['document_id'];
+
+
+                            (new SMS($this->common->connection))->send($controller_info['mobile'],$software_info['parcel_received'],$sms_param_instance->get_data());
+                        }
+
 
 
                         if ($sale_info['pickup_agent']){
@@ -2031,7 +2122,11 @@
 
                     }
                     elseif ($status == "shipped"){
-                        $sale_info = $this->common->retriever("documents","invoice_bills.delivery_agent,invoice_bills.sender_id,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id,documents.member_id",
+                        $sale_info = $this->common->retriever("documents","invoice_bills.delivery_agent,invoice_bills.sender_id,invoice_bills.receiver_id,invoice_bills.delivery_agent,invoice_bills.total_charge,documents.branch_id,documents.document_id,
+                        documents.payment_status,
+                        documents.type as document_type,
+                        documents.type_option as document_sub_type,
+                        documents.member_id",
                             "
                             left join invoice_bills on invoice_bills.document_row_id = documents.id 
                             where documents.id = :document_id
@@ -2043,6 +2138,34 @@
                             $return_object['messages'][] = "Delivery agent not set";
                             return $return_object;
                         }
+
+                        $controller_info = $this->retriever->customer_vendor_info($sale_info['receiver_id']);
+                        if ($controller_info){
+
+                            $branch_info = $this->retriever->branch_info($this->common->logged_branch_id());
+                            $software_info = $this->retriever->software_info(false,false,$this->retriever->settings_need_false_keys(
+                                array(
+                                    "sms" => true,
+                                    "basic" => true
+                                )
+                            ));
+
+                            $sms_param_instance = new SMSParams();
+                            $sms_param_instance->company_name = $software_info['company_name'];
+                            $sms_param_instance->branch_name = $branch_info['name'];
+                            $sms_param_instance->user_name = $controller_info['name'];
+                            $sms_param_instance->document_number = $sale_info['member_id'];
+                            $sms_param_instance->document_type = $sale_info['document_type'];
+                            $sms_param_instance->document_sub_type = $sale_info['document_sub_type'];
+                            $sms_param_instance->payment_status = $sale_info['payment_status'];
+                            $sms_param_instance->total_amount = $sale_info['total_charge'];
+
+                            $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$sale_info['document_id'];
+
+
+                            (new SMS($this->common->connection))->send($controller_info['mobile'],$software_info['parcel_shipped'],$sms_param_instance->get_data());
+                        }
+
 
 
                         $settings = new Setting($this->common->connection);
@@ -2610,8 +2733,15 @@
                     where invoice_bills.document_row_id = :id";
                 $sql_columns = "invoice_bills.total_return,documents.delivery_status,documents.document_id,
                     case when invoice_bill_returns.id is null then 'no' else 'yes' end as return_available, 
-                    invoice_bills.receiver_id,invoice_bills.sender_id,invoice_bills.total_rate,invoice_bills.total_charge,invoice_bills.delivery_agent,
-                    documents.branch_id,documents.member_id
+                    invoice_bills.receiver_id,invoice_bills.sender_id,
+                    invoice_bills.total_rate,
+                    invoice_bills.total_charge,
+                    invoice_bills.delivery_agent,
+                    documents.branch_id,
+                    documents.member_id,
+                    documents.payment_status,
+                    documents.type as document_type,
+                    documents.type_option as document_sub_type
                     ";
                 $invoice_info = $common->retriever("invoice_bills", $sql_columns,$sql,array(
                     ":id" => $document_row_id
@@ -2659,6 +2789,41 @@
                                 $assign_payment_status = $common->assign_payment_status($document_row_id);
 
                                 $this->add_invoice_status($document_row_id,"return");
+
+
+
+
+
+                                $retriever = new retrieve($this->common->connection);
+
+                                $controller_info = $retriever->customer_vendor_info($invoice_info['receiver_id']);
+                                if ($controller_info){
+
+                                    $branch_info = $retriever->branch_info($this->common->logged_branch_id());
+                                    $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                                        array(
+                                            "sms" => true,
+                                            "basic" => true
+                                        )
+                                    ));
+
+                                    $sms_param_instance = new SMSParams();
+                                    $sms_param_instance->company_name = $software_info['company_name'];
+                                    $sms_param_instance->branch_name = $branch_info['name'];
+                                    $sms_param_instance->user_name = $controller_info['name'];
+                                    $sms_param_instance->document_number = $invoice_info['member_id'];
+                                    $sms_param_instance->document_type = $invoice_info['document_type'];
+                                    $sms_param_instance->document_sub_type = $invoice_info['document_sub_type'];
+                                    $sms_param_instance->payment_status = $invoice_info['payment_status'];
+                                    $sms_param_instance->total_amount = $invoice_info['total_charge'];
+                                    $sms_param_instance->document_preview_link = $this->common->site_protocol()."://".$this->common->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$invoice_info['document_id'];
+
+
+                                    (new SMS($this->common->connection))->send($controller_info['mobile'],$software_info['parcel_return'],$sms_param_instance->get_data());
+
+                                }
+
+
 
                                 $sale_info = $invoice_info;
 
@@ -3197,7 +3362,7 @@
                                                 "request_row_id" => $request_row_id,
                                                 "document_of" => $document_row_id,
                                                 "document_id" => $document_raw_info['document_id'],
-                                                "document_sub_type" => $_REQUEST['document_sub_type'],
+                                                "document_sub_type" => $document_type_option,
                                                 "document_type" => $document_type,
                                                 "bank_type" => $bank_type,
                                                 "receiver_available" => $receiver_available

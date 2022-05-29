@@ -3905,6 +3905,7 @@
                 $document_of = $model['document_of'];
                 $document_sub_type = $model['document_sub_type'];
                 $document_type = $model['document_type'];
+
                 /// create a document first
                 try{
 
@@ -3951,6 +3952,15 @@
 
                     $document_element_id = 0;
 
+                    $template_key = "";
+
+                    if ($document_sub_type == "payment_withdrawal"){
+                        $template_key = "payment";
+                    }
+                    elseif ($document_sub_type == "merchant" || $document_sub_type == "rider"){
+                        $template_key = "withdrawal";
+                    }
+
                     if ($document_sub_type == "courier"){
                         $description = "collection";
                         $document_element_id = 3;
@@ -3962,6 +3972,7 @@
                             $document_element_id = 116;
                             $document_type_option_id = 42;
                             $description = "Merchant withdrawal payment";
+
                         }
                         elseif ($this->id_type_name($receiver_id) == "worker"){
                             $department = (new retrieve($this->connection))->get_profile_department($receiver_id);
@@ -3973,7 +3984,7 @@
                             elseif ($department == "Pickup"){
                                 $document_element_id = 117;
                                 $document_type_option_id = 43;
-                                $description = "Delivery rider withdrawal payment";
+                                $description = "Pickup rider withdrawal payment";
                             }
 
 
@@ -3981,6 +3992,46 @@
 
                     }
 
+
+
+                    if ($template_key){
+                        $retriever = new retrieve($this->connection);
+
+                        $controller_info = $retriever->simple_controller_info($receiver_id);
+                        if ($controller_info){
+                            $document_info = $this->retriever("documents",
+                                "
+                                documents.member_id,documents.document_id,
+                                documents.payment_status,documents.type as document_type,
+                                documents.type_option as document_sub_type",
+                                "",array(
+                                ":document_row_id" => $document_of
+                            ));
+
+
+                            $branch_info = $retriever->branch_info($this->logged_branch_id());
+                            $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                                array(
+                                    "sms" => true,
+                                    "basic" => true
+                                )
+                            ));
+
+                            $sms_param_instance = new SMSParams();
+                            $sms_param_instance->company_name = $software_info['company_name'];
+                            $sms_param_instance->branch_name = $branch_info['name'];
+                            $sms_param_instance->user_name = $controller_info['name'];
+                            $sms_param_instance->document_number = $document_info['member_id'];
+                            $sms_param_instance->document_type = $document_info['document_type'];
+                            $sms_param_instance->document_sub_type = $document_info['document_sub_type'];
+                            $sms_param_instance->payment_status = $document_info['payment_status'];
+                            $sms_param_instance->total_amount = $amount;
+                            $sms_param_instance->document_preview_link = $this->site_protocol()."://".$this->main_domain()."/".$sms_param_instance->document_type."/".$sms_param_instance->document_sub_type."/".$document_info['document_id'];
+
+
+                            (new SMS($this->connection))->send($controller_info['mobile'],$software_info[$template_key],$sms_param_instance->get_data());
+                        }
+                    }
 
                     //// record accounts data
                     $settings_instance = new Setting($this->connection);

@@ -2188,13 +2188,18 @@ altair_documents  = {
                     Models.custom_selectize(".code-generator-form select",{
                         options:[
                             {
-                                label:"Account",
+                                label:"Account confirmation",
                                 value:"account",
                             },
                             {
-                                label:"SMS",
+                                label:"SMS confirmation",
                                 value:"sms",
                             },
+                            {
+                                label:"Failed",
+                                value:"fail",
+                            },
+
 
                         ],
                         onInitialize:function () {
@@ -2278,6 +2283,7 @@ altair_documents  = {
                         e.preventDefault();
                         e.stopImmediatePropagation();
                         all_form_off();
+                        $(".return_message").html('');
                     });
 
                     $(".code-resend").click(function (e) {
@@ -2286,6 +2292,7 @@ altair_documents  = {
                         all_form_off();
                         $(".code-generator-form").removeClass("uk-hidden");
                         altair_uikit.reinitialize_grid_margin();
+                        $(".return_message").html('');
                     });
 
 
@@ -2300,11 +2307,17 @@ altair_documents  = {
                         };
                         Models.request_sender($http,"other","invoice_confirmation_code_send",function (response) {
                             if (response.status){
-                                $(".return_message").html(response.return_message);
                                 all_form_off();
                                 $(".code-confirm-form").removeClass("uk-hidden");
                                 altair_uikit.reinitialize_grid_margin();
                             }
+                            else{
+                                all_form_off();
+                                altair_uikit.reinitialize_grid_margin();
+                            }
+
+                            $(".return_message").html(response.return_message);
+
 
                         },[],other);
                     });

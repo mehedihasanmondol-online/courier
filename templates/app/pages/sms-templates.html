@@ -4,18 +4,17 @@
             <div class="md-card user_content">
                 <div class="uk-grid" data-uk-grid-margin>
                     <div class="uk-width-medium-8-10 parsley-row">
-                        <ul class="uk-tab uk-tab-grid" data-uk-tab="{connect:'#tabs_4'}">
-                            <li class="uk-width-1-3 uk-active"><a href="#">Invoice</a></li>
-                            <li class="uk-width-1-3"><a href="#">Service</a></li>
+                        <ul class="uk-tab template-clickable-tab" data-uk-tab="{connect:'#tabs_4'}">
+                            <li ng-repeat="template in templates"><a href="#">((template.label))</a></li>
                         </ul>
                         <ul id="tabs_4" class="uk-switcher uk-margin">
-                            <li>
-                                <form class="invoice-sms-template" data-ng-submit="submit($event)" data-type="invoice_sms_template">
+                            <li ng-repeat="template in templates">
+                                <form class="invoice-sms-template" data-ng-submit="submit($event)" data-type="((template.value))">
                                     <div class="uk-grid" data-uk-grid-margin="">
                                         <div class="uk-width-10-10">
-                                            <textarea id="invoice" name="value" ng-bind-html="((software.invoice_sms_template))"></textarea>
+                                            <textarea id="((template.value))" name="value" ng-bind-html="((software[template.value]))"></textarea>
                                         </div>
-                                        <input type="hidden" name="type" value="software_invoice_sms_template">
+                                        <input type="hidden" name="type" value="software_((template.value))">
                                         <div class="uk-width-medium-1-1 uk-margin-bottom submit-button-action">
                                             <button class="md-btn md-btn-info" type="button" data-button-name="reset"  data-ng-click="reset($event)">Reset</button>
                                             <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
@@ -24,22 +23,6 @@
                                     </div>
                                 </form>
                             </li>
-                            <li>
-                                <form class="service-sms-template" data-ng-submit="submit($event)" data-type="service_sms_template">
-                                    <div class="uk-grid" data-uk-grid-margin="">
-                                        <div class="uk-width-10-10">
-                                            <textarea id="service" name="value" ng-bind-html="((software.service_sms_template))"></textarea>
-                                        </div>
-                                        <input type="hidden" name="type" value="software_service_sms_template">
-                                        <div class="uk-width-medium-1-1 uk-margin-bottom submit-button-action">
-                                            <button class="md-btn md-btn-info" type="button" data-button-name="reset"  data-ng-click="reset($event)">Reset</button>
-                                            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
-                                        </div>
-
-                                    </div>
-                                </form>
-                            </li>
-
 
                         </ul>
                     </div>
