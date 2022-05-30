@@ -1908,7 +1908,7 @@
             }
             else{
                 $document_row_id = $_REQUEST['document_row_id'];
-                $code = $_REQUEST['code'];
+                $code = $_REQUEST['code'] ?? '';
                 $sql = "left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
                 left join documents on documents.id = invoice_bills.document_row_id 
                 where invoice_bills.document_row_id = :document_row_id";
@@ -1930,16 +1930,35 @@
                     ":document_row_id" => $document_row_id
                 ));
                 if ($invoice_info){
-                    if ($invoice_info['confirmation_expire'] < $common->custom_time()){
-                        $return_object['messages'][] = "Expired code";
-                    }
-                    elseif($invoice_info['confirm']){
-                        $return_object['messages'][] = "Already confirmed";
-                    }
-                    elseif($invoice_info['confirmation_code'] != $code){
-                        $return_object['messages'][] = "Code not matched";
+                    $retriever = new retrieve($this->common->connection);
+                    $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
+                        array(
+                            "sms" => true,
+                            "basic" => true
+                        )
+                    ));
+
+                    $confirm = false;
+
+                    if (!$software_info['end_user_delivery_confirmation']){
+                        $confirm = true;
                     }
                     else{
+                        if ($invoice_info['confirmation_expire'] < $common->custom_time()){
+                            $return_object['messages'][] = "Expired code";
+                        }
+                        elseif($invoice_info['confirm']){
+                            $return_object['messages'][] = "Already confirmed";
+                        }
+                        elseif($invoice_info['confirmation_code'] != $code){
+                            $return_object['messages'][] = "Code not matched";
+                        }
+                        else{
+                            $confirm = true;
+                        }
+                    }
+
+                    if ($confirm){
                         try{
                             $sale_info = $invoice_info;
 
@@ -1986,18 +2005,13 @@
                                 $account_manager->execute();
 
 
-                                $retriever = new retrieve($this->common->connection);
+
 
                                 $controller_info = $retriever->customer_vendor_info($invoice_info['receiver_id']);
                                 if ($controller_info){
 
                                     $branch_info = $retriever->branch_info($this->common->logged_branch_id());
-                                    $software_info = $retriever->software_info(false,false,$retriever->settings_need_false_keys(
-                                        array(
-                                            "sms" => true,
-                                            "basic" => true
-                                        )
-                                    ));
+
 
                                     $sms_param_instance = new SMSParams();
                                     $sms_param_instance->company_name = $software_info['company_name'];

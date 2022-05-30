@@ -5001,7 +5001,9 @@
             }
             $number_params = array(
                 "https",
+                "end_user_delivery_confirmation",
                 "business_type_id",
+                "stock_business_type_id",
                 "recurring_service",
                 "service_notification",
                 "due_notification",

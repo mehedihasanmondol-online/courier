@@ -793,7 +793,7 @@ altair_documents  = {
                                 invoice_calculation.calculation();
                             }
                         });
-                        
+
                         let last_item = services.find(".service-item:last-child");
                         last_item.find("[type='checkbox']").on("ifChanged",function () {
                             let status = $(this).prop("checked");
@@ -2189,25 +2189,40 @@ altair_documents  = {
 
                     });
                     Models.init_requirement();
+                    let  code_generate_options = [
+                        {
+                            label:"Account confirmation",
+                            value:"account",
+                        },
+                        {
+                            label:"SMS confirmation",
+                            value:"sms",
+                        },
+                        {
+                            label:"Failed",
+                            value:"fail",
+                        },
+
+
+                    ];
+
+                    if (!Models.software_setting_by_key('end_user_delivery_confirmation',$scope.root)) {
+                        code_generate_options = [
+                            {
+                                label:"Delivered",
+                                value:"man_trust",
+                            },
+
+
+                        ];
+                    }
                     Models.custom_selectize(".code-generator-form select",{
-                        options:[
-                            {
-                                label:"Account confirmation",
-                                value:"account",
-                            },
-                            {
-                                label:"SMS confirmation",
-                                value:"sms",
-                            },
-                            {
-                                label:"Failed",
-                                value:"fail",
-                            },
-
-
-                        ],
+                        options:code_generate_options,
                         onInitialize:function () {
                             this.setValue("account");
+                            if (!Models.software_setting_by_key('end_user_delivery_confirmation',$scope.root)) {
+                                this.setValue("man_trust");
+                            }
                         },
                         onChange:function (value) {
                             $(".code-confirm-form [name='method']").val(value);
@@ -2309,11 +2324,40 @@ altair_documents  = {
                             data:{},
                             form_name:this
                         };
+
                         Models.request_sender($http,"other","invoice_confirmation_code_send",function (response) {
                             if (response.status){
                                 all_form_off();
-                                $(".code-confirm-form").removeClass("uk-hidden");
-                                altair_uikit.reinitialize_grid_margin();
+                                if (!Models.software_setting_by_key('end_user_delivery_confirmation',$scope.root)) {
+
+                                    let document_info = $document_preview.data();
+                                    Models.request_sender($http,"post","invoice_confirm",function (response) {
+                                        if (response.status){
+                                            all_form_off();
+
+                                            altair_documents.open_document($http,$scope,document_info.document_id);
+
+                                            let document_id = document_info.document_id;
+                                            let delivery_status = 'delivered';
+                                            let color_class = Models.delivery_status_class(delivery_status);
+                                            let status_name = Models.delivery_status_name(delivery_status);
+                                            let status_element = $("[data-document-id="+document_id+"]").find(".delivery-status");
+                                            Models.remove_badge_class(status_element);
+                                            status_element.addClass(color_class).text(status_name);
+
+                                        }
+
+                                    },[],{
+                                        data:{
+                                            document_row_id:document_info.document_row_id
+                                        }
+                                    });
+                                }
+                                else{
+                                    $(".code-confirm-form").removeClass("uk-hidden");
+                                    altair_uikit.reinitialize_grid_margin();
+                                }
+
                             }
                             else{
                                 all_form_off();
@@ -2340,6 +2384,14 @@ altair_documents  = {
                                     all_form_off();
                                     let document_info = $document_preview.data();
                                     altair_documents.open_document($http,$scope,document_info.document_id);
+
+                                    let document_id = document_info.document_id;
+                                    let delivery_status = 'delivered';
+                                    let color_class = Models.delivery_status_class(delivery_status);
+                                    let status_name = Models.delivery_status_name(delivery_status);
+                                    let status_element = $("[data-document-id="+document_id+"]").find(".delivery-status");
+                                    Models.remove_badge_class(status_element);
+                                    status_element.addClass(color_class).text(status_name);
                                 }
 
                             },[],other);

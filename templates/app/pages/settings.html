@@ -390,6 +390,37 @@
                 </div>
             </div>
         </div>
+        <!--- Customer delivery confirmation by sms -->
+        <div ng-if="software.is_main_domain">
+            <div class="md-card md-card-hover md-card-overlay">
+                <div class="md-card-content truncate-text">
+                    Customer delivery confirmation by sms
+                </div>
+                <div class="md-card-overlay-content">
+                    <div class="uk-clearfix md-card-overlay-header">
+                        <i class="md-icon md-icon material-icons md-card-overlay-toggler">&#xE5D4;</i>
+                        <h3>
+                            Customer delivery confirmation by sms
+                        </h3>
+                    </div>
+                    <div class="truncate-text">
+                    <form class="software-company-name" data-type="end_user_delivery_confirmation">
+                        <div class="uk-grid" data-uk-grid-margin>
+                            <div class="uk-width-medium-10-10 parsley-row">
+                                <div class="uk-form-row">
+                                    <input type="checkbox" ng-if="software.end_user_delivery_confirmation" checked data-switchery id="delivery_confirmation_active" name="active" value="1">
+                                    <input type="checkbox" ng-if="!software.end_user_delivery_confirmation" data-switchery id="delivery_confirmation_active" name="active" value="1">
+                                    <label for="delivery_confirmation_active" class="inline-label">Active</label>
+                                </div>
+                                <button data-ng-click="submit($event)" class="md-btn md-btn-flat-warning uk-margin-top" data-button-name="save" >Update</button>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <!--- Customer / company database prefix -->
         <div ng-if="software.is_main_domain">
             <div class="md-card md-card-hover md-card-overlay">

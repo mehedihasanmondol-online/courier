@@ -2561,6 +2561,7 @@
                 ),
 
                 "https" => 0,
+                "end_user_delivery_confirmation" => 0,
                 "business_type_id" => 0,
                 "stock_business_type_id" => 0,
                 "host_manager" => "vesta",
@@ -2807,7 +2808,8 @@
                     "title","currency","time_zone","time_format","logo","login_banner","favicon","email","company_name",
                     "construction_mode","https","is_main_domain","company_db_prefix","sub_domain_company_id",
                     "multiple_branch","invoice_bill_options","required_documents","document_authorization",
-                    "pos","sub_domain_company_address","offline","accounts_map","host_manager","business_type_id","stock_business_type_id"
+                    "pos","sub_domain_company_address","offline","accounts_map","host_manager","business_type_id","stock_business_type_id",
+                    "end_user_delivery_confirmation"
                 ),
                 "referral_bonus" => array(
                     "referral_bonus"

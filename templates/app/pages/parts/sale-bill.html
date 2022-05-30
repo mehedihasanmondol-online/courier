@@ -354,7 +354,11 @@
                                                 <div class="uk-width-medium-1-1">
                                                     <input type="hidden" name="document_row_id" value="{{document_row_id}}">
                                                     <button type="button" class="md-btn md-btn-info code-generator-cancel">Cancel</button>
+                                                    {{#if software_info.end_user_delivery_confirmation}}
                                                     <button class="md-btn md-btn-primary" >Send message</button>
+                                                    {{else}}
+                                                    <button class="md-btn md-btn-primary" >Save</button>
+                                                    {{/if}}
                                                 </div>
                                             </div>
                                         </form>

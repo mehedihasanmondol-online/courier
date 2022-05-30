@@ -1547,6 +1547,12 @@
                             $return_object['return_message'] = "Delivery failed message send.";
                         }
                     }
+                    elseif ($method == "man_trust"){
+                        $return_object['return_message'] = "Delivered by None confirmation.";
+                        $return_object['status'] = 1;
+
+                    }
+
                     else{
                         $update = $this->common->modifier("invoice_bills",$sql,$update_data);
                         if ($update){
@@ -1614,9 +1620,6 @@
                 }catch (Exception $exception){
 
                 }
-
-
-
             }
             return $return_object;
         }
