@@ -5729,7 +5729,7 @@
             case when check_user.id is null then 0 else checked_documents.status end as check_status_text,
             
             invoice_bills.net_payable_amount as total_amount,
-            case when vendor.id is null then '' else vendor.name end as vendor_name
+            case when vendor.id is null then '' else vendor.name end as vendor_name,
             vendor.address as vendor_address,
             vendor.mobile as vendor_mobile,
             sales_delivery_agent_info.name as sales_delivery_agent_name,
