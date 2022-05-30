@@ -36,6 +36,26 @@
             </div>
         </div>
     </script>
+
+    <script class="bank-cash-display-template" type="dataTableData-template">
+        <div class="uk-button-dropdown uk-margin-left" data-uk-dropdown="{mode:'click',pos:'bottom-right'}" data-uk-tooltip="" title="Display mode">
+            <button class="md-btn"><i class="material-icons">tv</i> </button>
+            <div class="uk-dropdown uk-dropdown-small">
+                <ul class="uk-nav uk-nav-dropdown">
+                    <li><a href="#" class='view-mode'><i class="material-icons">visibility</i> View</a></li>
+                    <li><a href="#" class='input-mode'><i class="material-icons">create</i> Input</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </script>
+    <script class="bank-cash-new-amount-template" type="dataTableData">
+        <label>New amount</label>
+        <input class="md-input"  type="text" name="amount" required value="0">
+    </script>
+    <script class="bank-cash-new-balance-button-template" type="dataTableData">
+        <button class="md-btn bank-cash-new-balance-button uk-margin-top">Add balance</button>
+    </script>
     <script class="bank-cash-action" type="dataTableData">
         <div class="uk-button-dropdown" data-uk-dropdown="{mode:'click',pos:'left-top'}">
             <i class="material-icons md-icon">more_vert</i>

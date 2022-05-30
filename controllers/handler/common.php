@@ -1727,6 +1727,7 @@
                 "order" => "11",
                 "wallet" => "12",
                 "withdrawal" => "13",
+                "opening_balance" => "14",
             );
             if ($type){
                 if (isset($data[$type])){
@@ -1810,6 +1811,7 @@
                 "merchant" => "WM",
                 "rider" => "WR",
                 "payment_withdrawal" => "PW",
+                "bank_cash" => "BCO",
 
             );
 

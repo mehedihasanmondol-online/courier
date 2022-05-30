@@ -59,16 +59,18 @@ class BankCashBalanceIncrement
     }
 
     public function generate_accounts_for_balance_update(){
-        $document_instance = new Document($this->assistant->crud->connection);
-        $document_instance->create_document($this->document_type_id,$this->document_type_option_id,$this->assistant->client->logged_branch_id(),'');
-        $this->document_id  = $document_instance->document_id;
+        $document_creator = (new common($this->assistant->crud->connection))->document_creator('opening_balance','bank_cash',$this->assistant->client->logged_branch_id());
+        $document_row_id = $document_creator["row_id"];
+        $document_id = $document_creator["document_id"];
+
+        $this->document_id  = $document_id;
 
         $setting_instance = new Setting($this->assistant->crud->connection);
         $setting_instance->update_property();
         $account_head_instance = new AccountHead($this->assistant->crud->connection);
         $account_head_instance->update_properties($this->account_id);
 
-        $accounts_manager_instance = new AccountsManager($this->assistant->crud->connection,$document_instance->document_id,$setting_instance->business_type_id,$this->assistant->client->logged_branch_id(),$this->document_type_option_id);
+        $accounts_manager_instance = new AccountsManager($this->assistant->crud->connection,$this->document_id,$setting_instance->business_type_id,$this->assistant->client->logged_branch_id(),$this->document_type_option_id);
 
         $document_element_id = 61;
 

@@ -103,19 +103,19 @@
 //                    "worker" => 0,
 //                    "system_designer" => 1
 //                ),
-                array(
-                    "id" => 108,
-                    "menu_name" => "Import customers",
-                    "parent_id" => 1,
-                    "link" => "import-customers",
-                    "icon" => "",
-                    "active" => 1,
-                    "menu_type" => "single",
-                    "admin" => 0,
-                    "seller" => 0,
-                    "worker" => 0,
-                    "system_designer" => 1
-                ),
+//                array(
+//                    "id" => 108,
+//                    "menu_name" => "Import customers",
+//                    "parent_id" => 1,
+//                    "link" => "import-customers",
+//                    "icon" => "",
+//                    "active" => 1,
+//                    "menu_type" => "single",
+//                    "admin" => 0,
+//                    "seller" => 0,
+//                    "worker" => 0,
+//                    "system_designer" => 1
+//                ),
                 array(
                     "id" => 157,
                     "menu_name" => "Import chart of accounts",
