@@ -5743,7 +5743,7 @@
                 $invoice_data['return_delivery_possible'] = 0;
                 $invoice_time = $find['issue_date'];
                 $document_type = $find['document_type'];
-                $print_date = $this->common->text_date_time();
+                $print_date = $this->common->text_date_time("M j Y");
                 $invoice_date = $this->common->text_date_time(TIME_FORMAT,$invoice_time);
                 $invoice_data['print_date'] = $print_date;
                 $invoice_row_id = $invoice_data['document_row_id'];

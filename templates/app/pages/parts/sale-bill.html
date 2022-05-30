@@ -203,9 +203,9 @@
                             <th class="hidden-print">Weight</th>
                             <th class="hidden-print">Delivery charge</th>
                             {{#if cash_on_delivery}}
-                            <th class="">COD price</th>
+                            <th class="hidden-print">COD price</th>
                             {{/if}}
-                            <th class="">Item price</th>
+                            <th class="hidden-print">Item price</th>
 
                         </tr>
 
@@ -221,9 +221,9 @@
                             <td class="hidden-print">{{quantity}} KG</td>
                             <td class="hidden-print">{{charge}} </td>
                             {{#if ../cash_on_delivery}}
-                            <td >{{rate}} </td>
+                            <td class="hidden-print">{{rate}} </td>
                             {{/if}}
-                            <td >{{item_price}} </td>
+                            <td class="hidden-print">{{item_price}} </td>
 
                         </tr>
                         {{/each}}
@@ -264,8 +264,8 @@
 
                                         <div class="uk-width-medium-1-1">
                                             <label>Amount</label>
-                                            <input class="md-input" type="text" readonly value="{{due}}" >
-                                            <input class="md-input" name="amount" type="hidden" value="{{due}}" >
+                                            <!--<input class="md-input" type="text" readonly value="{{due}}" >-->
+                                            <input class="md-input" name="amount" type="tel" value="{{due}}" >
                                         </div>
                                         <div class="uk-width-medium-1-1 uk-margin-top uk-hidden reconciliation-box">
                                             <div class="bank-details uk-hidden">
@@ -409,7 +409,7 @@
                     <div class="uk-width-medium-1-2 uk-margin-top">
                         <table class="uk-table">
                             {{#ifCond total_rate '>' 0}}
-                            <tr>
+                            <tr class="hidden-print">
                                 <td> COD price:</td>
                                 <td class="uk-text-right">{{total_rate}} {{currency}}</td>
                             </tr>
@@ -439,7 +439,7 @@
                             </tr>
                             {{/ifCond}}
 
-                            <tr>
+                            <tr class="hidden-print">
                                 <th>Net payable amount</th>
                                 <td class="uk-text-right uk-text-bold">{{net_payable_amount}} {{currency}}</td>
                             </tr>

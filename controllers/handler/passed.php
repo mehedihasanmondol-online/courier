@@ -236,6 +236,14 @@
 
                                 $send = $common->creator("controllers",$columns,$values,$data);
                                 if ($send){
+
+                                    foreach (($_REQUEST['department'] ?? array()) as $department){
+                                        $common->creator("controller_departments","user_id,department",":user_id,:department",array(
+                                            ":user_id" => $user_id,
+                                            ":department" => $department
+                                        ));
+                                    }
+
                                     /// create referrer token
                                     $token = $common->token_generator();
                                     if ($token){
