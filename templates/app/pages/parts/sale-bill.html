@@ -144,7 +144,7 @@
                 {{/if}}
 
                 {{#ifCond current_document_sub_type '==' 'courier'}}
-                <p class="uk-margin-top uk-text-center uk-display-inline-block">
+                <p class="uk-margin-top uk-text-center uk-display-inline-block hidden-print">
                     {{#ifCond payment_status '==' 'unpaid'}}
                     <span class="uk-badge uk-badge-danger uk-margin-top payment-status">Unpaid</span>
                     {{/ifCond}}
