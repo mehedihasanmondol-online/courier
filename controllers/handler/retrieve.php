@@ -5694,12 +5694,13 @@
 
             $invoice_sql = "inner join documents on documents.id=invoice_bills.document_row_id 
             left join customer_vendors as customer on customer.user_id = invoice_bills.receiver_id 
-            left join customer_vendors as vendor on vendor.user_id = invoice_bills.sender_id 
+            left join controllers as vendor on vendor.user_id = invoice_bills.sender_id 
             left join checked_documents on checked_documents.document_row_id=invoice_bills.document_row_id 
             left join controllers as check_user on checked_documents.user_id=check_user.user_id 
             left join controllers as prepare on invoice_bills.creator_id=prepare.user_id 
             left join controllers as sales_delivery_agent_info on sales_delivery_agent_info.user_id = invoice_bills.delivery_agent 
             left join controllers as sales_pickup_agent_info on sales_pickup_agent_info.user_id = invoice_bills.pickup_agent 
+            
             left join branches on branches.branch_id = documents.branch_id 
             left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
             where documents.document_id=:document_id";
@@ -5708,7 +5709,10 @@
 //                ":active_return" => 1,
             );
             $columns = "invoice_bills.*,documents.member_id,documents.type as document_type,documents.type_option,documents.time as invoice_time,
-            customer.name as receiver_name,customer.mobile as receiver_mobile,customer.address_line_1 as receiver_address_line_1,
+            customer.name as receiver_name,
+            customer.mobile as receiver_mobile,
+            customer.address_line_1 as receiver_address_line_1,
+            
             
             customer.email as receiver_email,customer.image as receiver_image,invoice_bill_returns.id as return_id,
            
@@ -5724,7 +5728,10 @@
             case when check_user.id is null then 0 else check_user.signature_switch end as check_user_signature_switch,
             case when check_user.id is null then 0 else checked_documents.status end as check_status_text,
             
-            invoice_bills.net_payable_amount as total_amount,vendor.name as sender_name,
+            invoice_bills.net_payable_amount as total_amount,
+            vendor.name as vendor_name,
+            vendor.address as vendor_address,
+            vendor.mobile as vendor_mobile,
             sales_delivery_agent_info.name as sales_delivery_agent_name,
             sales_pickup_agent_info.name as sales_pickup_agent_name,
             branches.name as branch_name,branches.address as branch_address,

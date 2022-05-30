@@ -84,9 +84,6 @@
                     <address class="uk-margin-top">
                         <p><strong>Shipping to</strong> {{courier_name}}</p>
                         <p>{{shipping_address}}</p>
-                        {{#if sender_name}}
-                        From {{sender_name}}
-                        {{/if}}
                     </address>
                     {{/ifCond}}
 
@@ -203,8 +200,8 @@
                         <tr class="uk-text-upper uk-text-bold">
                             <th>Sl</th>
                             <th>Name</th>
-                            <th class="">Weight</th>
-                            <th class="">Delivery charge</th>
+                            <th class="hidden-print">Weight</th>
+                            <th class="hidden-print">Delivery charge</th>
                             {{#if cash_on_delivery}}
                             <th class="">COD price</th>
                             {{/if}}
@@ -221,8 +218,8 @@
                                 <span class="uk-text-bold">{{name}}</span>
                             </td>
 
-                            <td>{{quantity}} KG</td>
-                            <td >{{charge}} </td>
+                            <td class="hidden-print">{{quantity}} KG</td>
+                            <td class="hidden-print">{{charge}} </td>
                             {{#if ../cash_on_delivery}}
                             <td >{{rate}} </td>
                             {{/if}}
@@ -328,9 +325,9 @@
                         {{/if}}
 
                         {{#ifCond logged_user_type '!==' 'customer_controller'}}
-                            {{#ifCond logged_user_type '!==' 'vendor_controller'}}
+                            {{#ifCond logged_user_type '!==' 'seller'}}
                                 {{#if pickup_button }}
-                                <button class="md-btn md-btn-success md-btn-mini  pickup-confirm-button uk-margin-large-bottom">
+                                <button class="md-btn md-btn-success md-btn-mini  pickup-confirm-button uk-margin-large-bottom hidden-print">
                                     <i class="material-icons" >done</i>
                                     Pickup</button>
                                 {{/if}}
@@ -416,27 +413,27 @@
                                 <td> Item price:</td>
                                 <td class="uk-text-right">{{total_rate}} {{currency}}</td>
                             </tr>
-                            <tr>
+                            <tr class="hidden-print">
                                 <td> Delivery charge:</td>
                                 <td class="uk-text-right">{{total_charge}} {{currency}}</td>
                             </tr>
 
                             {{/ifCond}}
-                            <tr>
+                            <tr class="hidden-print">
                                 <td>Grand total:</td>
                                 <td class="uk-text-right">{{grand_total}} {{currency}}</td>
                             </tr>
 
 
                             {{#ifCond total_return '>' 0}}
-                            <tr>
+                            <tr class="hidden-print">
                                 <td>Return:</td>
                                 <td class="uk-text-right">{{total_return}} {{currency}}</td>
                             </tr>
                             {{/ifCond}}
 
                             {{#ifCond round_amount '>' 0}}
-                            <tr>
+                            <tr class="hidden-print">
                                 <td>Rounding:</td>
                                 <td class="uk-text-right">{{round_amount}} {{currency}}</td>
                             </tr>
@@ -462,12 +459,16 @@
                         </p>
                         {{/ifCond}}
                     </div>
-                    <div class="uk-width-medium-1-1 uk-margin-large-top ">
+                    <div class="uk-width-medium-1-1 ">
                         <div class="uk-grid signature-line">
                             <div class="uk-width-medium-1-4 uk-margin-top signature-box">
-                                <!--                        <div class="signature">-->
-                                <!--                            <p class="uk-text-center uk-text-small">Checked by</p>-->
-                                <!--                        </div>-->
+                                {{#ifCond vendor_name '!==' ''}}
+                                <address class="uk-margin-top" style="margin-top: -30px !important;display: block;">
+                                    <p><strong>From: </strong> {{vendor_name}}</p>
+                                    <p>{{vendor_address}}</p>
+                                    <strong>{{vendor_mobile}}</strong>
+                                </address>
+                                {{/ifCond}}
                             </div>
 
 
