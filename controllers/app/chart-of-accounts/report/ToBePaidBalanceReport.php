@@ -117,12 +117,8 @@ class ToBePaidBalanceReport
 
             );
 
-            if ($this->alternate){
-                $sql_data[':account_id'] = (new AccountsMask($this->assistant->crud->connection))->get_receivable_account();
-            }
-            else{
-                $sql_data[':account_id'] = (new AccountsMask($this->assistant->crud->connection))->get_payable_account();
-            }
+            $sql_data[':account_id'] = (new AccountsMask($this->assistant->crud->connection))->get_receivable_account();
+
 
             if ($this->active != 3){
                 $sql .= " and controllers.active = :active ";
@@ -136,19 +132,37 @@ class ToBePaidBalanceReport
 
             $amount_sql = "";
 
-            if ($this->amount_type == 'without_zero'){
-                $amount_sql .= " and balance_update.accural_balance > :zero ";
-                $sql_data[':zero'] = 0;
-            }
-            elseif ($this->amount_type == 'zero'){
-                $amount_sql .= " and (balance_update.accural_balance = :zero or balance_update.id is null) ";
-                $sql_data[':zero'] = 0;
+            if ($this->alternate){
+                if ($this->amount_type == 'without_zero'){
+                    $amount_sql .= " and balance_update.accural_balance > :zero ";
+                    $sql_data[':zero'] = 0;
+                }
+                elseif ($this->amount_type == 'zero'){
+                    $amount_sql .= " and (balance_update.accural_balance = :zero or balance_update.id is null) ";
+                    $sql_data[':zero'] = 0;
+                }
+                else{
+                    $amount_sql .= " and (balance_update.accural_balance > :zero or balance_update.accural_balance = :zero2 or balance_update.id is null) ";
+                    $sql_data[':zero'] = 0;
+                    $sql_data[':zero2'] = 0;
+                }
             }
             else{
-                $amount_sql .= " and (balance_update.accural_balance > :zero or balance_update.accural_balance = :zero2 or balance_update.id is null) ";
-                $sql_data[':zero'] = 0;
-                $sql_data[':zero2'] = 0;
+                if ($this->amount_type == 'without_zero'){
+                    $amount_sql .= " and balance_update.accural_balance < :zero ";
+                    $sql_data[':zero'] = 0;
+                }
+                elseif ($this->amount_type == 'zero'){
+                    $amount_sql .= " and (balance_update.accural_balance = :zero or balance_update.id is null) ";
+                    $sql_data[':zero'] = 0;
+                }
+                else{
+                    $amount_sql .= " and (balance_update.accural_balance < :zero or balance_update.accural_balance = :zero2 or balance_update.id is null) ";
+                    $sql_data[':zero'] = 0;
+                    $sql_data[':zero2'] = 0;
+                }
             }
+
 
 
 
@@ -164,64 +178,17 @@ class ToBePaidBalanceReport
             $total = 0;
 
             foreach ($debugger->data as $index => $item){
-                $item['balance'] = $this->assistant->number->amount($item['balance']);
+                if ($this->alternate){
+                    $item['balance'] = $this->assistant->number->amount($item['balance']);
+                }
+                else{
+                    $item['balance'] = $this->assistant->number->negative_number($this->assistant->number->amount($item['balance']));
+                }
+
                 if ($item['balance'] > 0){
                     $total += $item['balance'];
                 }
                 $debugger->data[$index]['balance'] = $item['balance'];
-            }
-
-            /// from receivable
-            $amount_sql = "";
-            $amount_sql .= " and balance_update.accural_balance < :zero ";
-            $sql_data[':zero'] = 0;
-
-            unset($sql_data[':zero2']);
-
-
-            if ($this->alternate){
-                $sql_data[':account_id'] = (new AccountsMask($this->assistant->crud->connection))->get_payable_account();
-            }
-            else{
-                $sql_data[':account_id'] = (new AccountsMask($this->assistant->crud->connection))->get_receivable_account();
-            }
-
-
-            $too_more_data = $this->assistant->crud->retriever("controllers",$columns,$sql.$amount_sql,$sql_data,true);
-            $array_instance = new ArrayAction();
-            foreach ($too_more_data as $index => $item){
-                $too_more_data[$index]['balance'] = $this->assistant->number->negative_number($this->assistant->number->amount($item['balance']));
-                if ( $too_more_data[$index]['balance'] > 0){
-                    $total +=  $too_more_data[$index]['balance'];
-                }
-
-                $t_index = $array_instance->index_number_in_array($debugger->data,"user_id",$item['user_id'] );
-                if (!strlen($t_index)){
-                    $debugger->data[] = $too_more_data[$index];
-                }
-
-            }
-
-            foreach ($debugger->data as $index => $item){
-                $t_index = $array_instance->index_number_in_array($too_more_data,"user_id",$item['user_id'] );
-                if (strlen($t_index)){
-                    $debugger->data[$index]['balance'] += $too_more_data[$t_index]['balance'];
-                }
-
-                if ($this->amount_type == 'without_zero'){
-                    if (!$debugger->data[$index]['balance']){
-                        $total -=  $debugger->data[$index]['balance'];
-                        unset($debugger->data[$index]);
-                    }
-                }
-                elseif ($this->amount_type == 'zero'){
-                    if ($debugger->data[$index]['balance']){
-                        $total -=  $debugger->data[$index]['balance'];
-                        unset($debugger->data[$index]);
-                    }
-                }
-
-
             }
 
             $debugger->add_property("equation",array(

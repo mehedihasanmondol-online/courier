@@ -315,15 +315,8 @@
                 ":account_id" => '',
             );
 
-            $id_type_name = $this->common->id_type_name($user_id);
-            $department = $this->get_profile_department($user_id);
 
-            if ($department == 'Pickup'){
-                $sql_data[':account_id'] = (new AccountsMask($this->common->connection))->get_payable_account();
-            }
-            elseif ($department == "Delivery" or $id_type_name == "seller"){
-                $sql_data[':account_id'] = (new AccountsMask($this->common->connection))->get_receivable_account();
-            }
+            $sql_data[':account_id'] = (new AccountsMask($this->common->connection))->get_receivable_account();
 
             if ($columns == "*"){
                 $columns = "controllers.*";
@@ -331,14 +324,8 @@
             $columns .= ",balance_update.accural_balance as balance";
             $user = $this->common->retriever("controllers",$columns,$sql,$sql_data);
             if ($user){
-
-                if ($department == "Delivery" or $id_type_name == "seller"){
-                    $number_instance = new NumberAction();
-                    $user['balance'] = $number_instance->negative_number($number_instance->amount($user['balance']));
-                }
-                else{
-                    $user['balance'] = (new NumberAction())->amount($user['balance']);
-                }
+                $number_instance = new NumberAction();
+                $user['balance'] = $number_instance->negative_number($number_instance->amount($user['balance']));
             }
             return $user;
         }
@@ -4025,6 +4012,26 @@
             return $result;
 
         }
+
+        function profile_department_exist($user_id,$department){
+
+            $result = false;
+            $sql = "left join tags on tags.id = controller_departments.department 
+                where controller_departments.user_id=:user_id and tags.tag =:tag ";
+            $sql_data = array(
+                ":user_id" => $user_id,
+                ":tag" => $department,
+            );
+
+            $departments = $this->common->retriever("controller_departments","tags.tag,tags.id",$sql,$sql_data);
+            if ($departments){
+                $result = true;
+            }
+
+            return $result;
+
+        }
+
 
         function invoice_bill_items($invoice_row_id, $json=false,$stock=false){
             $return_object = array(
@@ -8772,8 +8779,10 @@
                 $keyword = trim($keyword);
 
                 $sql = " 
+                left join controller_departments on controller_departments.user_id = controllers.user_id 
                 left join tags as designation_info on designation_info.id = controllers.designation 
-                left join tags as department_info on department_info.id = controllers.department 
+                left join tags as department_info on department_info.id = controller_departments.department 
+                
                  where controllers.active = :active and 
                 (
                 controllers.name like :name_keyword or 
@@ -8829,7 +8838,7 @@
 
 
                 $limit = 100;
-                $sql .= " limit $skip,$limit ";
+                $sql .= "group by controllers.user_id limit $skip,$limit ";
 
 
                 $columns = "controllers.*,designation_info.tag as designation,department_info.tag as department";

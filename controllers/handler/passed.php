@@ -1946,7 +1946,7 @@
                             if ($sale_info['delivery_agent']){
                                 $agent_info = $this->retriever->simple_controller_info($sale_info['delivery_agent']);
                                 if ($agent_info){
-                                    $commission = $sale_info['total_charge'] * $agent_info['commission'] / 100;
+                                    $commission = $sale_info['total_charge'] * $agent_info['delivery_commission'] / 100;
                                     $settings = new Setting($this->common->connection);
                                     $settings->update_property();
                                     $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
@@ -2139,7 +2139,7 @@
                         if ($sale_info['pickup_agent']){
                             $agent_info = $this->retriever->simple_controller_info($sale_info['pickup_agent']);
                             if ($agent_info){
-                                $commission = $sale_info['total_charge'] * $agent_info['commission'] / 100;
+                                $commission = $sale_info['total_charge'] * $agent_info['pickup_commission'] / 100;
                                 $settings = new Setting($this->common->connection);
                                 $settings->update_property();
                                 $account_manager = new AccountsManager($this->common->connection,$sale_info['document_id'],$settings->business_type_id,$sale_info['branch_id'],1);
