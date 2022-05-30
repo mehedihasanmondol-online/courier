@@ -1638,6 +1638,7 @@
                         }
 
 
+
                         if ($table_name == "controllers" and isset($get_query_data['popular_riders'])){
                             $sql .= " order by controllers.total_delivered desc";
                         }

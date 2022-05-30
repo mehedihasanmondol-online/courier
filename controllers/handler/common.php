@@ -3905,6 +3905,7 @@
                 $receiver_id = $model['receiver_id'];
                 $request_row_id = $model['request_row_id'];
                 $document_of = $model['document_of'];
+                $document_id = $model['document_id'];
                 $document_sub_type = $model['document_sub_type'];
                 $document_type = $model['document_type'];
 
@@ -4038,7 +4039,7 @@
                     //// record accounts data
                     $settings_instance = new Setting($this->connection);
                     $settings_instance->update_property();
-                    $account_manager = new AccountsManager($this->connection,$receiver_id,$settings_instance->business_type_id,$get_root_document_info['branch_id'],$document_type_option_id);
+                    $account_manager = new AccountsManager($this->connection,$document_id,$settings_instance->business_type_id,$get_root_document_info['branch_id'],$document_type_option_id);
 
                     $account_manager->add_registry($document_element_id,$receiver_id,'',$amount,$description,'','','',$request_bank_id,$model['bank_type']);
                     $status = $account_manager->execute();
@@ -4047,17 +4048,18 @@
                     }
                     else{
 
-
-                        $status_columns = "document_row_id,status,note,time,active";
-                        $status_values = ":document_row_id,:status,:note,:time,:active";
-                        $this->creator("invoice_status",$status_columns,$status_values,array(
-                            ":document_row_id" => $document_of,
-                            ":status" => "payment",
-                            ":note" => "",
-                            ":time" => $this->custom_time(),
-                            ":active" => 1
-                        ));
-
+                        if ($document_sub_type == "courier"){
+                            $status_columns = "document_row_id,status,note,time,active";
+                            $status_values = ":document_row_id,:status,:note,:time,:active";
+                            $this->creator("invoice_status",$status_columns,$status_values,array(
+                                ":document_row_id" => $document_of,
+                                ":status" => "payment",
+                                ":note" => "",
+                                ":time" => $this->custom_time(),
+                                ":active" => 1
+                            ));
+                        }
+                        
                         // entry for payments data
                         $user_cookies = $this->user_cookies_data();
                         $logged_user_id = $user_cookies['logged_user_id'];
