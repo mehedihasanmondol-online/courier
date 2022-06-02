@@ -13837,16 +13837,19 @@
             $common = $this->common;
             $logged_branch_id = $common->logged_branch_id();
             $_REQUEST['branch_id'] = $logged_branch_id;
+
             //// get
             $current_date = date("Y-m-d");
-            $blank_start_date = "0000-00-00";
-            $_REQUEST['start_date'] = $blank_start_date;
+            $start_date = $this->common->next_time(-6,0,0,"Y-m-d",$current_date." 00:00:00");
+            $_REQUEST['start_date'] = $start_date;
             $_REQUEST['end_date'] = $current_date;
 
             /// total sales amount
             $invoice_bills_sql = "left join documents on documents.id = invoice_bills.document_row_id 
-            where documents.active != :delete and documents.type_option = :type_option  and 
-            date(documents.time) = :current_date and invoice_bills.active = :active";
+            where documents.active != :delete and documents.type_option = :type_option and invoice_bills.active = :active
+             and 
+            date(documents.time) between :start_date and :end_date ";
+
             $invoice_bills_columns = "time(documents.time) as date,
             invoice_bills.total_charge + invoice_bills.total_commission as estimate_earning,
             documents.delivery_status,
@@ -13859,7 +13862,8 @@
                 ":delete" => 2,
                 ":active" => 1,
                 ":type_option" => "courier",
-                ":current_date" => $current_date,
+                ":start_date" => $start_date,
+                ":end_date" => $current_date,
             );
             $invoice_bills_sql .= " and documents.branch_id = :branch_id ";
             $prescription_sql_data[':branch_id'] = $logged_branch_id;
@@ -13880,12 +13884,14 @@
 
             $returns_sql = " left join invoice_bills on invoice_bills.document_row_id = invoice_bill_returns.document_row_id 
             where  
-            date(invoice_bill_returns.time) = :current_date";
+            date(invoice_bill_returns.time) between :start_date and :end_date 
+            ";
 
 
             $returns_columns = "time(invoice_bill_returns.time) as date,1 as amount";
             $return_sql_data = array(
-                ":current_date" => $current_date,
+                ":start_date" => $start_date,
+                ":end_date" => $current_date,
             );
             if ($this->common->logged_user_type() == "seller"){
                 $returns_sql .= " and invoice_bills.sender_id = :sender_id ";
@@ -13894,13 +13900,6 @@
             $returns = $common->retriever("invoice_bill_returns",$returns_columns,$returns_sql,$return_sql_data,true);
 
             $return_object['total_return'] = $this->make_peity_visitor_data($returns);
-
-
-//            $document_row_ids = array();
-//            foreach ($invoice_bills as $document){
-//                $document_row_ids[] = $document['document_row_id'];
-//            }
-//            $join_document_row_ids = $common->sql_in_maker($document_row_ids);
 
             $cash_flow_data = (new DashboardCashFlow($this->common->connection))->get_report();
             $return_object['total_cash_in'] = $cash_flow_data->data['inflow'];

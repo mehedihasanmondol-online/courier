@@ -3,9 +3,9 @@
     <form method="post" class="rider-assign" id="form" data-ng-submit="submit()">
         <div class="md-card user_content">
 
+            <h4 class="heading_c uk-margin-bottom ">Rider assign</h4>
             <div class="uk-grid uk-grid-divider" data-uk-grid-margin>
-                <div class="uk-width-medium-7-10 ">
-                    <h4 class="heading_c uk-margin-bottom ">Rider assign</h4>
+                <div class="uk-width-medium-6-10 ">
                     <div class="uk-grid" data-uk-grid-margin="">
                         <div class="uk-width-medium-8-10">
                             <div data-uk-tooltip="" title="Location">
@@ -21,11 +21,10 @@
 
 
                     </div>
-                    <div class="parsley-row parcel-container uk-margin-large-top"></div>
 
                 </div>
 
-                <div class="uk-width-medium-3-10 uk-margin-top">
+                <div class="uk-width-medium-4-10">
                     <div  data-uk-tooltip="" title="Rider">
                         <select class="controller-finder double-selectize-height" name="user_id">
                             <option value="">Rider</option>
@@ -35,10 +34,16 @@
 
             </div>
 
+
+            <div class="parsley-row parcel-container uk-margin-large-top"></div>
+            <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
+            <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+
+
+
             <div class="uk-grid">
                 <div class="uk-width-large-1-2">
-                    <button class="md-btn md-btn-primary" data-button-name="save" >Save</button>
-                    <button type="reset" class="md-btn md-btn-flat">Cancel</button>
+
                 </div>
             </div>
         </div>
