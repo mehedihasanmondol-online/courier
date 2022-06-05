@@ -3978,13 +3978,13 @@
 
                         }
                         elseif ($this->id_type_name($receiver_id) == "worker"){
-                            $department = (new retrieve($this->connection))->get_profile_department($receiver_id);
-                            if ($department == "Delivery"){
+
+                            if ( (new retrieve($this->connection))->profile_department_exist($this->logged_user_id(),'Delivery')){
                                 $document_element_id = 119;
                                 $document_type_option_id = 43;
                                 $description = "Delivery rider withdrawal payment";
                             }
-                            elseif ($department == "Pickup"){
+                            elseif ((new retrieve($this->connection))->profile_department_exist($this->logged_user_id(),'Pickup')){
                                 $document_element_id = 117;
                                 $document_type_option_id = 43;
                                 $description = "Pickup rider withdrawal payment";

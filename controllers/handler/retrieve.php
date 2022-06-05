@@ -3509,8 +3509,7 @@
                     $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                 }
                 elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                    $department_name = $this->get_profile_department($common->logged_user_id());
-                    if ($department_name == 'Delivery'){
+                    if ( $this->profile_department_exist($this->common->logged_user_id(),'Delivery')){
                         $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                         $sql_data[':coordinator']= $common->logged_user_id();
@@ -3520,7 +3519,7 @@
 
 
                     }
-                    elseif ($department_name == 'Pickup'){
+                    elseif ( $this->profile_department_exist($this->common->logged_user_id(),'Pickup')){
                         $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                         $sql_data[':coordinator']= $common->logged_user_id();
                         $sql_data[':pickup_status']= "picked";
@@ -3746,8 +3745,7 @@
                                 $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                             }
                             elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                                $department_name = $this->get_profile_department($common->logged_user_id());
-                                if ($department_name == 'Delivery'){
+                                if ( $this->profile_department_exist($this->common->logged_user_id(),'Delivery')){
                                     $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                                     $sql_data[':coordinator']= $common->logged_user_id();
@@ -3757,7 +3755,7 @@
 
 
                                 }
-                                elseif ($department_name == 'Pickup'){
+                                elseif ( $this->profile_department_exist($this->common->logged_user_id(),'Pickup') ){
                                     $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                                     $sql_data[':coordinator']= $common->logged_user_id();
                                     $sql_data[':pickup_status']= "picked";
@@ -3868,8 +3866,7 @@
                             $sql_data[':receiver_id']= $this->get_customer_id_by_controller_id($common->logged_user_id());
                         }
                         elseif($common->logged_user_type() == "worker" and $type_option == "courier"){
-                            $department_name = $this->get_profile_department($common->logged_user_id());
-                            if ($department_name == 'Delivery'){
+                            if ( $this->profile_department_exist($this->common->logged_user_id(),'Delivery')){
                                 $sql .= " and invoice_bills.delivery_agent = :coordinator and documents.delivery_status != :delivery_status and  invoice_status.status = 'shipped' and  
                                 (documents.pickup_status = :pickup_status or invoice_bills.instant_receive = :instant_receive) ";
                                 $sql_data[':coordinator']= $common->logged_user_id();
@@ -3878,7 +3875,7 @@
                                 $sql_data[':instant_receive']= 1;
 
                             }
-                            elseif ($department_name == 'Pickup'){
+                            elseif ($this->profile_department_exist($this->common->logged_user_id(),'Pickup')){
                                 $sql .= " and invoice_bills.pickup_agent = :coordinator and documents.pickup_status != :pickup_status ";
                                 $sql_data[':coordinator']= $common->logged_user_id();
                                 $sql_data[':pickup_status']= "picked";
@@ -13333,8 +13330,6 @@
                 $footer_text .= " - on ".date("M d,Y H:i:s A");
                 $return_object['print_time'] = $footer_text;
 
-                $department_name = $this->get_profile_department($common->logged_user_id());;
-
                 $stock_sql = "left join documents on documents.id = invoice_bills.document_row_id 
                 left join customer_vendors on customer_vendors.user_id = invoice_bills.receiver_id 
                 left join invoice_bill_returns on invoice_bill_returns.document_row_id = invoice_bills.document_row_id 
@@ -13350,12 +13345,12 @@
                     ":end_date" => $end_date,
                 );
 
-                if ($department_name == 'Delivery'){
+                if ( $this->profile_department_exist($this->common->logged_user_id(),'Delivery') ){
                     $stock_sql.= " and invoice_bills.delivery_agent = :rider_id and documents.delivery_status != :done ";
                     $stock_sql_data[':rider_id'] = $rider_id;
                     $stock_sql_data[':done'] = "delivered";
                 }
-                elseif ($department_name == 'Pickup'){
+                elseif ($this->profile_department_exist($this->common->logged_user_id(),'Pickup') ){
                     $stock_sql.= " and invoice_bills.pickup_agent = :rider_id and invoice_status.status != :done  ";
                     $stock_sql_data[':rider_id'] = $rider_id;
                     $stock_sql_data[':done'] = "picked";

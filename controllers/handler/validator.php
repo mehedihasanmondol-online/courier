@@ -2999,7 +2999,7 @@
             else{
                 $data = array(
                     ":description" => $_REQUEST['description'],
-                    ":user_id" => $this->retriever->get_customer_id_by_controller_id($this->common->logged_user_id()),
+                    ":user_id" => $this->common->logged_user_id(),
                     ":amount" => $_REQUEST['amount'],
                     ":time" => $this->common->custom_time(),
                     ":active" => 0,
@@ -3099,7 +3099,7 @@
 
             $rules = [
                 'withdrawal_id' => 'required',
-                'bank_id' => 'required',
+//                'bank_id' => 'required',
             ];
 
             $validation = $this->validate($rules);

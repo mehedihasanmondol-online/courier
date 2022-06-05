@@ -2624,7 +2624,7 @@
             $document_type = "";
             $_REQUEST['issue_date'] = date("Y-m-d");
 
-            $_REQUEST['receiver_id'] = $this->retriever->get_customer_id_by_controller_id($logged_user_id);
+            $_REQUEST['receiver_id'] = $logged_user_id;
             $validation = $this->validator->vendor_withdrawal_info_validator();
             if (!$validation['status']){
                 $messages = $validation['messages'];
@@ -2635,7 +2635,7 @@
             else {
 
                 try{
-                    $account_info = $this->retriever->get_customer_by_controller($logged_user_id);
+                    $account_info = $this->retriever->simple_controller_info($logged_user_id);
 
                     if ($account_info['balance'] < $validation['data'][':amount']){
                         $return_object['messages'][] = "Insufficient Balance";
