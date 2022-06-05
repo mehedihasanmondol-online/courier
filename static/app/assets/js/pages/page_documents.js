@@ -2031,7 +2031,7 @@ altair_documents  = {
                     data.pickup_button = 1;
                 }
 
-                else if(data.logged_user_type === 'worker' &&  Models.logged_user($scope.root).department == 'Pickup'  && data.pickup_status !== 'picked'){
+                else if(data.logged_user_type === 'worker' &&  Models.logged_user_department_exist($scope.root,'Pickup')  && data.pickup_status !== 'picked'){
                     data.pickup_button = 1;
                 }
                 if (Number(data.instant_receive)){
@@ -2043,7 +2043,7 @@ altair_documents  = {
                     data.delivery_button = 1;
                 }
 
-                else if(data.logged_user_type === 'worker' &&  Models.logged_user($scope.root).department == 'Delivery'  && data.delivery_status !== 'delivered'){
+                else if(data.logged_user_type === 'worker' &&  Models.logged_user_department_exist($scope.root,'Delivery')  && data.delivery_status !== 'delivered'){
                     data.delivery_button = 1;
                 }
 
@@ -2085,7 +2085,7 @@ altair_documents  = {
                 if ((data.logged_user_type === 'admin' || data.logged_user_type === 'system_designer' ) && data.delivery_status !== 'delivered' ) {
                     data.return_button = 1;
                 }
-                else if (Models.logged_user_type($scope.root) === 'worker'  && data.delivery_status !== 'delivered' && Models.logged_user($scope.root).department === 'delivery_agent') {
+                else if (Models.logged_user_type($scope.root) === 'worker'  && data.delivery_status !== 'delivered' && Models.logged_user_department_exist($scope.root,'Delivery')) {
                     data.return_button = 1;
 
                 }

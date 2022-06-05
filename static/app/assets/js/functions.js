@@ -6449,6 +6449,18 @@ Models.logged_user = function ($rootScope) {
     return user;
 };
 
+Models.logged_user_department_exist = function ($rootScope,department) {
+    let result = false;
+    let user = Models.logged_user($rootScope);
+    if (user){
+        if ( Models.filter_in_array(user.departments,{tag:department}) ){
+            result = true;
+        }
+    }
+
+    return result;
+};
+
 Models.logged_branch = function ($rootScope) {
     let user = null;
     if ($rootScope.basic_info !== undefined){
