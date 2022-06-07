@@ -1889,7 +1889,8 @@ altair_documents  = {
                 data.logged_user_type = Models.logged_user_type($scope.root);
                 data.edit = Models.permission_of_part($scope.document_sub_type+"_edit",$scope.root);
 
-                if (data.logged_user_type === 'seller' && data.invoice_status.length){
+
+                if (data.logged_user_type === 'seller' && $scope.document_sub_type === 'courier' && data.invoice_status.length){
                     data.delete = 0;
                 }
                 else{
